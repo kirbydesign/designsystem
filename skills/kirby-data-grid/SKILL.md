@@ -135,13 +135,25 @@ this.table.getColumn('status')?.setFilterValue(undefined); // remove the filter
 
 The filter control itself (for example a `kirby-segmented-control` or a `kirby-dropdown` above the grid) is the app's for now. Rows a filter hides stay selected, because selection is keyed by row ID; count them as selected IDs that are not in the loaded rows if the UI should say so ("2 selected, 1 not shown").
 
+**Toolbar and footer.** Put content above or below the table in `kirby-data-grid-toolbar` and `kirby-data-grid-footer` inside `kirby-data-grid` (import `DataGridToolbarComponent` and `DataGridFooterComponent`). The grid places them, whatever order they are written in, and only the table scrolls. Typical toolbar content is filter controls; typical footer content is a selection summary or totals. Don't give them ARIA roles.
+
+```html
+<kirby-data-grid [table]="table" label="Payments">
+  <kirby-data-grid-toolbar>
+    <kirby-segmented-control …></kirby-segmented-control>
+  </kirby-data-grid-toolbar>
+  <table class="kirby-table" kirbyDataGridTable>…</table>
+  <kirby-data-grid-footer>{{ selectedCount() }} selected</kirby-data-grid-footer>
+</kirby-data-grid>
+```
+
 ### 5. Verify
 
 In the browser's accessibility tree, the table should show as `grid` with its label, rows as `row`, headers as `columnheader` and cells as `gridcell`. Every `tr`, `th` and `td` should have `aria-rowindex` or `aria-colindex`.
 
 ## Not available yet
 
-Filter controls inside the grid (a column menu), an empty state when a filter matches nothing, pagination, keyboard navigation inside the grid (the focus model), the `size` density styles, the layout with header, footer and side panel, and a loading state are planned but not built. Don't build workarounds that imitate them; ask the Kirby team, so the feature is built once in Kirby.
+Filter controls inside the grid (a column menu), an empty state when a filter matches nothing, pagination, keyboard navigation inside the grid (the focus model), the `size` density styles, the side panel for row details, and a loading state are planned but not built. Don't build workarounds that imitate them; ask the Kirby team, so the feature is built once in Kirby.
 
 ## Testing
 
@@ -151,6 +163,7 @@ Filter controls inside the grid (a column menu), an empty state when a filter ma
 
 - Leaving out a building block on a `tr`, `th` or `td` → every element gets its directive
 - Wrapping the grid in a custom container to look like a card → use `kirby-card`
+- Placing filter controls or summaries in custom wrappers above or below the grid → use `kirby-data-grid-toolbar` and `kirby-data-grid-footer`
 - Writing `role`, `aria-sort`, `aria-selected` or the indices by hand → the building blocks set them
 - Building your own sort button or selection checkbox → register the feature, or use `kirbyDataGridSelectionColumn`
 - Selecting a row by clicking it → only the checkbox selects; a row click is free for opening details

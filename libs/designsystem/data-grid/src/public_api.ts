@@ -5,3 +5,5 @@ export * from './data-grid-header-cell.component';
 export * from './data-grid-row.directive';
 export * from './data-grid-cell.directive';
 export * from './data-grid-selection-column';
+export * from './data-grid-toolbar.component';
+export * from './data-grid-footer.component';

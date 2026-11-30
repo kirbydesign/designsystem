@@ -1,4 +1,8 @@
 :host {
   display: block;
+}
+
+// Only the table scrolls, so the toolbar and footer stay in place.
+.table-scroll {
   overflow: auto;
 }

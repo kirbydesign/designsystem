@@ -7,6 +7,8 @@ import { DataGridHeaderCellComponent } from './data-grid-header-cell.component';
 import { DataGridHeaderRowDirective } from './data-grid-header-row.directive';
 import { DataGridRowDirective } from './data-grid-row.directive';
 import { DataGridTableDirective } from './data-grid-table.directive';
+import { DataGridToolbarComponent } from './data-grid-toolbar.component';
+import { DataGridFooterComponent } from './data-grid-footer.component';
 import { DataGridComponent, KirbyDataGridSize } from './data-grid.component';
 
 type Payment = { id: string; recipient: string; amount: number; currency: string };
@@ -108,7 +110,7 @@ describe('DataGridComponent', () => {
     });
 
     it('should project the table', () => {
-      expect(spectator.query('kirby-data-grid > table')).toBeTruthy();
+      expect(spectator.query('kirby-data-grid .table-scroll > table')).toBeTruthy();
     });
 
     it('should have size md by default', () => {
@@ -232,5 +234,53 @@ describe('DataGridComponent', () => {
     it('should set aria-colindex of a group header to its first column', () => {
       expect(attr('thead tr:first-child th', 'aria-colindex')).toEqual(['1', '2']);
     });
+  });
+
+  it('should work without a toolbar and footer', () => {
+    expect(spectator.query('kirby-data-grid .table-scroll > table')).toBeTruthy();
+    expect(spectator.query('kirby-data-grid-toolbar, kirby-data-grid-footer')).toBeNull();
+  });
+});
+
+describe('DataGridComponent toolbar and footer', () => {
+  @Component({
+    // Written in the "wrong" order on purpose: the container decides where they go.
+    template: `
+      <kirby-data-grid [table]="table" label="Payments">
+        <kirby-data-grid-footer>Footer</kirby-data-grid-footer>
+        <table kirbyDataGridTable></table>
+        <kirby-data-grid-toolbar>Toolbar</kirby-data-grid-toolbar>
+      </kirby-data-grid>
+    `,
+    imports: [
+      DataGridComponent,
+      DataGridTableDirective,
+      DataGridToolbarComponent,
+      DataGridFooterComponent,
+    ],
+  })
+  class FramedHostComponent {
+    readonly table = injectTable(() => ({ features, columns: flatColumns, data: payments }));
+  }
+
+  let framed: Spectator<FramedHostComponent>;
+  const createFramedHost = createComponentFactory(FramedHostComponent);
+
+  beforeEach(() => {
+    framed = createFramedHost();
+  });
+
+  it('should place the toolbar first, the table in the middle and the footer last', () => {
+    const children = Array.from(framed.query('kirby-data-grid').children).map((child) =>
+      child.classList.contains('table-scroll') ? 'table' : child.tagName.toLowerCase()
+    );
+
+    expect(children).toEqual(['kirby-data-grid-toolbar', 'table', 'kirby-data-grid-footer']);
+  });
+
+  it('should scroll only the table', () => {
+    expect(framed.query('.table-scroll > table')).toBeTruthy();
+    expect(getComputedStyle(framed.query('.table-scroll')).overflow).toBe('auto');
+    expect(getComputedStyle(framed.query('kirby-data-grid')).overflow).toBe('visible');
   });
 });

@@ -17,10 +17,12 @@ import { CardComponent } from '@kirbydesign/designsystem/card';
 import {
   DataGridCellDirective,
   DataGridComponent,
+  DataGridFooterComponent,
   DataGridHeaderCellComponent,
   DataGridHeaderRowDirective,
   DataGridRowDirective,
   DataGridTableDirective,
+  DataGridToolbarComponent,
   kirbyDataGridSelectionColumn,
 } from '@kirbydesign/designsystem/data-grid';
 import {
@@ -76,19 +78,17 @@ async function fetchPayments(
 
 const config = {
   selector: 'cookbook-data-grid-filtering-example',
-  template: `<div class="toolbar">
-  <kirby-segmented-control
-    mode="chip"
-    size="sm"
-    [items]="statusItems"
-    [selectedIndex]="0"
-    (segmentSelect)="onStatusSelect($event)"
-  ></kirby-segmented-control>
-  <p>{{ selectedCount() }} selected, {{ hiddenSelectedCount() }} not shown</p>
-</div>
-
-<kirby-card>
+  template: `<kirby-card>
   <kirby-data-grid [table]="table" label="Payments">
+    <kirby-data-grid-toolbar>
+      <kirby-segmented-control
+        mode="chip"
+        size="sm"
+        [items]="statusItems"
+        [selectedIndex]="0"
+        (segmentSelect)="onStatusSelect($event)"
+      ></kirby-segmented-control>
+    </kirby-data-grid-toolbar>
     <table class="kirby-table" kirbyDataGridTable>
       <thead>
         @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
@@ -113,6 +113,9 @@ const config = {
         }
       </tbody>
     </table>
+    <kirby-data-grid-footer>
+      {{ selectedCount() }} selected, {{ hiddenSelectedCount() }} not shown
+    </kirby-data-grid-footer>
   </kirby-data-grid>
 </kirby-card>`,
 };
@@ -120,23 +123,12 @@ const config = {
 @Component({
   selector: config.selector,
   template: config.template,
-  styles: `
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--kirby-spacing-s);
-      margin-block-end: var(--kirby-spacing-s);
-    }
-
-    .toolbar p {
-      margin: 0;
-    }
-  `,
   imports: [
     CardComponent,
     SegmentedControlComponent,
     DataGridComponent,
+    DataGridToolbarComponent,
+    DataGridFooterComponent,
     DataGridTableDirective,
     DataGridHeaderRowDirective,
     DataGridHeaderCellComponent,

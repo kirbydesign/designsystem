@@ -34,10 +34,12 @@ import { CheckboxComponent } from '@kirbydesign/designsystem/checkbox';
 import {
   DataGridCellDirective,
   DataGridComponent,
+  DataGridFooterComponent,
   DataGridHeaderCellComponent,
   DataGridHeaderRowDirective,
   DataGridRowDirective,
   DataGridTableDirective,
+  DataGridToolbarComponent,
 } from '@kirbydesign/designsystem/data-grid';
 import { DataTableModule, TableSortableComponent } from '@kirbydesign/designsystem/data-table';
 import { DividerComponent } from '@kirbydesign/designsystem/divider';
@@ -171,10 +173,12 @@ export const KIRBY_IMPORTS: Type<unknown>[] = [
   CheckboxComponent,
   DataGridCellDirective,
   DataGridComponent,
+  DataGridFooterComponent,
   DataGridHeaderCellComponent,
   DataGridHeaderRowDirective,
   DataGridRowDirective,
   DataGridTableDirective,
+  DataGridToolbarComponent,
   DataTableModule,
   TableSortableComponent,
   DividerComponent,

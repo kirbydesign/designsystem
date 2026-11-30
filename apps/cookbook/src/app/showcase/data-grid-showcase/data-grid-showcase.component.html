@@ -78,10 +78,19 @@
     <code>table.getColumn('status')?.setFilterValue(value)</code>
     , and remove it with
     <code>undefined</code>
-    . The example filters from a segmented control above the grid.
+    . The example filters from a segmented control in the grid's toolbar.
   </p>
   <p>
-    Selection is keyed by row ID, so rows that a filter hides stay selected. The example shows how
+    Content above and below the table goes in
+    <code>kirby-data-grid-toolbar</code>
+    and
+    <code>kirby-data-grid-footer</code>
+    inside
+    <code>kirby-data-grid</code>
+    . The grid places them and only the table scrolls. Their look is temporary.
+  </p>
+  <p>
+    Selection is keyed by row ID, so rows that a filter hides stay selected. The footer shows how
     many selected rows are not shown. The "Cancelled" filter has no matching payments; an empty
     state for the grid is not available yet.
   </p>

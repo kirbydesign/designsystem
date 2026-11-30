@@ -2,7 +2,7 @@
 
 **Status:** Starting point for the POC. Not yet recorded as an ADR.
 
-Names such as `kirby-data-grid-layout` and the slot names are working names. Code
+Names such as `kirby-data-grid-panel` are working names until they are built. Code
 samples use TanStack Table v9 (`@tanstack/angular-table` / `@tanstack/table-core`
 `^9.3.1`). The building blocks in [section 5](#5-building-blocks), sorting and
 row selection are implemented in `@kirbydesign/designsystem/data-grid`.
@@ -57,23 +57,24 @@ owns what must be identical everywhere: size (density), the scroll container,
 keyboard focus and the grid-level ARIA. The building blocks own the
 per-element ARIA and styling, and Kirby ships ready-made blocks for decided
 patterns such as the sort header, selection checkboxes and the column chooser.
-Around the grid, Kirby provides an optional **data grid layout**
-(`kirby-data-grid-layout`) with header, footer and side panel containers. Kirby
-owns the containers' behavior; the consumer decides their content.
+The container is also the **frame** around the table: optional
+`kirby-data-grid-toolbar`, `kirby-data-grid-footer` and `kirby-data-grid-panel`
+children are placed above, below and beside it. Kirby owns their placement and
+behavior; the consumer decides their content.
 
 ```
-┌ kirby-data-grid-layout (optional) ─────────────────────────────────────┐
-│ ┌ header slot ─────────────────────────────────────────────────────┐   │
-│ │ consumer content: column chooser, filter controls, grid actions │   │
+┌ kirby-data-grid  [table] [label] [size] ───────────────────────────────┐
+│ ┌ kirby-data-grid-toolbar (optional) ──────────────────────────────┐   │
+│ │ consumer content: filter controls, column chooser, grid actions │   │
 │ └──────────────────────────────────────────────────────────────────┘   │
-│ ┌ kirby-data-grid  [table] [size] [label] ──┐ ┌ panel slot ─────────┐  │
-│ │ <table>  ← consumer markup                │ │ consumer content    │  │
-│ │   <thead>  Kirby header blocks            │ │ (open state is the  │  │
-│ │   <tbody>  @for rows → Kirby row/cell     │ │  consumer's; inline │  │
-│ │            blocks + consumer cell content │ │  vs overlay and     │  │
-│ │ </table>                                  │ │  focus are Kirby's) │  │
-│ └───────────────────────────────────────────┘ └─────────────────────┘  │
-│ ┌ footer slot ─────────────────────────────────────────────────────┐   │
+│ ┌ table (scrolls) ──────────────────────────┐ ┌ kirby-data-grid-panel ┐ │
+│ │ <table>  ← consumer markup                │ │ (optional, later)     │ │
+│ │   <thead>  Kirby header blocks            │ │ consumer content;     │ │
+│ │   <tbody>  @for rows → Kirby row/cell     │ │ open state is the     │ │
+│ │            blocks + consumer cell content │ │ consumer's, behavior  │ │
+│ │ </table>                                  │ │ is Kirby's            │ │
+│ └───────────────────────────────────────────┘ └───────────────────────┘ │
+│ ┌ kirby-data-grid-footer (optional) ───────────────────────────────┐   │
 │ │ consumer content: selection summary, bulk actions, totals       │   │
 │ └──────────────────────────────────────────────────────────────────┘   │
 └────────────────────────────────────────────────────────────────────────┘
@@ -81,16 +82,16 @@ owns the containers' behavior; the consumer decides their content.
 
 ## 3. Responsibilities
 
-| Layer                                 | Owner                         | Contents                                                                                                                                                      |
-| ------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Engine**                            | TanStack                      | Row models, sorting, filtering, selection, visibility and pagination state and APIs.                                                                          |
-| **Table instance**                    | Consumer                      | `injectTable(...)` with Kirby's feature preset, column definitions, data, state signals, and server calls.                                                    |
-| **Container** (`kirby-data-grid`)     | Kirby                         | Size, scroll container, keyboard focus model, grid-level ARIA, provides the table to its content through DI.                                                  |
-| **Building blocks**                   | Kirby builds, consumer places | Structural blocks (table, header row, header cell, row, cell) and decided parts (sort header, select-all and row checkboxes, column chooser, filter control). |
-| **Table markup**                      | Consumer                      | The `<table>`, the `@for` over header groups, rows and cells, and the cell content.                                                                           |
-| **Layout** (`kirby-data-grid-layout`) | Kirby                         | Header, footer and side panel containers; responsive side panel behavior; focus return.                                                                       |
-| **Layout content**                    | Consumer                      | What goes in the header, footer and panel, and what opens the panel.                                                                                          |
-| **Domain**                            | Consumer                      | Fetching, totals (for example per-currency sums), status meaning, actions.                                                                                    |
+| Layer                             | Owner                         | Contents                                                                                                                                                      |
+| --------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Engine**                        | TanStack                      | Row models, sorting, filtering, selection, visibility and pagination state and APIs.                                                                          |
+| **Table instance**                | Consumer                      | `injectTable(...)` with Kirby's feature preset, column definitions, data, state signals, and server calls.                                                    |
+| **Container** (`kirby-data-grid`) | Kirby                         | Size, the frame (toolbar, table scroll area, footer, panel), keyboard focus model, grid-level ARIA, provides the table to its content through DI.             |
+| **Building blocks**               | Kirby builds, consumer places | Structural blocks (table, header row, header cell, row, cell) and decided parts (sort header, select-all and row checkboxes, column chooser, filter control). |
+| **Table markup**                  | Consumer                      | The `<table>`, the `@for` over header groups, rows and cells, and the cell content.                                                                           |
+| **Frame parts**                   | Kirby                         | Toolbar, footer and side panel components; their placement; responsive side panel behavior; focus return.                                                     |
+| **Frame content**                 | Consumer                      | What goes in the toolbar, footer and panel, and what opens the panel.                                                                                         |
+| **Domain**                        | Consumer                      | Fetching, totals (for example per-currency sums), status meaning, actions.                                                                                    |
 
 ## 4. The Engine and Table Instance
 
@@ -209,7 +210,7 @@ patterns and must look and behave the same in every team:
 | Sort header         | `column.getToggleSortingHandler()`, `getIsSorted()` | A button in the `<th>`; sets `aria-sort`.                                |
 | Select-all checkbox | `getIsAllRowsSelected()`, `toggleAllRowsSelected()` | Selects all loaded rows that can be selected; revisited with pagination. |
 | Row checkbox        | `row.getIsSelected()`, `row.toggleSelected()`       | Gets an accessible name from a consumer-supplied row label.              |
-| Column chooser      | `column.getCanHide()`, `toggleVisibility()`         | For the layout header; lists columns by their `header` string.           |
+| Column chooser      | `column.getCanHide()`, `toggleVisibility()`         | For the toolbar; lists columns by their `header` string.                 |
 | Filter control      | `column.setFilterValue()`, faceted values           | The UI form (value list or conditions) is open.                          |
 | Selection summary   | `rowSelection` against the visible rows             | "12 selected, 4 not shown": counts hidden selected rows.                 |
 
@@ -291,7 +292,7 @@ Notes for the decision:
 
 | Input   | Type                               | Notes                                                                   |
 | ------- | ---------------------------------- | ----------------------------------------------------------------------- |
-| `table` | TanStack `Table<TFeatures, TData>` | Required. Provided to content and to the layout through DI.             |
+| `table` | TanStack `Table<TFeatures, TData>` | Required. Provided to everything inside the grid through DI.            |
 | `label` | `string`                           | Required. The grid's accessible name (`aria-label`).                    |
 | `size`  | `'xs' \| 'sm' \| 'md' \| 'lg'`     | An input that can change at runtime. Default: `md` (token values open). |
 
@@ -377,57 +378,65 @@ add their own interactive elements. Mitigations, from strongest to weakest:
 | `md` | TBD (today: 44px?) | TBD          | TBD       | TBD                   |
 | `lg` | TBD                | TBD          | TBD       | TBD                   |
 
-## 9. `kirby-data-grid-layout`
+## 9. The Frame: Toolbar, Footer and Panel
 
-The layout is **optional**: `kirby-data-grid` works on its own.
+**Decision:** `kirby-data-grid` is the frame. The content around the table goes
+in child components, the way `kirby-card` takes `kirby-card-header` and
+`kirby-card-footer`, rather than in a separate layout component around the grid.
 
 ```html
-<kirby-data-grid-layout [(panelOpen)]="panelOpen">
-  <div header>
-    <!-- consumer content, for example Kirby's column chooser and filter controls -->
-  </div>
+<kirby-card>
+  <kirby-data-grid [table]="table" label="Payments to approve">
+    <kirby-data-grid-toolbar>
+      <!-- consumer content, for example filter controls -->
+    </kirby-data-grid-toolbar>
 
-  <kirby-data-grid [table]="table" label="Payments to approve" [size]="size()">
-    <table><!-- consumer markup with Kirby building blocks --></table>
+    <table class="kirby-table" kirbyDataGridTable><!-- consumer markup --></table>
+
+    <kirby-data-grid-footer>
+      <!-- for example a selection summary and the team's own totals -->
+    </kirby-data-grid-footer>
   </kirby-data-grid>
-
-  <div footer>
-    <!-- for example Kirby's selection summary, and the team's own totals -->
-  </div>
-
-  <div panel>
-    <!-- for example the team's payment details -->
-  </div>
-</kirby-data-grid-layout>
+</kirby-card>
 ```
 
-### Slots
+**Why:**
 
-| Slot     | Kirby owns                                                                  | Consumer owns                          |
-| -------- | --------------------------------------------------------------------------- | -------------------------------------- |
-| `header` | Placement, spacing, wrapping on narrow screens                              | All content                            |
-| `footer` | Placement, spacing, wrapping on narrow screens                              | All content                            |
-| `panel`  | Inline or overlay presentation, width, focus handling, the close affordance | Content, the open state, what opens it |
+- **One root, one concept.** Teams already know the card's child components.
+- **The table context is free.** Everything inside `kirby-data-grid` can inject
+  the container, so Kirby parts in the toolbar and footer get the table without a
+  `table` input or a registration step.
+- **The card frames everything.** Wrapping the grid in `kirby-card` puts the
+  toolbar, table and footer on one card.
+- **"Toolbar", not "header",** so it isn't confused with the table's header row.
 
-### Table Context in the Slots
+### Areas
 
-Kirby's parts in the slots (column chooser, filter controls, selection summary)
-need the table. The layout provides a context, the grid inside it registers its
-table there, and parts read it through DI, so they take no `table` input.
-Outside a layout, parts would need another way to get the table (see
-[section 13](#13-open-questions)).
+| Area                      | Kirby owns                                                                  | Consumer owns                          |
+| ------------------------- | --------------------------------------------------------------------------- | -------------------------------------- |
+| `kirby-data-grid-toolbar` | Placement above the table, spacing, wrapping, a line below it               | All content                            |
+| `kirby-data-grid-footer`  | Placement below the table, spacing, wrapping, a line above it               | All content                            |
+| `kirby-data-grid-panel`   | Inline or overlay presentation, width, focus handling, the close affordance | Content, the open state, what opens it |
 
-### Side Panel Behavior
+- **The container decides the order**, whatever order they are written in.
+- **Only the table scrolls**, inside the container, so the toolbar and footer
+  stay in place.
+- **No ARIA roles** on the toolbar and footer: `role="toolbar"` would promise
+  arrow-key navigation between its controls. Their content is ordinary tab stops
+  before and after the grid; `role="grid"` stays on the `<table>`.
+- **The visuals are temporary** until design decides.
+
+### Side Panel Behavior (Not Built Yet)
 
 **Decision:** the consumer controls the open state and content; Kirby owns the
 behavior.
 
-- **Inline** beside the grid when there is room; the grid narrows.
+- **Inline** beside the table when there is room; the table narrows.
 - **Overlay** when space is tight, with Escape to close.
 - **Focus** moves into the panel when it opens and returns to the trigger
   (typically the row or cell that opened it) when it closes.
-- `panelOpen` is a two-way binding, because Kirby's close affordance and Escape
-  also close the panel.
+- `open` on `kirby-data-grid-panel` is a two-way binding, because Kirby's close
+  affordance and Escape also close the panel.
 - The panel is specific to the data grid for now. Its internals stay private, so
   a general Kirby component can be extracted later without breaking changes.
 
@@ -435,13 +444,13 @@ behavior.
 
 ### First Iteration
 
-| Feature                                 | TanStack                                                                     | Kirby building block                                                         | Consumer                                                                                        |
-| --------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **Sorting**                             | `rowSortingFeature`; `sorting` state; `manualSorting`                        | Sort header part                                                             | Chooses sortable columns (`enableSorting`), passes sorting to the backend in server mode.       |
-| **Row selection** (multi, across pages) | `rowSelectionFeature`; `RowSelectionState` keyed by `getRowId`               | Select-all and row checkboxes, the selected-row style, the selection summary | Supplies `getRowId` and a row label; uses the selected IDs in actions.                          |
-| **Column visibility**                   | `columnVisibilityFeature`; `columnVisibility` state                          | Column chooser part                                                          | Places the chooser (typically in the layout header); chooses hideable columns (`enableHiding`). |
-| **Filtering**                           | `columnFilteringFeature`, faceting; `columnFilters` state; `manualFiltering` | Filter control part, filter chips (open)                                     | Chooses filterable columns; in server mode, supplies the filter values.                         |
-| **Server-side mode**                    | `manualSorting`, `manualFiltering`, `manualPagination`, `rowCount`           | None: a cookbook recipe with `httpResource`                                  | Fetching and mapping state to request parameters.                                               |
+| Feature                                 | TanStack                                                                     | Kirby building block                                                         | Consumer                                                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Sorting**                             | `rowSortingFeature`; `sorting` state; `manualSorting`                        | Sort header part                                                             | Chooses sortable columns (`enableSorting`), passes sorting to the backend in server mode.  |
+| **Row selection** (multi, across pages) | `rowSelectionFeature`; `RowSelectionState` keyed by `getRowId`               | Select-all and row checkboxes, the selected-row style, the selection summary | Supplies `getRowId` and a row label; uses the selected IDs in actions.                     |
+| **Column visibility**                   | `columnVisibilityFeature`; `columnVisibility` state                          | Column chooser part                                                          | Places the chooser (typically in the toolbar) ; chooses hideable columns (`enableHiding`). |
+| **Filtering**                           | `columnFilteringFeature`, faceting; `columnFilters` state; `manualFiltering` | Filter control part, filter chips (open)                                     | Chooses filterable columns; in server mode, supplies the filter values.                    |
+| **Server-side mode**                    | `manualSorting`, `manualFiltering`, `manualPagination`, `rowCount`           | None: a cookbook recipe with `httpResource`                                  | Fetching and mapping state to request parameters.                                          |
 
 Selection survives filtering and data reloads, because it is keyed by row ID.
 Hidden selected rows (selected but not currently shown) are counted in the
@@ -469,8 +478,8 @@ The architecture must not block any of these. For each, the change it needs:
 These become contracts, and changing them is a breaking change:
 
 - `kirby-data-grid`: `table`, `label`, `size`.
-- `kirby-data-grid-layout`: the `header`, `footer` and `panel` slots, and
-  `panelOpen`.
+- `kirby-data-grid-toolbar` and `kirby-data-grid-footer`, and later
+  `kirby-data-grid-panel` with `open`.
 - The building blocks and their inputs: `kirbyDataGridTable`,
   `kirbyDataGridHeaderRow`, `kirbyDataGridHeaderCell`, `kirbyDataGridRow` and
   `kirbyDataGridCell`.
@@ -499,7 +508,7 @@ These become contracts, and changing them is a breaking change:
 
 1. ~~**Building block form**~~ Decided: mixed per block ([section 5](#5-building-blocks)).
 2. **Default size,** and the token values per size, agreed with design.
-3. **Does the layout's header and footer follow the grid's size?**
+3. **Do the toolbar and footer follow the grid's size?**
 4. **Nested component sizes:** checkbox and flag sizes above `md`.
 5. **Select-all scope:** decided for now as all loaded rows. Revisit when the
    choice between pagination, load on demand and virtual scrolling is made; "all
@@ -509,8 +518,8 @@ These become contracts, and changing them is a breaking change:
 7. **Filter UI:** value filters versus condition filters, and where the distinct
    values for a server-side value filter come from. Start the backend
    conversation early.
-8. **Parts outside a layout:** an optional `table` input, or a directive that
-   connects them to a grid by reference.
+8. ~~**Parts outside a layout**~~ Closed: there is no separate layout; parts
+   inside `kirby-data-grid` inject the container ([section 9](#9-the-frame-toolbar-footer-and-panel)).
 9. **Side panel:** the inline-to-overlay threshold and panel width, agreed with
    design.
 10. **How strictly to enforce the markup contract:** development-mode warnings
@@ -537,8 +546,8 @@ These become contracts, and changing them is a breaking change:
    ID, with a test harness and one screen-reader pass.
 4. **Decided parts:** sort header, select-all and row checkboxes, column chooser,
    then the filter control.
-5. **Layout:** header, footer and panel slots, table context through DI, then
-   the side panel's inline and overlay behavior.
+5. **Frame:** toolbar and footer (done), then the side panel's inline and
+   overlay behavior.
 6. **Server mode:** a cookbook recipe with `httpResource` and manual sorting and
    filtering, with selection across reloads.
 7. **Record** the decisions as ADRs: the strategy, the building block form, and
@@ -562,8 +571,8 @@ TanStack Table.
 **Hidden selected row:** a selected row that the current filter, search or page
 doesn't show.
 
-**Layout:** `kirby-data-grid-layout`, the optional frame with header, footer and
-side panel containers.
+**Frame:** `kirby-data-grid` with its optional toolbar, footer and side panel
+children.
 
 **Row action:** an action applied to one row, typically from a "⋯" menu.
 
