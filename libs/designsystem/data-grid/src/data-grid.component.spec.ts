@@ -271,7 +271,7 @@ describe('DataGridComponent toolbar and footer', () => {
   });
 
   it('should place the toolbar first, the table in the middle and the footer last', () => {
-    const children = Array.from(framed.query('kirby-data-grid').children).map((child) =>
+    const children = Array.from(framed.query('kirby-data-grid .main').children).map((child) =>
       child.classList.contains('table-scroll') ? 'table' : child.tagName.toLowerCase()
     );
 
@@ -281,6 +281,8 @@ describe('DataGridComponent toolbar and footer', () => {
   it('should scroll only the table', () => {
     expect(framed.query('.table-scroll > table')).toBeTruthy();
     expect(getComputedStyle(framed.query('.table-scroll')).overflow).toBe('auto');
-    expect(getComputedStyle(framed.query('kirby-data-grid')).overflow).toBe('visible');
+    const main = getComputedStyle(framed.query('kirby-data-grid .main'));
+    expect(main.overflowX).toBe('clip');
+    expect(main.overflowY).toBe('visible');
   });
 });

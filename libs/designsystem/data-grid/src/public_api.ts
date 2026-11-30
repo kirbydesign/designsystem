@@ -7,3 +7,4 @@ export * from './data-grid-cell.directive';
 export * from './data-grid-selection-column';
 export * from './data-grid-toolbar.component';
 export * from './data-grid-footer.component';
+export * from './data-grid-panel.component';

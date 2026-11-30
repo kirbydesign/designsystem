@@ -2,6 +2,14 @@
 // component's encapsulated styles can't reach. Builds on table.kirby-table in html-table.
 
 kirby-data-grid {
+  // A single item wider than the toolbar or footer, such as a segmented control, must shrink to
+  // fit (and scroll its own content) instead of overflowing, for example when the panel is open.
+  kirby-data-grid-toolbar > *,
+  kirby-data-grid-footer > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   // Temporary until the design for selected rows is ready.
   tr.selected {
     background-color: var(--kirby-color-fill-base-active);

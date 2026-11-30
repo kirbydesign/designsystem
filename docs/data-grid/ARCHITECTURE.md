@@ -2,10 +2,11 @@
 
 **Status:** Starting point for the POC. Not yet recorded as an ADR.
 
-Names such as `kirby-data-grid-panel` are working names until they are built. Code
-samples use TanStack Table v9 (`@tanstack/angular-table` / `@tanstack/table-core`
-`^9.3.1`). The building blocks in [section 5](#5-building-blocks), sorting and
-row selection are implemented in `@kirbydesign/designsystem/data-grid`.
+Code samples use TanStack Table v9 (`@tanstack/angular-table` /
+`@tanstack/table-core` `^9.3.1`). The building blocks in
+[section 5](#5-building-blocks), sorting, filtering, row selection, the toolbar,
+the footer and the side panel are implemented in
+`@kirbydesign/designsystem/data-grid`.
 
 This document is self-contained: it summarizes the earlier research and
 spikes, so it can be read without them.
@@ -426,17 +427,38 @@ in child components, the way `kirby-card` takes `kirby-card-header` and
   before and after the grid; `role="grid"` stays on the `<table>`.
 - **The visuals are temporary** until design decides.
 
-### Side Panel Behavior (Not Built Yet)
+### The Side Panel
 
-**Decision:** the consumer controls the open state and content; Kirby owns the
-behavior.
+```html
+<kirby-data-grid-panel [(open)]="detailsOpen" label="Payment details" [showCloseButton]="true">
+  <!-- the app's content -->
+</kirby-data-grid-panel>
+```
 
-- **Inline** beside the table when there is room; the table narrows.
-- **Overlay** when space is tight, with Escape to close.
-- **Focus** moves into the panel when it opens and returns to the trigger
-  (typically the row or cell that opened it) when it closes.
-- `open` on `kirby-data-grid-panel` is a two-way binding, because Kirby's close
-  affordance and Escape also close the panel.
+**Decision:** the app controls the open state and content; Kirby owns the
+placement, the animation and closing focus.
+
+- **Pushes, never overlays (for now).** The panel opens from the right, and the
+  toolbar, table and footer narrow together; the table scrolls horizontally. An
+  overlay for narrow screens is the next slice.
+- **No dependency either way.** The grid has no panel inputs and doesn't query
+  for it; the panel doesn't inject the grid. A grid without a panel is unchanged.
+- **Open state:** `open` is a two-way binding, because the close button and
+  Escape also close the panel. `show()`, `hide()` and `toggle()` do the same from
+  code and update the binding.
+- **Width:** 360px, overridable with `--kirby-data-grid-panel-width`, until design
+  decides. The panel follows the grid's height and scrolls its own content.
+- **Animation:** a width transition with Kirby's transition tokens (`--kirby-transition-duration-quick`, 200ms). `animated`
+  turns it off, and it is always off with `prefers-reduced-motion`.
+- **Accessibility:** `role="region"` with a required `label`. A closed panel is
+  `inert`. **Opening doesn't move focus:** the app knows whether the panel opened
+  from a deliberate action (then it calls `focus()`) or as a side effect, such as
+  a selection, where moving focus would interrupt the user. **Closing does:** if
+  focus is inside the panel when it closes, by any route, it returns to the
+  element that had focus when the panel opened, or the grid's `<table>` if that
+  element is gone. Focus elsewhere is left alone.
+- **Close button:** `showCloseButton` adds one in the top right corner, named by
+  Kirby's `close` translation.
 - The panel is specific to the data grid for now. Its internals stay private, so
   a general Kirby component can be extracted later without breaking changes.
 
@@ -478,8 +500,10 @@ The architecture must not block any of these. For each, the change it needs:
 These become contracts, and changing them is a breaking change:
 
 - `kirby-data-grid`: `table`, `label`, `size`.
-- `kirby-data-grid-toolbar` and `kirby-data-grid-footer`, and later
-  `kirby-data-grid-panel` with `open`.
+- `kirby-data-grid-toolbar` and `kirby-data-grid-footer`.
+- `kirby-data-grid-panel`: `open`/`openChange`, `label`, `showCloseButton`,
+  `animated`, `show()`, `hide()`, `toggle()`, `focus()`, and the
+  `--kirby-data-grid-panel-width` custom property.
 - The building blocks and their inputs: `kirbyDataGridTable`,
   `kirbyDataGridHeaderRow`, `kirbyDataGridHeaderCell`, `kirbyDataGridRow` and
   `kirbyDataGridCell`.
@@ -546,8 +570,8 @@ These become contracts, and changing them is a breaking change:
    ID, with a test harness and one screen-reader pass.
 4. **Decided parts:** sort header, select-all and row checkboxes, column chooser,
    then the filter control.
-5. **Frame:** toolbar and footer (done), then the side panel's inline and
-   overlay behavior.
+5. **Frame:** toolbar and footer (done), the side panel pushing the grid (done),
+   then its overlay behavior on narrow screens.
 6. **Server mode:** a cookbook recipe with `httpResource` and manual sorting and
    filtering, with selection across reloads.
 7. **Record** the decisions as ADRs: the strategy, the building block form, and

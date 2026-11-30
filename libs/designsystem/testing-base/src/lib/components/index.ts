@@ -15,6 +15,7 @@ export { MockStockChartComponent } from './mock.stock-chart.component';
 export { MockCheckboxComponent } from './mock.checkbox.component';
 export { MockDataGridFooterComponent } from './mock.data-grid-footer.component';
 export { MockDataGridHeaderCellComponent } from './mock.data-grid-header-cell.component';
+export { MockDataGridPanelComponent } from './mock.data-grid-panel.component';
 export { MockDataGridToolbarComponent } from './mock.data-grid-toolbar.component';
 export { MockDataGridComponent } from './mock.data-grid.component';
 export { MockTableSortableComponent } from './mock.sortable.component';

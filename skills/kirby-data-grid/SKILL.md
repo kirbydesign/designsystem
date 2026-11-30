@@ -147,13 +147,32 @@ The filter control itself (for example a `kirby-segmented-control` or a `kirby-d
 </kirby-data-grid>
 ```
 
+**Side panel.** Put a `kirby-data-grid-panel` (import `DataGridPanelComponent`) inside `kirby-data-grid` for content beside the grid, such as details or a summary. It opens from the right and pushes the toolbar, table and footer narrower. The app owns its content and its state:
+
+```html
+<kirby-data-grid-panel
+  #panel
+  [(open)]="panelOpen"
+  label="Selected payments"
+  [showCloseButton]="true"
+>
+  …
+</kirby-data-grid-panel>
+```
+
+- `label` is required; it names the panel for screen readers.
+- Open and close it through `[(open)]`, or `panel.show()`, `panel.hide()` and `panel.toggle()`. The close button and Escape close it too, and update the binding.
+- Opening doesn't move focus. Call `panel.focus()` after opening it from a deliberate action ("Show details"); don't when it opens as a side effect, such as a selection. Kirby returns focus when the panel closes while focus is inside it.
+- `[animated]="false"` turns the slide off. Change the 360px width with `--kirby-data-grid-panel-width`.
+- To open it on selection: `panelOpen = linkedSignal(() => selectedCount() > 0)`.
+
 ### 5. Verify
 
 In the browser's accessibility tree, the table should show as `grid` with its label, rows as `row`, headers as `columnheader` and cells as `gridcell`. Every `tr`, `th` and `td` should have `aria-rowindex` or `aria-colindex`.
 
 ## Not available yet
 
-Filter controls inside the grid (a column menu), an empty state when a filter matches nothing, pagination, keyboard navigation inside the grid (the focus model), the `size` density styles, the side panel for row details, and a loading state are planned but not built. Don't build workarounds that imitate them; ask the Kirby team, so the feature is built once in Kirby.
+Filter controls inside the grid (a column menu), an empty state when a filter matches nothing, pagination, keyboard navigation inside the grid (the focus model), the `size` density styles, the side panel as an overlay on narrow screens, and a loading state are planned but not built. Don't build workarounds that imitate them; ask the Kirby team, so the feature is built once in Kirby.
 
 ## Testing
 
@@ -164,6 +183,8 @@ Filter controls inside the grid (a column menu), an empty state when a filter ma
 - Leaving out a building block on a `tr`, `th` or `td` → every element gets its directive
 - Wrapping the grid in a custom container to look like a card → use `kirby-card`
 - Placing filter controls or summaries in custom wrappers above or below the grid → use `kirby-data-grid-toolbar` and `kirby-data-grid-footer`
+- Building a custom side panel or drawer next to the grid → use `kirby-data-grid-panel`
+- Moving focus into the panel when it opens because of a selection → only call `focus()` after a deliberate action
 - Writing `role`, `aria-sort`, `aria-selected` or the indices by hand → the building blocks set them
 - Building your own sort button or selection checkbox → register the feature, or use `kirbyDataGridSelectionColumn`
 - Selecting a row by clicking it → only the checkbox selects; a row click is free for opening details

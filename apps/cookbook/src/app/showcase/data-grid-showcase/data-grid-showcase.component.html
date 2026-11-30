@@ -102,6 +102,59 @@
       #dataGridFilteringExample
     ></cookbook-data-grid-filtering-example>
   </cookbook-example-viewer>
+
+  <h2>Panel</h2>
+  <p>
+    <code>kirby-data-grid-panel</code>
+    opens from the right inside
+    <code>kirby-data-grid</code>
+    and pushes the toolbar, table and footer narrower. It is an empty container: the app decides its
+    content and owns its open state through
+    <code>[(open)]</code>
+    , or calls
+    <code>show()</code>
+    ,
+    <code>hide()</code>
+    and
+    <code>toggle()</code>
+    . A grid without a panel is unaffected.
+  </p>
+  <ul>
+    <li>
+      <code>label</code>
+      is required: it names the panel for screen readers.
+    </li>
+    <li>
+      <code>showCloseButton</code>
+      adds a close button in the top right corner. Escape also closes the panel.
+    </li>
+    <li>
+      <code>[animated]="false"</code>
+      turns the slide off. It is always off for users who prefer reduced motion.
+    </li>
+    <li>
+      The width is 360px, and can be changed with the
+      <code>--kirby-data-grid-panel-width</code>
+      custom property.
+    </li>
+    <li>
+      Opening doesn't move focus. If the panel opens from a deliberate action, such as "Show
+      details", call
+      <code>focus()</code>
+      on it. When the panel closes while focus is inside it, focus returns to where it was before.
+    </li>
+  </ul>
+  <p>
+    The example opens the panel when rows are selected and closes it when the selection is cleared.
+    The totals come from the example's data: the selection only holds row IDs, so a real app gets
+    them from its own data or the backend.
+  </p>
+  <cookbook-example-viewer
+    [html]="dataGridPanelExample.template"
+    [ts]="dataGridPanelExample.dataSnippet"
+  >
+    <cookbook-data-grid-panel-example #dataGridPanelExample></cookbook-data-grid-panel-example>
+  </cookbook-example-viewer>
 </div>
 
 <h2>Importing</h2>
