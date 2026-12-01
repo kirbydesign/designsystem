@@ -117,6 +117,9 @@ export const illustrations = {
   'money.arrow.coin.bars': {
     md: 'money.arrow.coin.bars.medium.svg',
   },
+  'money.arrow.coin.chart': {
+    lg: 'money.arrow.coin.chart.large.svg',
+  },
   'money.none.coin.bars': {
     md: 'money.none.coin.bars.medium.svg',
   },
