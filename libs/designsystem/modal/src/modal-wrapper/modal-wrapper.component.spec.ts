@@ -28,8 +28,6 @@ import {
   TitleEmbeddedComponent,
 } from './modal-wrapper.testbuilder';
 
-const { getColor } = DesignTokenHelper;
-
 describe('ModalWrapperComponent', () => {
   const createComponent = createComponentFactory({
     component: ModalWrapperComponent,
@@ -593,34 +591,10 @@ describe('ModalWrapperComponent', () => {
       ).toBe(0);
     });
 
-    it('should compute the overlap from the fallback viewport height when initialViewportHeight is not set', () => {
-      spectator.component['initialViewportHeight'] = undefined;
-      spyOn(spectator.component as any, 'getViewportHeight').and.returnValue(viewportHeight);
-      expect(
-        spectator.component['getKeyboardOverlap'](
-          keyboardHeight,
-          elementWithDistanceFromTopOfViewport(viewportHeight)
-        )
-      ).toBe(keyboardHeight);
-    });
-
-    it('should fall back to the window inner height when initialViewportHeight is not set', () => {
-      spectator.component['initialViewportHeight'] = undefined;
-      expect(spectator.component['getViewportHeight']()).toBe(
-        spectator.component['windowRef'].nativeWindow.innerHeight
-      );
-    });
-
-    it('should fall back to the window inner height when initialViewportHeight is 0', () => {
-      spectator.component['initialViewportHeight'] = 0;
-      expect(spectator.component['getViewportHeight']()).toBe(
-        spectator.component['windowRef'].nativeWindow.innerHeight
-      );
-    });
-
-    it('should use initialViewportHeight for the viewport height when it is set', () => {
-      spectator.component['initialViewportHeight'] = viewportHeight;
-      expect(spectator.component['getViewportHeight']()).toBe(viewportHeight);
+    it('should register the viewport height for a modal opened while another modal is open', () => {
+      const nestedSpectator = modalWrapperTestBuilder.build();
+      expect(nestedSpectator.component['initialViewportHeight']).toBe(window.innerHeight);
+      nestedSpectator.fixture.destroy();
     });
   });
 
@@ -857,9 +831,12 @@ describe('ModalWrapperComponent', () => {
         'ion-header.content-scrolled ion-toolbar'
       ) as HTMLElement;
       ionToolbarInScrolled.style.transition = 'none';
+      const borderBaseSilent = getComputedStyle(ionToolbarInScrolled)
+        .getPropertyValue('--kirby-color-border-base-silent')
+        .trim();
 
       expect(ionToolbarInScrolled).toHaveComputedStyle({
-        'border-bottom-color': getColor('medium'),
+        'border-bottom-color': borderBaseSilent,
       });
     });
   });

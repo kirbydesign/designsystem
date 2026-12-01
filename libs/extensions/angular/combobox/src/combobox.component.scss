@@ -47,10 +47,11 @@ $min-screen-width: 375px;
     }
 
     > input[kirby-input]:disabled ~ kirby-icon {
-      color: var(--kirby-semi-dark-shade);
+      opacity: var(--kirby-opacity-40);
     }
 
     > kirby-icon {
+      color: var(--kirby-color-content-raised);
       position: absolute;
       top: 0;
       bottom: 0;
@@ -86,6 +87,17 @@ kirby-card {
   display: block;
   width: 100%;
   overflow-anchor: none;
+
+  @include utils.slotted('.cdk-virtual-scroll-content-wrapper > *') {
+    --kirby-content-border-top-radius: 0;
+    --kirby-content-border-bottom-radius: 0;
+  }
+  @include utils.slotted('.cdk-virtual-scroll-content-wrapper > :first-child') {
+    --kirby-content-border-top-radius: var(--kirby-border-radius-n);
+  }
+  @include utils.slotted('.cdk-virtual-scroll-content-wrapper > :last-child') {
+    --kirby-content-border-bottom-radius: var(--kirby-border-radius-n);
+  }
 }
 
 .combobox-viewport-container {
@@ -113,5 +125,5 @@ kirby-card {
 }
 
 .no-results {
-  color: var(--kirby-text-color-semi-dark);
+  color: var(--kirby-color-content-base-quiet);
 }
