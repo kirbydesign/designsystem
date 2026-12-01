@@ -76,9 +76,8 @@ describe('TableSortableComponent', () => {
 
       const button = spectator.query('button');
 
-      expect(button).toHaveComputedStyle({
-        'justify-content': 'flex-start',
-      });
+      // Chrome 158+ serializes computed `flex-start` as `flow-start`
+      expect(getComputedStyle(button).justifyContent).toMatch(/^(flex|flow)-start$/);
     });
 
     it('should center-align content when align is set to "center"', () => {
@@ -96,9 +95,8 @@ describe('TableSortableComponent', () => {
 
       const button = spectator.query('button');
 
-      expect(button).toHaveComputedStyle({
-        'justify-content': 'flex-end',
-      });
+      // Chrome 158+ serializes computed `flex-end` as `flow-end`
+      expect(getComputedStyle(button).justifyContent).toMatch(/^(flex|flow)-end$/);
     });
   });
 });
