@@ -18,7 +18,7 @@ Collect assets from all issues. Create one branch and one PR covering all issues
 
 ### Parsing assets
 
-The asset name is the nearest non-empty line above each `<img>`, without `**`. Known formats:
+Read the asset name from the non-empty lines above each `<img>`, without `**`. Known formats:
 
 - Single size: `**<name>.<size>**` + `<img>`
 - Multiple sizes: `**<name>**` once, then `**small**`/`**medium**`/... + `<img>` per size. Combine as `<name>.<size>`.
@@ -37,8 +37,9 @@ Valid sizes are `small`, `medium`, `large` and `xlarge`. Skip and report any ass
 
 1. Extract name, size and image URL for each asset from the bodies already fetched. If an issue has none, stop and ask (single issue) or skip it and report it (multiple issues).
 2. Skip assets already in the registry. Warn if name parts aren't kebab-case.
-3. Checkout the branch, creating it from `develop` if it doesn't exist locally or remotely.
+3. If `git status --porcelain -- <SVG dir> <registry>` shows changes, stop and ask. Then checkout the branch, creating it from `develop` if it doesn't exist locally or remotely.
 4. `curl -sL -H "Authorization: Bearer $(gh auth token)" "<URL>" -o "<SVG path>"` for each asset. Verify each file starts with `<svg`.
 5. Add an entry per asset to the registry. If the name already exists, add the size key to the existing entry instead.
-6. `git add <SVG dir> <registry> && git commit -m "Spot Illustration: Add <names> (fixes #<N1>, fixes #<N2>)" && git push -u origin <branch>`
-7. If `gh pr list --head <branch> --state open --json url` finds a PR, report it. Otherwise `gh pr create --base develop --title "Spot Illustration: Add <names>" --body "Closes #<N1>, closes #<N2>" --assignee @me --label "feature"` and report the URL.
+6. `python3 scripts/spot-illustration-validator.py libs/extensions/angular/spot-illustration/src/svgs` (the same check CI runs). If it fails, stop and report the errors. Don't commit.
+7. `git add <SVG paths> <registry> && git commit -m "Spot Illustration: Add <names> (fixes #<N1>, fixes #<N2>)" && git push -u origin <branch>`
+8. If `gh pr list --head <branch> --state open --json url` finds a PR, report it. Otherwise `gh pr create --base develop --title "Spot Illustration: Add <names>" --body "Closes #<N1>, closes #<N2>" --assignee @me --label "feature"` and report the URL.
