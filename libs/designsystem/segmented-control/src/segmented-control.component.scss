@@ -166,6 +166,10 @@ ion-segment-button {
   }
   /* stylelint-enable no-duplicate-selectors */
 
+  &.segment-button-checked {
+    font-weight: var(--kirby-font-weight-bold);
+  }
+
   &.segment-button-checked::part(indicator-background) {
     box-sizing: border-box;
     border: var(--kirby-stroke-xs) solid var(--kirby-color-border-brand);
@@ -218,5 +222,22 @@ ion-segment-button {
   &::part(native):focus-visible {
     transition: interaction-state.transition();
     box-shadow: var(--kirby-focus-ring-md-inset);
+  }
+}
+
+// ensures no horizontal layout shifts when changing text content between bold and normal font-weight.
+.segment-text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+
+  &::after {
+    content: attr(data-text);
+    font-weight: var(--kirby-font-weight-bold);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
   }
 }
