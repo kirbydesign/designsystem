@@ -5,13 +5,12 @@ import { ButtonComponent } from '@kirbydesign/designsystem/button';
 import { CardComponent } from '@kirbydesign/designsystem/card';
 import { ToggleButtonComponent } from '@kirbydesign/designsystem/toggle-button';
 
-// eslint-disable-next-line no-restricted-imports
 import {
   idsOnSurfaces,
   interactionStates,
   pseudoStatesFor,
   renderOnSurfaces,
-} from '../../.storybook/story-helpers';
+} from 'tools/storybook-config/story-helpers';
 import { ToggleButtonExampleComponent } from '~/app/examples/toggle-button-example/toggle-button-example.component';
 
 const meta: Meta<ToggleButtonComponent> = {
