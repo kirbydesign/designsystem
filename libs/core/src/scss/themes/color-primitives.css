@@ -7,7 +7,7 @@
  */
 
 :root {
-  --kirby-system-color-light-grey-25: #ffffff;
+  --kirby-system-color-light-grey-25: #fdfdfd;
   --kirby-system-color-light-grey-50: #fafafa;
   --kirby-system-color-light-grey-100: #f6f6f6;
   --kirby-system-color-light-grey-200: #f2f2f2;
@@ -47,7 +47,6 @@
   --kirby-system-color-green-950: #154029;
   --kirby-system-color-green-975: #0e2a1b;
   --kirby-system-color-white-00: #ffffff;
-  --kirby-system-color-white-00-94: rgba(255, 255, 255, 0.94);
   --kirby-system-color-yellow-25: #fef3d4;
   --kirby-system-color-yellow-50: #fde8ae;
   --kirby-system-color-yellow-100: #fddf8d;
