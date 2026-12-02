@@ -1,0 +1,1 @@
+import{Q as u,c as I}from"./main-GDJ4PJAB.js";export{I as createGesture};

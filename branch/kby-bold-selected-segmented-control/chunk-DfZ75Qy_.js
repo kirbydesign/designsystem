@@ -1,1 +1,0 @@
-import{Q as u,c as I}from"./main-SECGAIZ4.js";export{I as createGesture};
