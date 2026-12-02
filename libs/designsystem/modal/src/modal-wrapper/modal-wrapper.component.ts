@@ -219,7 +219,10 @@ export class ModalWrapperComponent
       this.resizeObserverService.unobserve(this._currentFooter);
     }
     this._currentFooter = footer;
-    if (footer !== null) {
+    if (footer === null) {
+      // Reset, otherwise a stale height shrinks ion-content on later footer-less pages
+      this.setCssVar(this.elementRef.nativeElement, '--footer-height', '0px');
+    } else {
       this.resizeObserverService.observe(footer, (entry) => {
         const [property, pixelValue] = [
           '--footer-height',
