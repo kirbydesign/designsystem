@@ -215,6 +215,21 @@ describe('ModalWrapperComponent + ModalFooterComponent', () => {
       expect(footer).toBeNull();
     });
 
+    it("should reset '--footer-height' to 0px when the footer is removed", async () => {
+      const embeddedComponent = spectator.query(DynamicFooterEmbeddedComponent);
+      embeddedComponent.showFooter.set(true);
+      spectator.detectChanges();
+      await TestHelper.waitForResizeObserver();
+
+      expect(spectator.element.style.getPropertyValue('--footer-height')).not.toBe('0px');
+
+      embeddedComponent.showFooter.set(false);
+      spectator.detectChanges();
+      await TestHelper.waitForResizeObserver();
+
+      expect(spectator.element.style.getPropertyValue('--footer-height')).toBe('0px');
+    });
+
     it('should render changes to embedded footer inside wrapper component', async () => {
       const footer = spectator.element.querySelector('kirby-modal-footer');
       expect(footer).not.toHaveClass('enabled');
