@@ -1,1 +1,0 @@
-import{nc as J,rc as at}from"./main-GDJ4PJAB.js";export{at as createGesture};
