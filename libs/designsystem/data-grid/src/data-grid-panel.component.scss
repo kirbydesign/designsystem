@@ -1,0 +1,49 @@
+// The host animates its width from 0, so the rest of the grid narrows with it. The panel inside
+// keeps its full width, so its content doesn't reflow while it slides in.
+:host {
+  --kirby-data-grid-panel-width: 360px;
+
+  position: relative;
+  flex: 0 0 auto;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+  outline: none;
+
+  &.open {
+    width: var(--kirby-data-grid-panel-width);
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(.animated) {
+    // Hidden only after the closing slide has finished.
+    transition:
+      width var(--kirby-transition-duration-quick) var(--kirby-transition-easing-exit),
+      visibility 0s linear var(--kirby-transition-duration-quick);
+  }
+
+  :host(.animated.open) {
+    transition: width var(--kirby-transition-duration-quick) var(--kirby-transition-easing-enter);
+  }
+}
+
+// Absolutely positioned, so the panel follows the grid's height and scrolls its own content
+// instead of making the grid taller.
+.panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--kirby-data-grid-panel-width);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: var(--kirby-spacing-s);
+  border-inline-start: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
+}
+
+// Floated, so the content's first lines flow around it instead of under it.
+.close-button {
+  float: inline-end;
+  margin: 0;
+}
