@@ -1,0 +1,1 @@
+import{nc as J,rc as at}from"./main-MVZMLT2L.js";export{at as createGesture};
