@@ -1,0 +1,46 @@
+:host {
+  --kirby-x-internal-sidebar-content-cover: var(--kirby-x-internal-sidebar-background-color);
+  --kirby-x-internal-sidebar-content-shadow: rgb(28 28 28 / 30%);
+
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--kirby-spacing-xs);
+  min-height: 0; /* Webkit fix: allow the content to shrink and scroll internally. */
+  padding: var(--kirby-spacing-xs);
+  overflow: hidden auto;
+
+  @supports (scrollbar-gutter: stable both-edges) {
+    padding: var(--kirby-spacing-xs) 0;
+    scrollbar-gutter: stable both-edges;
+  }
+}
+
+/*
+ * Shadows that stay put at the edges, covered by gradients that scroll with the content: once
+ * the content is scrolled to an edge, the cover hides the shadow there.
+ */
+:host(.scroll-shadow) {
+  background:
+    linear-gradient(var(--kirby-x-internal-sidebar-content-cover) 30%, transparent) center top,
+    linear-gradient(transparent, var(--kirby-x-internal-sidebar-content-cover) 70%) center bottom,
+    radial-gradient(
+        farthest-side at 50% 0,
+        var(--kirby-x-internal-sidebar-content-shadow),
+        transparent
+      )
+      center top,
+    radial-gradient(
+        farthest-side at 50% 100%,
+        var(--kirby-x-internal-sidebar-content-shadow),
+        transparent
+      )
+      center bottom;
+  background-repeat: no-repeat;
+  background-size:
+    100% 40px,
+    100% 40px,
+    100% 14px,
+    100% 14px;
+  background-attachment: local, local, scroll, scroll;
+}

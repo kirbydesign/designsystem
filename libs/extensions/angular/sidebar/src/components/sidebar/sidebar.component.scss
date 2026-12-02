@@ -1,0 +1,39 @@
+:host {
+  --kirby-x-internal-sidebar-width: var(--kirby-x-sidebar-width, clamp(252px, 20vw, 328px));
+  --kirby-x-internal-sidebar-host-width: var(--kirby-x-internal-sidebar-width);
+  --kirby-x-internal-sidebar-transition-duration: var(--kirby-transition-duration-short);
+  --kirby-x-internal-sidebar-background-color: var(
+    --kirby-x-sidebar-background-color,
+    var(--kirby-color-fill-base)
+  );
+  --kirby-x-internal-sidebar-color: var(--kirby-x-sidebar-color, var(--kirby-color-content-base));
+
+  display: flex;
+  flex: none;
+  overflow-x: clip;
+  width: var(--kirby-x-internal-sidebar-host-width);
+  transition: width var(--kirby-x-internal-sidebar-transition-duration) ease;
+}
+
+:host([data-collapsible='offcanvas'][data-state='collapsed']) {
+  --kirby-x-internal-sidebar-host-width: 0;
+
+  .panel {
+    transform: translateX(-100%);
+  }
+}
+
+:host([data-collapsible='icon'][data-state='collapsed']) {
+  --kirby-x-internal-sidebar-host-width: var(--kirby-x-sidebar-icon-width, 64px);
+}
+
+.panel {
+  display: flex;
+  flex: none;
+  background: var(--kirby-x-internal-sidebar-background-color);
+  color: var(--kirby-x-internal-sidebar-color);
+  width: var(--kirby-x-internal-sidebar-width);
+  height: 100%; // Fallback for browsers that do not support dynamic viewport units
+  height: 100dvh;
+  transition: transform var(--kirby-x-internal-sidebar-transition-duration) ease;
+}
