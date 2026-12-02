@@ -372,6 +372,32 @@ $button-margin: var(--kirby-spacing-xxxs);
 /* clean-css ignore:end */
 
 :host-context(kirby-toggle-button) {
+  &[checked] {
+    font-weight: var(--kirby-font-weight-bold);
+  }
+
+  &[checked]:not(.success, .warning, .danger, .no-decoration) {
+    --kirby-button-background-color: var(--kirby-color-fill-brand);
+    --kirby-button-color: var(--kirby-color-content-brand);
+    --kirby-button-border-color: var(--kirby-color-border-brand);
+
+    @include utils.hover {
+      --kirby-button-background-color: var(--kirby-color-fill-brand-hover);
+      --kirby-button-color: var(--kirby-color-content-brand-hover);
+      --kirby-button-border-color: var(--kirby-color-border-brand-hover);
+    }
+
+    &:active {
+      --kirby-button-background-color: var(--kirby-color-fill-brand-active);
+      --kirby-button-color: var(--kirby-color-content-brand-active);
+      --kirby-button-border-color: var(--kirby-color-border-brand-active);
+    }
+  }
+
+  &[unchecked]:not(.success, .warning, .danger, .no-decoration) {
+    @include button-attentionlevel2;
+  }
+
   &.success {
     --kirby-button-background-color: var(--kirby-color-fill-success-loud);
     --kirby-button-color: var(--kirby-color-content-success-loud);
