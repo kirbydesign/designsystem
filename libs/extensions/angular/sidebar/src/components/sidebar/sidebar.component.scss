@@ -27,6 +27,39 @@
   --kirby-x-internal-sidebar-host-width: var(--kirby-x-sidebar-icon-width, 64px);
 }
 
+// Overlay the content instead of pushing it, above sticky content but below dropdowns and modals.
+:host([data-overlay]) {
+  --kirby-x-internal-sidebar-host-width: 0;
+
+  position: relative;
+  z-index: var(--kirby-x-sidebar-z-index, calc(var(--kirby-z-index-sticky-content) + 1));
+
+  .panel {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+
+    // Only focused programmatically, as a fallback when it contains nothing focusable.
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--ion-backdrop-color, #000);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kirby-x-internal-sidebar-transition-duration) ease;
+}
+
+:host([data-state='expanded']) .backdrop {
+  opacity: var(--kirby-opacity-40);
+  pointer-events: auto;
+}
+
 .panel {
   display: flex;
   flex: none;

@@ -9,6 +9,7 @@
   min-height: 0; /* Webkit fix: allow the content to shrink and scroll internally. */
   padding: var(--kirby-spacing-xs);
   overflow: hidden auto;
+  overscroll-behavior: contain;
 
   @supports (scrollbar-gutter: stable both-edges) {
     padding: var(--kirby-spacing-xs) 0;

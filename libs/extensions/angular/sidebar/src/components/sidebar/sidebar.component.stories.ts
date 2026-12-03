@@ -5,21 +5,29 @@ import {
   SidebarComponent,
   SidebarContainerComponent,
   SidebarContentComponent,
+  SidebarTriggerDirective,
 } from '@kirbydesign/extensions-angular/sidebar';
+import { ButtonComponent } from '@kirbydesign/designsystem/button';
 
 @Component({
   selector: 'demo-sidebar',
-  imports: [SidebarComponent, SidebarContainerComponent, SidebarContentComponent],
+  imports: [
+    SidebarComponent,
+    SidebarContainerComponent,
+    SidebarContentComponent,
+    SidebarTriggerDirective,
+    ButtonComponent,
+  ],
   template: `
     <kirby-x-sidebar-container>
-      <kirby-x-sidebar [collapsible]="collapsible()" [(open)]="open">
+      <kirby-x-sidebar aria-label="Sidebar" [collapsible]="collapsible()" [(open)]="open">
         <kirby-x-sidebar-content>
           <p>Sidebar content</p>
         </kirby-x-sidebar-content>
       </kirby-x-sidebar>
 
       <main style="padding: var(--kirby-spacing-m)">
-        <button (click)="open.set(!open())" [attr.aria-expanded]="open()">Toggle Collapsed</button>
+        <button kirby-button kirbyXSidebarTrigger>Toggle Collapsed</button>
       </main>
     </kirby-x-sidebar-container>
   `,
