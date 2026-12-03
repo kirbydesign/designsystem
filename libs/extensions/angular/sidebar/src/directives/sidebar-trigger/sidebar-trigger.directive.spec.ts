@@ -25,7 +25,7 @@ describe('SidebarTriggerDirective', () => {
     beforeEach(() => {
       spectator = createHost(`
         <kirby-x-sidebar-container>
-          <kirby-x-sidebar collapsible="offcanvas"></kirby-x-sidebar>
+          <aside kirby-x-sidebar collapsible="offcanvas"></aside>
           <button kirbyXSidebarTrigger>Toggle</button>
         </kirby-x-sidebar-container>
       `);
@@ -35,7 +35,7 @@ describe('SidebarTriggerDirective', () => {
       spectator.click('button');
 
       expect(sidebars()[0].open()).toBe(false);
-      expect(spectator.query('kirby-x-sidebar')).toHaveAttribute('data-state', 'collapsed');
+      expect(spectator.query('[kirby-x-sidebar]')).toHaveAttribute('data-state', 'collapsed');
     });
 
     it('reflects the expanded state in aria-expanded', () => {
@@ -46,11 +46,11 @@ describe('SidebarTriggerDirective', () => {
       expect(spectator.query('button')).toHaveAttribute('aria-expanded', 'false');
     });
 
-    it('points aria-controls at the sidebar panel', () => {
-      const panelId = spectator.query('aside.panel')?.id;
+    it('points aria-controls at the sidebar', () => {
+      const sidebarId = spectator.query('[kirby-x-sidebar]')?.id;
 
-      expect(panelId).toBeTruthy();
-      expect(spectator.query('button')).toHaveAttribute('aria-controls', panelId);
+      expect(sidebarId).toBeTruthy();
+      expect(spectator.query('button')).toHaveAttribute('aria-controls', sidebarId);
     });
   });
 
@@ -58,8 +58,8 @@ describe('SidebarTriggerDirective', () => {
     beforeEach(() => {
       spectator = createHost(`
         <kirby-x-sidebar-container>
-          <kirby-x-sidebar collapsible="offcanvas"></kirby-x-sidebar>
-          <kirby-x-sidebar #second collapsible="offcanvas"></kirby-x-sidebar>
+          <aside kirby-x-sidebar collapsible="offcanvas"></aside>
+          <aside kirby-x-sidebar #second collapsible="offcanvas"></aside>
           <button [kirbyXSidebarTrigger]="second">Toggle</button>
         </kirby-x-sidebar-container>
       `);
@@ -78,7 +78,7 @@ describe('SidebarTriggerDirective', () => {
       spectator = createHost(
         `
           <kirby-x-sidebar-container>
-            <kirby-x-sidebar collapsible="icon"></kirby-x-sidebar>
+            <aside kirby-x-sidebar collapsible="icon"></aside>
             <button kirbyXSidebarTrigger>Toggle</button>
           </kirby-x-sidebar-container>
         `,
@@ -87,7 +87,7 @@ describe('SidebarTriggerDirective', () => {
     });
 
     it('starts collapsed offcanvas as an overlay', () => {
-      const host = spectator.query('kirby-x-sidebar');
+      const host = spectator.query('[kirby-x-sidebar]');
 
       expect(host).toHaveAttribute('data-collapsible', 'offcanvas');
       expect(host).toHaveAttribute('data-state', 'collapsed');
@@ -107,7 +107,7 @@ describe('SidebarTriggerDirective', () => {
       spectator.click('.backdrop');
 
       expect(sidebars()[0].openMobile()).toBe(false);
-      expect(spectator.query('kirby-x-sidebar')).toHaveAttribute('data-state', 'collapsed');
+      expect(spectator.query('[kirby-x-sidebar]')).toHaveAttribute('data-state', 'collapsed');
     });
   });
 });

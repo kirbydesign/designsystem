@@ -7,7 +7,7 @@ import { SidebarContainerComponent } from '../../components/sidebar-container';
   host: {
     '(click)': 'toggle()',
     '[attr.aria-expanded]': 'sidebar()?.expanded() ?? null',
-    '[attr.aria-controls]': 'sidebar()?.panelId ?? null',
+    '[attr.aria-controls]': 'sidebar()?.id() ?? null',
   },
 })
 export class SidebarTriggerDirective {

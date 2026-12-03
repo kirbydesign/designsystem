@@ -5,16 +5,33 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
+
+  // Keeps the full sidebar width while the sidebar collapses or expands, so the content doesn't
+  // reflow during the transition.
+  min-width: var(--kirby-x-internal-sidebar-width);
   gap: var(--kirby-spacing-xs);
   min-height: 0; /* Webkit fix: allow the content to shrink and scroll internally. */
   padding: var(--kirby-spacing-xs);
   overflow: hidden auto;
   overscroll-behavior: contain;
+  transition: opacity var(--kirby-x-internal-sidebar-transition-duration) ease;
 
   @supports (scrollbar-gutter: stable both-edges) {
     padding: var(--kirby-spacing-xs) 0;
     scrollbar-gutter: stable both-edges;
   }
+}
+
+/*
+ * Content can't be shown as icons yet, so it fades out and is hidden from focus and assistive
+ * technology. Visibility only flips once the fade is done, but immediately when expanding again.
+ */
+:host(.collapsed-to-icons) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--kirby-x-internal-sidebar-transition-duration) ease,
+    visibility 0s linear var(--kirby-x-internal-sidebar-transition-duration);
 }
 
 /*

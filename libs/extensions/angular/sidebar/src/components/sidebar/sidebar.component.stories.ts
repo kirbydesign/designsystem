@@ -20,11 +20,11 @@ import { ButtonComponent } from '@kirbydesign/designsystem/button';
   ],
   template: `
     <kirby-x-sidebar-container>
-      <kirby-x-sidebar aria-label="Sidebar" [collapsible]="collapsible()" [(open)]="open">
+      <aside kirby-x-sidebar aria-label="Sidebar" [collapsible]="collapsible()" [(open)]="open">
         <kirby-x-sidebar-content>
           <p>Sidebar content</p>
         </kirby-x-sidebar-content>
-      </kirby-x-sidebar>
+      </aside>
 
       <main style="padding: var(--kirby-spacing-m)">
         <button kirby-button kirbyXSidebarTrigger>Toggle Collapsed</button>

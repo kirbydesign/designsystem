@@ -1,15 +1,19 @@
-import { Component, computed, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, DOCUMENT, inject, signal } from '@angular/core';
+import { blockScroll } from '../../functions/block-scroll';
 import type { SidebarComponent } from '../sidebar';
 
 @Component({
   selector: 'kirby-x-sidebar-container',
-  template: '<ng-content></ng-content>',
-  styles: `
-    :host {
-      display: flex;
-      min-width: 0;
-    }
+  template: `
+    <div
+      class="backdrop"
+      [class.visible]="!!modalSidebar()"
+      aria-hidden="true"
+      (click)="dismiss()"
+    ></div>
+    <ng-content></ng-content>
   `,
+  styleUrl: './sidebar-container.component.scss',
 })
 export class SidebarContainerComponent {
   private readonly sidebars = signal<readonly SidebarComponent[]>([]);
@@ -23,9 +27,27 @@ export class SidebarContainerComponent {
     return sidebars.length === 1 ? sidebars[0] : undefined;
   });
 
+  protected readonly modalSidebar = computed(() => this.sidebars().find((s) => s.modal()));
+
+  constructor() {
+    const document = inject(DOCUMENT);
+
+    // While any sidebar is open as an overlay, stop the page behind it from scrolling. Done here
+    // rather than per sidebar, so several overlays don't restore each other's scroll state.
+    afterRenderEffect({
+      write: (onCleanup) => {
+        if (this.modalSidebar()) onCleanup(blockScroll(document));
+      },
+    });
+  }
+
   /** @internal Returns a function that unregisters the sidebar again. */
   register(sidebar: SidebarComponent): () => void {
     this.sidebars.update((sidebars) => [...sidebars, sidebar]);
     return () => this.sidebars.update((sidebars) => sidebars.filter((s) => s !== sidebar));
+  }
+
+  protected dismiss(): void {
+    this.modalSidebar()?.close();
   }
 }

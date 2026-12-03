@@ -1,6 +1,7 @@
+@use '../../styles/variables';
+
 :host {
   --kirby-x-internal-sidebar-width: var(--kirby-x-sidebar-width, clamp(252px, 20vw, 328px));
-  --kirby-x-internal-sidebar-host-width: var(--kirby-x-internal-sidebar-width);
   --kirby-x-internal-sidebar-transition-duration: var(--kirby-transition-duration-short);
   --kirby-x-internal-sidebar-background-color: var(
     --kirby-x-sidebar-background-color,
@@ -11,62 +12,34 @@
   display: flex;
   flex: none;
   overflow-x: clip;
-  width: var(--kirby-x-internal-sidebar-host-width);
-  transition: width var(--kirby-x-internal-sidebar-transition-duration) ease;
-}
-
-:host([data-collapsible='offcanvas'][data-state='collapsed']) {
-  --kirby-x-internal-sidebar-host-width: 0;
-
-  .panel {
-    transform: translateX(-100%);
-  }
-}
-
-:host([data-collapsible='icon'][data-state='collapsed']) {
-  --kirby-x-internal-sidebar-host-width: var(--kirby-x-sidebar-icon-width, 64px);
-}
-
-// Overlay the content instead of pushing it, above sticky content but below dropdowns and modals.
-:host([data-overlay]) {
-  --kirby-x-internal-sidebar-host-width: 0;
-
-  position: relative;
-  z-index: var(--kirby-x-sidebar-z-index, calc(var(--kirby-z-index-sticky-content) + 1));
-
-  .panel {
-    position: fixed;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-
-    // Only focused programmatically, as a fallback when it contains nothing focusable.
-    &:focus {
-      outline: none;
-    }
-  }
-}
-
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: var(--ion-backdrop-color, #000);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--kirby-x-internal-sidebar-transition-duration) ease;
-}
-
-:host([data-state='expanded']) .backdrop {
-  opacity: var(--kirby-opacity-40);
-  pointer-events: auto;
-}
-
-.panel {
-  display: flex;
-  flex: none;
-  background: var(--kirby-x-internal-sidebar-background-color);
-  color: var(--kirby-x-internal-sidebar-color);
   width: var(--kirby-x-internal-sidebar-width);
   height: 100%; // Fallback for browsers that do not support dynamic viewport units
   height: 100dvh;
-  transition: transform var(--kirby-x-internal-sidebar-transition-duration) ease;
+  background: var(--kirby-x-internal-sidebar-background-color);
+  color: var(--kirby-x-internal-sidebar-color);
+  transition-property: width, margin-inline-start;
+  transition-duration: var(--kirby-x-internal-sidebar-transition-duration);
+  transition-timing-function: ease;
+}
+
+// Slides out past the edge, while handing its space back to the content.
+:host([data-collapsible='offcanvas'][data-state='collapsed']) {
+  margin-inline-start: calc(-1 * var(--kirby-x-internal-sidebar-width));
+}
+
+:host([data-collapsible='icon'][data-state='collapsed']) {
+  width: var(--kirby-x-sidebar-icon-width, 64px);
+}
+
+// Overlay the content instead of pushing it.
+:host([data-overlay]) {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: variables.$z-index;
+
+  // Only focused programmatically, as a fallback when it contains nothing focusable.
+  &:focus {
+    outline: none;
+  }
 }
