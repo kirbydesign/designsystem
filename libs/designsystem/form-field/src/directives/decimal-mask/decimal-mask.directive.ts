@@ -14,8 +14,8 @@ interface InputMask {
   selector: '[kirby-decimal-mask]',
 })
 export class DecimalMaskDirective implements OnInit {
-  @Input() min: number;
-  @Input() max: number;
+  @Input() min: number | undefined;
+  @Input() max: number | undefined;
   @Input() precision = 2;
   @Input() setMaxOnOverflow = false;
   @Input() alignment: 'left' | 'right' = 'right';

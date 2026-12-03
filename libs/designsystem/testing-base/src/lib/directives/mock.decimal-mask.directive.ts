@@ -14,8 +14,8 @@ import { DecimalMaskDirective } from '@kirbydesign/designsystem/form-field';
   ],
 })
 export class MockDecimalMaskDirective {
-  @Input() min: number;
-  @Input() max: number;
+  @Input() min: number | undefined;
+  @Input() max: number | undefined;
   @Input() precision: number;
   @Input() setMaxOnOverflow: boolean;
   @Input() allowMinus: boolean;

@@ -1,7 +1,10 @@
 import { registerLocaleData } from '@angular/common';
 import localeDa from '@angular/common/locales/da';
-import { Component, LOCALE_ID } from '@angular/core';
+import { Component, LOCALE_ID, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, UntypedFormControl } from '@angular/forms';
+import { form, FormField, max, min } from '@angular/forms/signals';
+import { By } from '@angular/platform-browser';
 import { createDirectiveFactory, SpectatorDirective } from '@ngneat/spectator';
 
 import { InputComponent } from '../../input/input.component';
@@ -17,6 +20,35 @@ import { DecimalMaskDirective } from './decimal-mask.directive';
 class NumericInputHostComponent {
   // Initialize with null to simulate real-world scenario where form control starts empty
   numericInput = new UntypedFormControl(null);
+}
+
+@Component({
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'signal-form-unconstrained-host',
+  imports: [FormField, InputComponent, DecimalMaskDirective],
+  template: `
+    <input kirby-input kirby-decimal-mask type="number" [formField]="amountForm.amount" />
+  `,
+})
+class SignalFormUnconstrainedHostComponent {
+  model = signal<{ amount: number | null }>({ amount: null });
+  amountForm = form(this.model);
+}
+
+@Component({
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'signal-form-constrained-host',
+  imports: [FormField, InputComponent, DecimalMaskDirective],
+  template: `
+    <input kirby-input kirby-decimal-mask type="number" [formField]="amountForm.amount" />
+  `,
+})
+class SignalFormConstrainedHostComponent {
+  model = signal<{ amount: number | null }>({ amount: null });
+  amountForm = form(this.model, (path) => {
+    min(path.amount, 0);
+    max(path.amount, 100);
+  });
 }
 
 describe('NumberInputDirective', () => {
@@ -568,6 +600,46 @@ describe('NumberInputDirective', () => {
       );
       spectator.typeInElement('10000.88', spectator.element);
       expect(spectator.element).toHaveValue('9,999');
+    });
+  });
+
+  describe('signal form', () => {
+    function createSignalFormHost<T>(host: new () => T) {
+      TestBed.configureTestingModule({
+        providers: [{ provide: LOCALE_ID, useValue: 'en-GB' }],
+      });
+      const fixture = TestBed.createComponent(host);
+      fixture.detectChanges();
+      const debugElement = fixture.debugElement.query(By.directive(DecimalMaskDirective));
+      return {
+        fixture,
+        element: debugElement.nativeElement as HTMLInputElement,
+        directive: debugElement.injector.get(DecimalMaskDirective),
+      };
+    }
+
+    describe('when the field has no min or max constraint', () => {
+      it('should bind min and max as undefined', () => {
+        const { directive } = createSignalFormHost(SignalFormUnconstrainedHostComponent);
+        expect(directive.min).toBeUndefined();
+        expect(directive.max).toBeUndefined();
+      });
+
+      it('should mask the input', () => {
+        const { element } = createSignalFormHost(SignalFormUnconstrainedHostComponent);
+        element.focus();
+        element.value = '1000.5';
+        element.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(element.value).toBe('1,000.5');
+      });
+    });
+
+    describe('when the field has min and max constraints', () => {
+      it('should bind min and max from the field', () => {
+        const { directive } = createSignalFormHost(SignalFormConstrainedHostComponent);
+        expect(directive.min).toBe(0);
+        expect(directive.max).toBe(100);
+      });
     });
   });
 });
