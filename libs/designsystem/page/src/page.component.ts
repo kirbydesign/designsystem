@@ -703,6 +703,10 @@ export class PageComponent
           // In rare scenarios we get more than 1 entry - use the last one:
           const lastEntry = entries[entries.length - 1];
           if (lastEntry) {
+            // Ignore entries while the page is hidden (on tab change), to avoid a flashing toolbar title:
+            const rootBounds = lastEntry.rootBounds;
+            if (rootBounds && (rootBounds.width === 0 || rootBounds.height === 0)) return;
+
             const showToolbarTitle = !lastEntry.isIntersecting;
             // Only flip the flag and run Change Detection when changed:
             if (showToolbarTitle !== this.toolbarTitleVisible) {

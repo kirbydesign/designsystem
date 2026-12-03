@@ -169,6 +169,20 @@ describe('PageComponent', () => {
       ionScrollElement = await ionContent.getScrollElement();
     });
 
+    it('should not show the toolbar title when the page is hidden (e.g. on tab change)', async () => {
+      // Ensure the page title is within the visible content area:
+      ionContent.style.height = '300px';
+      const nextFrame = () =>
+        new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
+      await nextFrame();
+      expect(spectator.component.toolbarTitleVisible).toBeFalse();
+
+      ionContent.style.display = 'none';
+      await nextFrame();
+
+      expect(spectator.component.toolbarTitleVisible).toBeFalse();
+    });
+
     it('should apply the correct content width', async () => {
       await TestHelper.whenReady(ionContent);
       const contentInner = ionContent.querySelector('.content-inner');
