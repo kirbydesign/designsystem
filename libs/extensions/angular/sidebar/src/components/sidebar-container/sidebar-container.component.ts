@@ -10,6 +10,10 @@ import {
 import { blockScroll } from '../../functions/block-scroll';
 import type { SidebarComponent } from '../sidebar';
 
+/**
+ * Lays out a `kirby-x-sidebar` next to the content, and dims the content behind it while it's open
+ * as an overlay on mobile. Holds one sidebar, which triggers inside it toggle by default.
+ */
 @Component({
   selector: 'kirby-x-sidebar-container',
   template: `
@@ -19,20 +23,16 @@ import type { SidebarComponent } from '../sidebar';
   styleUrl: './sidebar-container.component.scss',
 })
 export class SidebarContainerComponent {
-  readonly #sidebar = signal<SidebarComponent | undefined>(undefined);
-
-  /**
-   * The sidebar in the container, which triggers inside it toggle without an explicit target. Only
-   * one sidebar per container is supported for now.
-   */
-  readonly sidebar = this.#sidebar.asReadonly();
+  /** The sidebar in the container. Only one sidebar per container is supported for now. */
+  readonly sidebar = computed(() => this.#sidebar());
 
   protected readonly modal = computed(() => !!this.sidebar()?.modal());
+
+  readonly #sidebar = signal<SidebarComponent | undefined>(undefined);
 
   constructor() {
     const document = inject(DOCUMENT);
 
-    // While the sidebar is open as an overlay, stop the page behind it from scrolling.
     afterRenderEffect({
       write: (onCleanup) => {
         if (this.modal()) onCleanup(blockScroll(document));

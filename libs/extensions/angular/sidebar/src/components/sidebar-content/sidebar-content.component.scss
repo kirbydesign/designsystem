@@ -10,9 +10,9 @@
   // which would cut off the scrollbar.
   box-sizing: border-box;
 
-  // Keeps the full sidebar width while the sidebar collapses or expands, so the content doesn't
-  // reflow during the transition, and is clipped to the icon rail when collapsed to icons.
-  min-width: var(--kirby-x-internal-sidebar-width);
+  // Always the expanded sidebar width, so the content doesn't reflow while the sidebar collapses or
+  // expands, and is clipped to the icon rail when collapsed to icons.
+  width: var(--kirby-x-internal-sidebar-width);
   gap: var(--kirby-spacing-xs);
   min-height: 0; /* Webkit fix: allow the content to shrink and scroll internally. */
   padding: var(--kirby-spacing-xs);

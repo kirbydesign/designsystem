@@ -25,13 +25,23 @@ import { SidebarContainerComponent } from '../sidebar-container';
 const PEEK_OPEN_DELAY = 120;
 const PEEK_CLOSE_DELAY = 100;
 
-/** What each kind of sidebar looks like when it isn't open. */
 const COLLAPSED_STATES: Record<SidebarCollapsible, SidebarState> = {
   none: 'expanded',
   offcanvas: 'hidden',
   icon: 'icon',
 };
 
+/**
+ * A sidebar that can collapse out of view or to an icon rail on desktop, and overlays the content
+ * as a modal dialog on mobile. Place it in a `kirby-x-sidebar-container` next to the content, and
+ * toggle it with `kirbyXSidebarTrigger`.
+ *
+ * Styling:
+ * - `--kirby-x-sidebar-width`, `--kirby-x-sidebar-icon-width`: The expanded and icon rail widths.
+ * - `--kirby-x-sidebar-background-color`, `--kirby-x-sidebar-color`: The colors.
+ * - `--kirby-x-sidebar-z-index`: The stacking level while covering the content.
+ * - `data-state`: Reflects `state`, for content to adapt to, e.g. `[data-state='icon']`.
+ */
 @Component({
   selector: 'kirby-x-sidebar',
   template: '<ng-content></ng-content>',
@@ -56,16 +66,22 @@ const COLLAPSED_STATES: Record<SidebarCollapsible, SidebarState> = {
   },
 })
 export class SidebarComponent {
+  /** How the sidebar collapses when it isn't open. */
   readonly collapsible = input<SidebarCollapsible>('none');
+
   /** Open state on desktop, where the sidebar pushes the content. */
   readonly open = model(true);
+
   /** Open state on mobile, where the sidebar overlays the content. */
   readonly openMobile = model(false);
+
   /**
    * Expands a sidebar collapsed to icons while it's hovered or has keyboard focus. It expands over
    * the content instead of pushing it, until it's opened for good. Only applies on desktop.
    */
   readonly expandOnHover = input(false, { transform: booleanAttribute });
+
+  /** The element's id, which triggers point `aria-controls` at. Generated unless set. */
   readonly id = input(UniqueIdGenerator.scopedTo('kirby-x-sidebar').next());
 
   /** Whether the viewport is narrower than the mobile breakpoint (see `provideSidebarConfig`). */
@@ -76,16 +92,30 @@ export class SidebarComponent {
     { requireSync: true }
   );
 
+  /**
+   * What the sidebar currently looks like. In the `icon` state, content is clipped to the icon rail
+   * and can adapt to it, e.g. by fading out labels next to icons.
+   */
+  readonly state = computed<SidebarState>(() => {
+    if (this.isOpen()) return 'expanded';
+    if (this.peeking()) return 'peek';
+    return this.overlay() ? 'hidden' : COLLAPSED_STATES[this.collapsible()];
+  });
+
+  /** Whether the sidebar shows its full width, including while peeking. */
+  readonly expanded = computed(() => this.state() === 'expanded' || this.state() === 'peek');
+
+  /** Whether the sidebar is an open overlay, which behaves as a modal dialog. */
+  readonly modal = computed(() => this.overlay() && this.state() === 'expanded');
+
   /** On mobile, collapsible sidebars collapse offcanvas and overlay the content instead of pushing it. */
   protected readonly overlay = computed(() => this.isMobile() && this.collapsible() !== 'none');
-
-  /** The open state that applies: `openMobile` on mobile, where it overlays, `open` otherwise. */
-  private readonly openState = computed(() => (this.overlay() ? this.openMobile : this.open));
-  private readonly isOpen = computed(() => this.openState()());
-
   protected readonly canPeek = computed(
     () => this.expandOnHover() && this.collapsible() === 'icon' && !this.overlay()
   );
+
+  private readonly openState = computed(() => (this.overlay() ? this.openMobile : this.open));
+  private readonly isOpen = computed(() => this.openState()());
   private readonly hovered = signal(false);
   private readonly focused = signal(false);
   /** Set by Escape, which keeps the sidebar from peeking until both pointer and focus have left. */
@@ -95,22 +125,6 @@ export class SidebarComponent {
   private readonly peeking = computed(
     () => this.canPeek() && this.peekRequested() && !this.dismissed()
   );
-
-  /**
-   * What the sidebar currently looks like. In the `icon` state, content is clipped to the icon rail
-   * and can adapt to it, e.g. by fading out labels next to icons.
-   */
-  readonly state = computed<SidebarState>(() => {
-    if (this.isOpen()) return 'expanded';
-    if (this.peeking()) return 'peek';
-    // On mobile, collapsible sidebars collapse offcanvas.
-    return this.overlay() ? 'hidden' : COLLAPSED_STATES[this.collapsible()];
-  });
-
-  /** Whether the sidebar shows its full width, including while peeking. */
-  readonly expanded = computed(() => this.state() === 'expanded' || this.state() === 'peek');
-  /** Whether the sidebar is an open overlay, which behaves as a modal dialog. */
-  readonly modal = computed(() => this.overlay() && this.state() === 'expanded');
 
   constructor() {
     const container = inject(SidebarContainerComponent, { optional: true });
@@ -129,8 +143,7 @@ export class SidebarComponent {
 
     const focusTrap = injectFocusTrap();
 
-    // While open as an overlay, keep focus inside it. Moving focus also reads layout, hence the
-    // mixed phase. Page scroll is blocked by the container.
+    // Moving focus also reads layout, hence the mixed phase. Page scroll is blocked by the container.
     afterRenderEffect({
       mixedReadWrite: (onCleanup) => {
         if (!this.modal()) return;
@@ -143,12 +156,12 @@ export class SidebarComponent {
     });
   }
 
-  /** Toggles whichever open state currently applies (`openMobile` on mobile, `open` otherwise). */
+  /** Toggles the open state that applies: `openMobile` on mobile, `open` otherwise. */
   toggle(): void {
     this.openState().update((open) => !open);
   }
 
-  /** Closes whichever open state currently applies (`openMobile` on mobile, `open` otherwise). */
+  /** Closes the open state that applies: `openMobile` on mobile, `open` otherwise. */
   close(): void {
     this.openState().set(false);
   }
@@ -161,7 +174,7 @@ export class SidebarComponent {
     this.close();
   }
 
-  /** Peeking follows the pointer rather than focus, so Escape closes it wherever focus is. */
+  // Peeking follows the pointer rather than focus, so Escape closes it wherever focus is.
   protected onDocumentEscape(event: Event): void {
     if (event.defaultPrevented || this.state() !== 'peek') return;
 

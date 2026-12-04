@@ -50,7 +50,6 @@
   z-index: variables.$z-index;
 }
 
-// Overlay the content instead of pushing it.
 :host([data-overlay]) {
   position: fixed;
   inset-block-start: 0;

@@ -2,6 +2,10 @@ import { computed, Directive, ElementRef, inject, input, isDevMode } from '@angu
 import { SidebarComponent } from '../../components/sidebar';
 import { SidebarContainerComponent } from '../../components/sidebar-container';
 
+/**
+ * Toggles a `kirby-x-sidebar` on click, and reflects its state in `aria-expanded` and
+ * `aria-controls`.
+ */
 @Directive({
   selector: '[kirbyXSidebarTrigger]',
   host: {
@@ -17,10 +21,10 @@ export class SidebarTriggerDirective {
    */
   readonly target = input<SidebarComponent | ''>('', { alias: 'kirbyXSidebarTrigger' });
 
+  protected readonly sidebar = computed(() => this.target() || this.container?.sidebar());
+
   private readonly container = inject(SidebarContainerComponent, { optional: true });
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
-
-  protected readonly sidebar = computed(() => this.target() || this.container?.sidebar());
 
   protected toggle(): void {
     const sidebar = this.sidebar();

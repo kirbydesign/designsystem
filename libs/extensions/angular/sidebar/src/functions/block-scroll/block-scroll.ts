@@ -1,7 +1,4 @@
-/**
- * Stops the page from scrolling, e.g. behind a modal overlay. Returns a function that lets it
- * scroll again.
- */
+/** Returns a function that restores scrolling. */
 export function blockScroll(document: Document): () => void {
   const root = document.documentElement;
   const previousOverflow = root.style.overflow;
