@@ -3,7 +3,7 @@ import localeDa from '@angular/common/locales/da';
 import { Component, LOCALE_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, UntypedFormControl } from '@angular/forms';
-import { form, FormField, max, min } from '@angular/forms/signals';
+import { disabled, form, FormField, max, min } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { createDirectiveFactory, SpectatorDirective } from '@ngneat/spectator';
 
@@ -49,6 +49,19 @@ class SignalFormConstrainedHostComponent {
     min(path.amount, 0);
     max(path.amount, 100);
   });
+}
+
+@Component({
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'signal-form-disabled-host',
+  imports: [FormField, InputComponent, DecimalMaskDirective],
+  template: `
+    <input kirby-input kirby-decimal-mask type="number" [formField]="amountForm.amount" />
+  `,
+})
+class SignalFormDisabledHostComponent {
+  model = signal<{ amount: number | null }>({ amount: null });
+  amountForm = form(this.model, (path) => disabled(path.amount));
 }
 
 describe('NumberInputDirective', () => {
@@ -604,18 +617,25 @@ describe('NumberInputDirective', () => {
   });
 
   describe('signal form', () => {
-    function createSignalFormHost<T>(host: new () => T) {
+    function createSignalFormHost<T>(host: new () => T, hostLocale: 'da' | 'en-GB' = 'en-GB') {
       TestBed.configureTestingModule({
-        providers: [{ provide: LOCALE_ID, useValue: 'en-GB' }],
+        providers: [{ provide: LOCALE_ID, useValue: hostLocale }],
       });
       const fixture = TestBed.createComponent(host);
       fixture.detectChanges();
       const debugElement = fixture.debugElement.query(By.directive(DecimalMaskDirective));
       return {
         fixture,
+        host: fixture.componentInstance,
         element: debugElement.nativeElement as HTMLInputElement,
         directive: debugElement.injector.get(DecimalMaskDirective),
       };
+    }
+
+    function typeInElement(element: HTMLInputElement, value: string) {
+      element.focus();
+      element.value = value;
+      element.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     describe('when the field has no min or max constraint', () => {
@@ -623,14 +643,6 @@ describe('NumberInputDirective', () => {
         const { directive } = createSignalFormHost(SignalFormUnconstrainedHostComponent);
         expect(directive.min).toBeUndefined();
         expect(directive.max).toBeUndefined();
-      });
-
-      it('should mask the input', () => {
-        const { element } = createSignalFormHost(SignalFormUnconstrainedHostComponent);
-        element.focus();
-        element.value = '1000.5';
-        element.dispatchEvent(new Event('input', { bubbles: true }));
-        expect(element.value).toBe('1,000.5');
       });
     });
 
@@ -640,6 +652,76 @@ describe('NumberInputDirective', () => {
         expect(directive.min).toBe(0);
         expect(directive.max).toBe(100);
       });
+    });
+
+    describe('when typing', () => {
+      it('should update the model with a number for EN locale', () => {
+        const { host, element } = createSignalFormHost(SignalFormUnconstrainedHostComponent);
+        typeInElement(element, '1000.5');
+        expect(element.value).toBe('1,000.5');
+        expect(host.model().amount).toBe(1000.5);
+      });
+
+      it('should update the model with a number for DA locale', () => {
+        const { host, element } = createSignalFormHost(SignalFormUnconstrainedHostComponent, 'da');
+        typeInElement(element, '1000,5');
+        expect(element.value).toBe('1.000,5');
+        expect(host.model().amount).toBe(1000.5);
+      });
+
+      it('should update the model with null when the input is cleared', () => {
+        const { host, element } = createSignalFormHost(SignalFormUnconstrainedHostComponent);
+        typeInElement(element, '1000');
+        typeInElement(element, '');
+        expect(host.model().amount).toBeNull();
+      });
+
+      it('should not have parse errors', () => {
+        const { host, element } = createSignalFormHost(SignalFormUnconstrainedHostComponent);
+        typeInElement(element, '1000.5');
+        expect(host.amountForm.amount().errors()).toEqual([]);
+      });
+    });
+
+    describe('when the model is set programmatically', () => {
+      it('should format the value for EN locale', () => {
+        const { fixture, host, element } = createSignalFormHost(
+          SignalFormUnconstrainedHostComponent
+        );
+        host.model.set({ amount: 2345.67 });
+        fixture.detectChanges();
+        expect(element.value).toBe('2,345.67');
+        expect(host.model().amount).toBe(2345.67);
+      });
+
+      it('should format the value for DA locale', () => {
+        const { fixture, host, element } = createSignalFormHost(
+          SignalFormUnconstrainedHostComponent,
+          'da'
+        );
+        host.model.set({ amount: 2345.67 });
+        fixture.detectChanges();
+        expect(element.value).toBe('2.345,67');
+        expect(host.model().amount).toBe(2345.67);
+      });
+
+      it('should not mark the field as dirty', () => {
+        const { fixture, host } = createSignalFormHost(SignalFormUnconstrainedHostComponent);
+        host.model.set({ amount: 2345.67 });
+        fixture.detectChanges();
+        expect(host.amountForm.amount().dirty()).toBeFalse();
+      });
+    });
+
+    it('should mark the field as touched on blur', () => {
+      const { host, element } = createSignalFormHost(SignalFormUnconstrainedHostComponent);
+      element.dispatchEvent(new Event('blur'));
+      expect(host.amountForm.amount().touched()).toBeTrue();
+    });
+
+    it('should disable the input when the field is disabled', () => {
+      const { element } = createSignalFormHost(SignalFormDisabledHostComponent);
+      expect(element.disabled).toBeTrue();
     });
   });
 });
