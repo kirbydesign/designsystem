@@ -5,7 +5,7 @@
   min-width: 0;
 }
 
-/* Rendered before the sidebars, so they stack above it at the same z-index. */
+/* Rendered before the sidebar, so it stacks above it at the same z-index. */
 .backdrop {
   position: fixed;
   inset: 0;

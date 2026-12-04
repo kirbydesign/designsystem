@@ -1,3 +1,3 @@
-// Above sticky content but below dropdowns and modals. Shared by sidebars that cover the content,
-// and the backdrop behind overlaying ones, which stack in DOM order at the same z-index.
+// Above sticky content but below dropdowns and modals. Shared by the sidebar when it covers the
+// content, and the backdrop behind it as an overlay, which stack in DOM order at the same z-index.
 $z-index: var(--kirby-x-sidebar-z-index, calc(var(--kirby-z-index-sticky-content) + 1));

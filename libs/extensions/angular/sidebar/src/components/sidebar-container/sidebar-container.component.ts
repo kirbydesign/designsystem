@@ -1,53 +1,61 @@
-import { afterRenderEffect, Component, computed, DOCUMENT, inject, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  DOCUMENT,
+  inject,
+  isDevMode,
+  signal,
+} from '@angular/core';
 import { blockScroll } from '../../functions/block-scroll';
 import type { SidebarComponent } from '../sidebar';
 
 @Component({
   selector: 'kirby-x-sidebar-container',
   template: `
-    <div
-      class="backdrop"
-      [class.visible]="!!modalSidebar()"
-      aria-hidden="true"
-      (click)="dismiss()"
-    ></div>
+    <div class="backdrop" [class.visible]="modal()" aria-hidden="true" (click)="dismiss()"></div>
     <ng-content></ng-content>
   `,
   styleUrl: './sidebar-container.component.scss',
 })
 export class SidebarContainerComponent {
-  private readonly sidebars = signal<readonly SidebarComponent[]>([]);
+  readonly #sidebar = signal<SidebarComponent | undefined>(undefined);
 
   /**
-   * The sidebar that triggers without an explicit target control. Only resolved when the container
-   * holds exactly one sidebar, as the target would be ambiguous otherwise.
+   * The sidebar in the container, which triggers inside it toggle without an explicit target. Only
+   * one sidebar per container is supported for now.
    */
-  readonly defaultSidebar = computed(() => {
-    const sidebars = this.sidebars();
-    return sidebars.length === 1 ? sidebars[0] : undefined;
-  });
+  readonly sidebar = this.#sidebar.asReadonly();
 
-  protected readonly modalSidebar = computed(() => this.sidebars().find((s) => s.modal()));
+  protected readonly modal = computed(() => !!this.sidebar()?.modal());
 
   constructor() {
     const document = inject(DOCUMENT);
 
-    // While any sidebar is open as an overlay, stop the page behind it from scrolling. Done here
-    // rather than per sidebar, so several overlays don't restore each other's scroll state.
+    // While the sidebar is open as an overlay, stop the page behind it from scrolling.
     afterRenderEffect({
       write: (onCleanup) => {
-        if (this.modalSidebar()) onCleanup(blockScroll(document));
+        if (this.modal()) onCleanup(blockScroll(document));
       },
     });
   }
 
   /** @internal Returns a function that unregisters the sidebar again. */
   register(sidebar: SidebarComponent): () => void {
-    this.sidebars.update((sidebars) => [...sidebars, sidebar]);
-    return () => this.sidebars.update((sidebars) => sidebars.filter((s) => s !== sidebar));
+    if (this.#sidebar()) {
+      if (isDevMode()) {
+        throw new Error(
+          'kirby-x-sidebar-container: Only one kirby-x-sidebar per container is supported.'
+        );
+      }
+      return () => undefined;
+    }
+
+    this.#sidebar.set(sidebar);
+    return () => this.#sidebar.set(undefined);
   }
 
   protected dismiss(): void {
-    this.modalSidebar()?.close();
+    this.sidebar()?.close();
   }
 }

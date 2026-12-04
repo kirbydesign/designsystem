@@ -33,7 +33,7 @@ const COLLAPSED_STATES: Record<SidebarCollapsible, SidebarState> = {
 };
 
 @Component({
-  selector: 'aside[kirby-x-sidebar]',
+  selector: 'kirby-x-sidebar',
   template: '<ng-content></ng-content>',
   styleUrl: './sidebar.component.scss',
   host: {
@@ -43,10 +43,12 @@ const COLLAPSED_STATES: Record<SidebarCollapsible, SidebarState> = {
     '[attr.data-state]': 'state()',
     '[attr.data-overlay]': 'overlay() ? "" : null',
     '[attr.data-expand-on-hover]': 'canPeek() ? "" : null',
-    '[attr.role]': 'modal() ? "dialog" : null',
+    // A landmark like an aside, but a custom element, as an aside can't be a dialog.
+    '[attr.role]': 'modal() ? "dialog" : "complementary"',
     '[attr.aria-modal]': 'modal() ? "true" : null',
     '[attr.tabindex]': 'modal() ? -1 : null',
     '(keydown.escape)': 'onEscape($event)',
+    '(document:keydown.escape)': 'onDocumentEscape($event)',
     '(pointerenter)': 'onPointerEnter($event)',
     '(pointerleave)': 'onPointerLeave()',
     '(focusin)': 'onFocusIn($event)',
@@ -153,13 +155,18 @@ export class SidebarComponent {
 
   protected onEscape(event: Event): void {
     // Content inside may have handled Escape already, e.g. to close a dropdown.
-    if (event.defaultPrevented) return;
-
-    if (this.modal()) this.close();
-    else if (this.state() === 'peek') this.dismissed.set(true);
-    else return;
+    if (event.defaultPrevented || !this.modal()) return;
 
     event.preventDefault();
+    this.close();
+  }
+
+  /** Peeking follows the pointer rather than focus, so Escape closes it wherever focus is. */
+  protected onDocumentEscape(event: Event): void {
+    if (event.defaultPrevented || this.state() !== 'peek') return;
+
+    event.preventDefault();
+    this.dismissed.set(true);
   }
 
   protected onPointerEnter(event: PointerEvent): void {

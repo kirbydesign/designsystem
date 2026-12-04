@@ -27,8 +27,7 @@ interface NavItem {
   ],
   template: `
     <kirby-x-sidebar-container>
-      <aside
-        kirby-x-sidebar
+      <kirby-x-sidebar
         #sidebar
         aria-label="Sidebar"
         [collapsible]="collapsible()"
@@ -72,7 +71,7 @@ interface NavItem {
           <span class="item-icon"><kirby-icon name="menu"></kirby-icon></span>
           <span class="label">{{ pinLabel(sidebar) }}</span>
         </button>
-      </aside>
+      </kirby-x-sidebar>
 
       <main>
         <header class="toolbar">

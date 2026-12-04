@@ -31,15 +31,15 @@ describe('SidebarComponent', () => {
 
   const template = `
     <kirby-x-sidebar-container>
-      <aside kirby-x-sidebar id="navigation" aria-label="Navigation" collapsible="offcanvas">
+      <kirby-x-sidebar id="navigation" aria-label="Navigation" collapsible="offcanvas">
         <a href="#">Link</a>
-      </aside>
+      </kirby-x-sidebar>
       <button kirbyXSidebarTrigger>Toggle</button>
     </kirby-x-sidebar-container>
   `;
 
   const sidebar = () => spectator.query(SidebarComponent) as SidebarComponent;
-  const element = () => spectator.query('[kirby-x-sidebar]') as HTMLElement;
+  const element = () => spectator.query('kirby-x-sidebar') as HTMLElement;
   const trigger = () => spectator.query('button') as HTMLButtonElement;
   // Read from the DOM, so it also checks what the styles see.
   const state = () => element().getAttribute('data-state');
@@ -64,7 +64,7 @@ describe('SidebarComponent', () => {
     const observe = jest.fn(() => of({ matches: true, breakpoints: {} }));
     const createWith = (providers: Provider[]) =>
       createHost(
-        '<kirby-x-sidebar-container><aside kirby-x-sidebar></aside></kirby-x-sidebar-container>',
+        '<kirby-x-sidebar-container><kirby-x-sidebar></kirby-x-sidebar></kirby-x-sidebar-container>',
         { providers: [{ provide: BreakpointObserver, useValue: { observe } }, ...providers] }
       );
 
@@ -86,9 +86,9 @@ describe('SidebarComponent', () => {
   describe('collapsible to icons', () => {
     const iconTemplate = `
       <kirby-x-sidebar-container>
-        <aside kirby-x-sidebar collapsible="icon">
+        <kirby-x-sidebar collapsible="icon">
           <kirby-x-sidebar-content><a href="#">Link</a></kirby-x-sidebar-content>
-        </aside>
+        </kirby-x-sidebar>
         <button kirbyXSidebarTrigger>Toggle</button>
       </kirby-x-sidebar-container>
     `;
@@ -117,7 +117,7 @@ describe('SidebarComponent', () => {
     spectator = create(
       `
         <kirby-x-sidebar-container>
-          <aside kirby-x-sidebar [open]="false"></aside>
+          <kirby-x-sidebar [open]="false"></kirby-x-sidebar>
           <button kirbyXSidebarTrigger>Toggle</button>
         </kirby-x-sidebar-container>
       `,
@@ -131,9 +131,9 @@ describe('SidebarComponent', () => {
   describe('expanding on hover', () => {
     const hoverTemplate = `
       <kirby-x-sidebar-container>
-        <aside kirby-x-sidebar collapsible="icon" expandOnHover [open]="false">
+        <kirby-x-sidebar collapsible="icon" expandOnHover [open]="false">
           <button id="inside">Inside</button>
-        </aside>
+        </kirby-x-sidebar>
         <button id="outside" kirbyXSidebarTrigger>Toggle</button>
       </kirby-x-sidebar-container>
     `;
@@ -209,7 +209,8 @@ describe('SidebarComponent', () => {
         pointer('pointerenter');
         wait(120);
 
-        spectator.dispatchKeyboardEvent(element(), 'keydown', 'Escape');
+        // Focus is elsewhere while just hovering, so Escape goes to the document.
+        spectator.dispatchKeyboardEvent(document, 'keydown', 'Escape');
         expect(state()).toBe('icon');
         wait(500);
         expect(state()).toBe('icon');
@@ -218,6 +219,16 @@ describe('SidebarComponent', () => {
         pointer('pointerenter');
         wait(120);
         expect(state()).toBe('peek');
+      });
+
+      it('collapses on Escape with keyboard focus inside', () => {
+        const inside = spectator.query<HTMLButtonElement>('#inside') as HTMLButtonElement;
+        inside.focus();
+        wait(120);
+
+        spectator.dispatchKeyboardEvent(inside, 'keydown', 'Escape');
+
+        expect(state()).toBe('icon');
       });
 
       it('stays expanded when opened while peeking', () => {
@@ -247,8 +258,8 @@ describe('SidebarComponent', () => {
       spectator = create(template, { mobile: false });
     });
 
-    it('is not a dialog', () => {
-      expect(element()).not.toHaveAttribute('role');
+    it('is a complementary landmark, not a dialog', () => {
+      expect(element()).toHaveAttribute('role', 'complementary');
       expect(element()).not.toHaveAttribute('aria-modal');
     });
 
@@ -265,7 +276,7 @@ describe('SidebarComponent', () => {
     });
 
     it('is a modal dialog while open', async () => {
-      expect(element()).not.toHaveAttribute('role');
+      expect(element()).toHaveAttribute('role', 'complementary');
 
       await openWithTrigger();
 
@@ -326,32 +337,17 @@ describe('SidebarComponent', () => {
     });
   });
 
-  describe('with several overlays on mobile', () => {
-    beforeEach(() => {
-      spectator = create(
+  it('allows only one sidebar per container', () => {
+    expect(() =>
+      create(
         `
           <kirby-x-sidebar-container>
-            <aside kirby-x-sidebar #first collapsible="offcanvas"></aside>
-            <aside kirby-x-sidebar #second collapsible="offcanvas"></aside>
-            <button id="first" [kirbyXSidebarTrigger]="first">Toggle first</button>
-            <button id="second" [kirbyXSidebarTrigger]="second">Toggle second</button>
+            <kirby-x-sidebar></kirby-x-sidebar>
+            <kirby-x-sidebar></kirby-x-sidebar>
           </kirby-x-sidebar-container>
         `,
-        { mobile: true }
-      );
-    });
-
-    it('keeps page scroll locked until all of them are closed', async () => {
-      spectator.click('#first');
-      spectator.click('#second');
-      await spectator.fixture.whenStable();
-      const [first, second] = spectator.queryAll('[kirby-x-sidebar]') as HTMLElement[];
-
-      spectator.dispatchKeyboardEvent(first, 'keydown', 'Escape');
-      expect(document.documentElement.style.overflow).toBe('hidden');
-
-      spectator.dispatchKeyboardEvent(second, 'keydown', 'Escape');
-      expect(document.documentElement.style.overflow).toBe('');
-    });
+        { mobile: false }
+      )
+    ).toThrow(/Only one kirby-x-sidebar per container/);
   });
 });

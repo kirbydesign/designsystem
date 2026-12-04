@@ -13,21 +13,21 @@ import { SidebarContainerComponent } from '../../components/sidebar-container';
 export class SidebarTriggerDirective {
   /**
    * The sidebar to toggle. When omitted, the trigger targets the sidebar in the surrounding
-   * `kirby-x-sidebar-container`, provided it holds exactly one.
+   * `kirby-x-sidebar-container`.
    */
   readonly target = input<SidebarComponent | ''>('', { alias: 'kirbyXSidebarTrigger' });
 
   private readonly container = inject(SidebarContainerComponent, { optional: true });
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
-  protected readonly sidebar = computed(() => this.target() || this.container?.defaultSidebar());
+  protected readonly sidebar = computed(() => this.target() || this.container?.sidebar());
 
   protected toggle(): void {
     const sidebar = this.sidebar();
     if (!sidebar && isDevMode()) {
       throw new Error(
         'kirbyXSidebarTrigger: No sidebar to toggle. Either pass one, e.g. [kirbyXSidebarTrigger]="sidebar", ' +
-          'or place the trigger inside a kirby-x-sidebar-container that holds exactly one sidebar.'
+          'or place the trigger inside a kirby-x-sidebar-container with a sidebar.'
       );
     }
     // Safari doesn't focus buttons on click, but the sidebar returns focus to whatever had focus
