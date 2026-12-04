@@ -1,0 +1,1 @@
+import{nc as J,rc as at}from"./main-WAMO6XZ6.js";export{at as createGesture};
