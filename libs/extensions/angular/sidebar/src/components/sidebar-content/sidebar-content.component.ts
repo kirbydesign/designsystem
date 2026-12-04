@@ -1,5 +1,4 @@
-import { booleanAttribute, Component, inject, input } from '@angular/core';
-import { SidebarComponent } from '../sidebar';
+import { booleanAttribute, Component, input } from '@angular/core';
 
 @Component({
   selector: 'kirby-x-sidebar-content',
@@ -7,11 +6,8 @@ import { SidebarComponent } from '../sidebar';
   styleUrl: './sidebar-content.component.scss',
   host: {
     '[class.scroll-shadow]': 'scrollShadow()',
-    '[class.collapsed-to-icons]': 'sidebar?.collapsedToIcons()',
   },
 })
 export class SidebarContentComponent {
   readonly scrollShadow = input(false, { transform: booleanAttribute });
-
-  protected readonly sidebar = inject(SidebarComponent, { optional: true });
 }

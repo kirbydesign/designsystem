@@ -35,7 +35,7 @@ describe('SidebarTriggerDirective', () => {
       spectator.click('button');
 
       expect(sidebars()[0].open()).toBe(false);
-      expect(spectator.query('[kirby-x-sidebar]')).toHaveAttribute('data-state', 'collapsed');
+      expect(spectator.query('[kirby-x-sidebar]')).toHaveAttribute('data-state', 'hidden');
     });
 
     it('reflects the expanded state in aria-expanded', () => {
@@ -86,11 +86,10 @@ describe('SidebarTriggerDirective', () => {
       );
     });
 
-    it('starts collapsed offcanvas as an overlay', () => {
+    it('starts hidden as an overlay', () => {
       const host = spectator.query('[kirby-x-sidebar]');
 
-      expect(host).toHaveAttribute('data-collapsible', 'offcanvas');
-      expect(host).toHaveAttribute('data-state', 'collapsed');
+      expect(host).toHaveAttribute('data-state', 'hidden');
       expect(host).toHaveAttribute('data-overlay');
     });
 
@@ -107,7 +106,7 @@ describe('SidebarTriggerDirective', () => {
       spectator.click('.backdrop');
 
       expect(sidebars()[0].openMobile()).toBe(false);
-      expect(spectator.query('[kirby-x-sidebar]')).toHaveAttribute('data-state', 'collapsed');
+      expect(spectator.query('[kirby-x-sidebar]')).toHaveAttribute('data-state', 'hidden');
     });
   });
 });

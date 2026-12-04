@@ -2,6 +2,7 @@
 
 :host {
   --kirby-x-internal-sidebar-width: var(--kirby-x-sidebar-width, clamp(252px, 20vw, 328px));
+  --kirby-x-internal-sidebar-icon-width: var(--kirby-x-sidebar-icon-width, 64px);
   --kirby-x-internal-sidebar-transition-duration: var(--kirby-transition-duration-short);
   --kirby-x-internal-sidebar-background-color: var(
     --kirby-x-sidebar-background-color,
@@ -11,24 +12,42 @@
 
   display: flex;
   flex: none;
-  overflow-x: clip;
+  flex-direction: column;
+
+  // Never lets content spill out and scroll the page. Content scrolls within, e.g. in
+  // `kirby-x-sidebar-content`.
+  overflow: clip;
   width: var(--kirby-x-internal-sidebar-width);
   height: 100%; // Fallback for browsers that do not support dynamic viewport units
   height: 100dvh;
   background: var(--kirby-x-internal-sidebar-background-color);
   color: var(--kirby-x-internal-sidebar-color);
-  transition-property: width, margin-inline-start;
+  transition-property: width, margin-inline-start, margin-inline-end, box-shadow;
   transition-duration: var(--kirby-x-internal-sidebar-transition-duration);
   transition-timing-function: ease;
 }
 
 // Slides out past the edge, while handing its space back to the content.
-:host([data-collapsible='offcanvas'][data-state='collapsed']) {
+:host([data-state='hidden']) {
   margin-inline-start: calc(-1 * var(--kirby-x-internal-sidebar-width));
 }
 
-:host([data-collapsible='icon'][data-state='collapsed']) {
-  width: var(--kirby-x-sidebar-icon-width, 64px);
+:host([data-state='icon']) {
+  width: var(--kirby-x-internal-sidebar-icon-width);
+}
+
+// Expands over the content without moving it, as the negative margin hands the extra width back.
+:host([data-state='peek']) {
+  margin-inline-end: calc(
+    var(--kirby-x-internal-sidebar-icon-width) - var(--kirby-x-internal-sidebar-width)
+  );
+  box-shadow: var(--kirby-elevation-8);
+}
+
+// Stacks above the content, which it covers while peeking and while collapsing again afterwards.
+:host([data-expand-on-hover]) {
+  position: relative;
+  z-index: variables.$z-index;
 }
 
 // Overlay the content instead of pushing it.
