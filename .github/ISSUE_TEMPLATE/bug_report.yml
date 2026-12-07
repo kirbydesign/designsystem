@@ -39,6 +39,7 @@ body:
         - (2) High — feature broken
         - (3) Medium — usable with workaround
         - (4) Low — minor issue
+      default: 3
     validations:
       required: true
 
