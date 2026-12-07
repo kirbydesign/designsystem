@@ -170,15 +170,17 @@ describe('PageComponent', () => {
     });
 
     it('should not show the toolbar title when the page is hidden (e.g. on tab change)', async () => {
+      const isPageHiddenSpy = spyOn<any>(spectator.component, 'isPageHidden').and.callThrough();
+      const lastObserverCall = () => isPageHiddenSpy.calls.mostRecent();
+      const lastObservedEntry = () =>
+        lastObserverCall()?.args[0] as IntersectionObserverEntry | undefined;
       // Ensure the page title is within the visible content area:
       ionContent.style.height = '300px';
-      const nextFrame = () =>
-        new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
-      await nextFrame();
+      await TestHelper.whenTrue(() => lastObservedEntry()?.isIntersecting === true);
       expect(spectator.component.toolbarTitleVisible).toBeFalse();
 
       ionContent.style.display = 'none';
-      await nextFrame();
+      await TestHelper.whenTrue(() => lastObserverCall()?.returnValue === true);
 
       expect(spectator.component.toolbarTitleVisible).toBeFalse();
     });
