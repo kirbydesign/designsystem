@@ -1,1 +1,0 @@
-import{Hc as rt,Mc as Ct,Wc as xe,Z as S,s as l}from"./main-AM2WXH4B.js";var c=()=>`:host(.ion-color){color:var(--ion-color-base)}`;var n=class{constructor(o){Ct(this,o)}render(){let o=S(this);return xe(rt,{key:`b6f604df1b7aa5705a5b9a458e669a6a921c02a1`,class:l(this.color,{[o]:!0})},xe(`slot`,{key:`055d07b024a6554dfcf959fc8ed7b405e2730af2`}))}};n.style=c();export{n as ion_text};

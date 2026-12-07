@@ -1,1 +1,0 @@
-import{nc as J,rc as at}from"./main-AM2WXH4B.js";export{at as createGesture};

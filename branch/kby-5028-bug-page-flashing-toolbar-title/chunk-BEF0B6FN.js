@@ -1,1 +1,0 @@
-import{xc as f}from"./main-AM2WXH4B.js";var n=()=>{if(f!==void 0)return f.Capacitor};export{n as t};
