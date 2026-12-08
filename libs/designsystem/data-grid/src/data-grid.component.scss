@@ -16,3 +16,12 @@
 .table-scroll {
   overflow: auto;
 }
+
+// 1rem wide, so the grid can convert column widths in rem to pixels.
+.rem-probe {
+  position: absolute;
+  width: 1rem;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

@@ -8,3 +8,7 @@ export * from './data-grid-selection-column';
 export * from './data-grid-toolbar.component';
 export * from './data-grid-footer.component';
 export * from './data-grid-panel.component';
+export {
+  DEFAULT_COLUMN_MIN_WIDTH,
+  type KirbyDataGridColumnWidth,
+} from './data-grid-column-priority';

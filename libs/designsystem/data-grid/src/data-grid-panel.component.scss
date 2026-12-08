@@ -1,5 +1,6 @@
-// The host animates its width from 0, so the rest of the grid narrows with it. The panel inside
-// keeps its full width, so its content doesn't reflow while it slides in.
+// The grid narrows in one step, so the table is laid out once instead of every frame; only the
+// panel slides, with a transform. Opening takes the full width at once and slides in; closing
+// slides out and gives the width back when the slide has finished.
 :host {
   --kirby-data-grid-panel-width: 360px;
 
@@ -18,14 +19,23 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :host(.animated) {
-    // Hidden only after the closing slide has finished.
     transition:
-      width var(--kirby-transition-duration-quick) var(--kirby-transition-easing-exit),
+      width 0s linear var(--kirby-transition-duration-quick),
       visibility 0s linear var(--kirby-transition-duration-quick);
+
+    .panel {
+      transition: transform var(--kirby-transition-duration-quick)
+        var(--kirby-transition-easing-exit);
+    }
   }
 
   :host(.animated.open) {
-    transition: width var(--kirby-transition-duration-quick) var(--kirby-transition-easing-enter);
+    transition: none;
+
+    .panel {
+      transition: transform var(--kirby-transition-duration-quick)
+        var(--kirby-transition-easing-enter);
+    }
   }
 }
 
@@ -40,6 +50,11 @@
   overflow: auto;
   padding: var(--kirby-spacing-s);
   border-inline-start: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
+  transform: translateX(100%);
+
+  :host(.open) & {
+    transform: none;
+  }
 }
 
 // Floated, so the content's first lines flow around it instead of under it.

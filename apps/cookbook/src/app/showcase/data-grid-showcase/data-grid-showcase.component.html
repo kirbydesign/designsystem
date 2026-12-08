@@ -155,6 +155,43 @@
   >
     <cookbook-data-grid-panel-example #dataGridPanelExample></cookbook-data-grid-panel-example>
   </cookbook-example-viewer>
+
+  <h2>Column priority</h2>
+  <p>
+    When the columns don't fit, the grid hides the least important ones first. Give a column a
+    priority and a minimum width in its
+    <code>meta</code>
+    :
+    <code>meta: {{ '{' }} priority: 2, minWidth: '10rem' {{ '}' }}</code>
+    . Columns are hidden one at a time, the highest number first: give each column its own priority,
+    with 1 as the most important. Columns without a priority are never hidden. Give
+    <code>minWidth</code>
+    in
+    <code>rem</code>
+    , so it grows with the user's text size; use
+    <code>px</code>
+    only for content that doesn't scale with text. A column without
+    <code>minWidth</code>
+    counts as 7.5rem.
+  </p>
+  <p>
+    The grid measures its own width, so columns also give way when the panel opens. The hidden
+    columns are only hidden from view: the table's column visibility state, which is the user's
+    choice, is not changed. The hidden columns' data is not on screen, so make it available another
+    way, for example in the panel. The grid's
+    <code>(hiddenColumnsChange)</code>
+    output emits them when they change; the example shows them in the footer. Select a row: the
+    panel opens, the grid gets narrower, and the least important columns give way. On a very wide
+    screen, make the window narrower to see it.
+  </p>
+  <cookbook-example-viewer
+    [html]="dataGridColumnPriorityExample.template"
+    [ts]="dataGridColumnPriorityExample.dataSnippet"
+  >
+    <cookbook-data-grid-column-priority-example
+      #dataGridColumnPriorityExample
+    ></cookbook-data-grid-column-priority-example>
+  </cookbook-example-viewer>
 </div>
 
 <h2>Importing</h2>

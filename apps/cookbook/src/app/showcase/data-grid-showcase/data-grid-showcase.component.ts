@@ -5,6 +5,7 @@ import { DataGridSortingExampleComponent } from '../../examples/data-grid-exampl
 import { DataGridSelectionExampleComponent } from '../../examples/data-grid-example/examples/selection';
 import { DataGridFilteringExampleComponent } from '../../examples/data-grid-example/examples/filtering';
 import { DataGridPanelExampleComponent } from '../../examples/data-grid-example/examples/panel';
+import { DataGridColumnPriorityExampleComponent } from '../../examples/data-grid-example/examples/column-priority';
 import { ImportViewerComponent } from '~/app/shared/import-code-viewer/import-code-viewer.component';
 
 @Component({
@@ -19,6 +20,7 @@ import { ImportViewerComponent } from '~/app/shared/import-code-viewer/import-co
     DataGridSelectionExampleComponent,
     DataGridFilteringExampleComponent,
     DataGridPanelExampleComponent,
+    DataGridColumnPriorityExampleComponent,
   ],
 })
 export class DataGridShowcaseComponent {}

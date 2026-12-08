@@ -166,6 +166,16 @@ The filter control itself (for example a `kirby-segmented-control` or a `kirby-d
 - `[animated]="false"` turns the slide off. Change the 360px width with `--kirby-data-grid-panel-width`.
 - To open it on selection: `panelOpen = linkedSignal(() => selectedCount() > 0)`.
 
+**Column priority.** When the columns don't fit, the grid hides the least important ones. Set `meta: { priority, minWidth }` in the column definitions and give each column its own priority: columns are hidden one at a time, the highest number first, and 1 is the most important. Columns without a priority are never hidden. `minWidth` is what the grid adds up to decide whether the columns fit, so set it for every column. Give it in `rem` (`'10rem'`), so it grows with the user's text size; use `px` only for content that doesn't scale with text. Unset counts as `'7.5rem'`. The grid measures its own width, so columns also give way when the panel opens.
+
+```ts
+{ accessorKey: 'recipient', header: 'Recipient', meta: { minWidth: '11.25rem' } },               // never hidden
+{ accessorKey: 'status', header: 'Status', meta: { minWidth: '10rem', priority: 2 } },
+{ accessorKey: 'reference', header: 'Reference', meta: { minWidth: '7.5rem', priority: 3 } },    // hidden first
+```
+
+Hidden columns are off screen for everyone, so show their data somewhere else, for example in the panel. Get them with `(hiddenColumnsChange)="hiddenColumns.set($event)"` on `kirby-data-grid`. This doesn't touch TanStack's column visibility state, which is the user's own choice of columns.
+
 ### 5. Verify
 
 In the browser's accessibility tree, the table should show as `grid` with its label, rows as `row`, headers as `columnheader` and cells as `gridcell`. Every `tr`, `th` and `td` should have `aria-rowindex` or `aria-colindex`.
@@ -184,6 +194,9 @@ Filter controls inside the grid (a column menu), an empty state when a filter ma
 - Wrapping the grid in a custom container to look like a card → use `kirby-card`
 - Placing filter controls or summaries in custom wrappers above or below the grid → use `kirby-data-grid-toolbar` and `kirby-data-grid-footer`
 - Building a custom side panel or drawer next to the grid → use `kirby-data-grid-panel`
+- Hiding columns on small screens with media queries or by writing `columnVisibility` → set `meta.priority` and `meta.minWidth`
+- Column widths in `px` for text content → use `rem`, so columns give way when the user's text size grows
+- Letting priority-hidden data disappear → show it elsewhere, using `(hiddenColumnsChange)`
 - Moving focus into the panel when it opens because of a selection → only call `focus()` after a deliberate action
 - Writing `role`, `aria-sort`, `aria-selected` or the indices by hand → the building blocks set them
 - Building your own sort button or selection checkbox → register the feature, or use `kirbyDataGridSelectionColumn`

@@ -1,5 +1,12 @@
-import { ChangeDetectionStrategy, Component, forwardRef, Input } from '@angular/core';
-import { RowData, Table, TableFeatures } from '@tanstack/angular-table';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  forwardRef,
+  Input,
+  Output,
+} from '@angular/core';
+import { Column, RowData, Table, TableFeatures } from '@tanstack/angular-table';
 
 import { DataGridComponent, KirbyDataGridSize } from '@kirbydesign/designsystem/data-grid';
 
@@ -20,6 +27,7 @@ export class MockDataGridComponent<TFeatures extends TableFeatures, TData extend
   @Input() table: Table<TFeatures, TData>;
   @Input() label: string;
   @Input() size: KirbyDataGridSize;
+  @Output() hiddenColumnsChange = new EventEmitter<Column<TFeatures, TData, unknown>[]>();
 }
 
 // #endregion

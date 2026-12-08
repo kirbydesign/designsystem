@@ -48,7 +48,7 @@ export class DataGridPanelComponent {
 
   @Input() showCloseButton = false;
 
-  /** Animates opening and closing. Always off for users who prefer reduced motion. */
+  /** Slides the panel in and out. Always off for users who prefer reduced motion. */
   @HostBinding('class.animated')
   @Input()
   animated = true;

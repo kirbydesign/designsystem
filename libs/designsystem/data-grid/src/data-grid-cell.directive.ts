@@ -16,4 +16,9 @@ export class DataGridCellDirective<TFeatures extends TableFeatures, TData extend
   get colIndex(): number {
     return this.dataGrid.getColumnIndex(this.cell.column.id);
   }
+
+  @HostBinding('hidden')
+  get isHidden(): boolean {
+    return this.dataGrid.isColumnHidden(this.cell.column.id);
+  }
 }

@@ -448,8 +448,15 @@ placement, the animation and closing focus.
   code and update the binding.
 - **Width:** 360px, overridable with `--kirby-data-grid-panel-width`, until design
   decides. The panel follows the grid's height and scrolls its own content.
-- **Animation:** a width transition with Kirby's transition tokens (`--kirby-transition-duration-quick`, 200ms). `animated`
-  turns it off, and it is always off with `prefers-reduced-motion`.
+- **Animation:** the grid narrows or widens in one step, and only the panel
+  slides, with a `transform` (`--kirby-transition-duration-quick`, 200ms).
+  Animating the width would lay the table out again every frame and, with column
+  priority, hide columns mid-animation, which flickers. Opening takes the full
+  width at once and slides the panel in; closing slides it out and gives the
+  width back when the slide has finished. When the hidden columns change, the
+  grid renders them before the browser paints, so the table never overflows for
+  a frame. `animated` turns the slide off, and it is always off with
+  `prefers-reduced-motion`.
 - **Accessibility:** `role="region"` with a required `label`. A closed panel is
   `inert`. **Opening doesn't move focus:** the app knows whether the panel opened
   from a deliberate action (then it calls `focus()`) or as a side effect, such as
@@ -461,6 +468,53 @@ placement, the animation and closing focus.
   Kirby's `close` translation.
 - The panel is specific to the data grid for now. Its internals stay private, so
   a general Kirby component can be extracted later without breaking changes.
+
+## 9a. Column Priority
+
+When the columns don't fit, the grid hides the least important ones. TanStack has
+no such feature, and neither do AG Grid or MUI X, which leave it to the app;
+Tabulator, DataTables and SAP UI5 have it. Fitting columns on screen is
+rendering, so it is Kirby's.
+
+```ts
+{ accessorKey: 'status', header: 'Status', meta: { priority: 2, minWidth: '10rem' } }
+```
+
+**Decisions:**
+
+- **Priority:** `meta.priority`, typed by Kirby through TanStack's `ColumnMeta`. 1
+  is the most important, and each column gets its own priority. Columns are
+  hidden one at a time, the highest number first, so no more space is given up
+  than needed. Columns without a priority are never hidden; the selection column
+  has none. (If two columns share a priority anyway, the rightmost goes first,
+  as in Tabulator and DataTables.)
+- **Fit is decided from declared widths**, not measured content: the sum of the
+  shown columns' `meta.minWidth` (`'7.5rem'` when unset) against the width of the
+  table area. Declared widths don't change while data loads and can't make the
+  grid flicker between states. The header cell applies `minWidth` as the
+  column's minimum width, so the calculation matches the rendering.
+- **Widths are CSS lengths in `rem` or `px`.** `rem` grows with the user's text
+  size, as Kirby's font sizes do, so columns give way earlier when text is
+  larger. The grid converts `rem` with a hidden 1rem element it observes, the
+  same technique as Kirby's `TextResizeObserverService`. Browser zoom needs no
+  handling: it scales the grid's width and the column widths alike. Kirby clamps
+  its font sizes at about twice the default while `rem` widths keep growing, so
+  at extreme text sizes columns are hidden slightly early, which errs on the
+  side of readable text. `px` is for content that doesn't scale with text, such
+  as the selection column.
+- **The grid's own width is measured** (a `ResizeObserver`), not the viewport, so
+  columns also give way when the side panel opens.
+- **Hiding is Kirby's rendering, not TanStack state.** The header cell and cell
+  blocks hide themselves. TanStack's `columnVisibility` stays the user's choice
+  (COR #21, saved per user), so a narrow screen never changes saved preferences.
+  Priority applies to the columns the user has chosen to show.
+- **Accessibility:** `aria-colcount` keeps the full count and cells keep their
+  original `aria-colindex`; ARIA allows gaps for columns that aren't present.
+  Hidden data is off screen for everyone, so the app must make it available
+  elsewhere. `(hiddenColumnsChange)` on the grid emits the hidden columns for
+  that, for example for the side panel. Other grids show it in a row beneath
+  (Tabulator, DataTables, SAP UI5); a Kirby way to reach hidden columns, such as
+  rolling columns, is open.
 
 ## 10. Scope
 
@@ -501,6 +555,9 @@ These become contracts, and changing them is a breaking change:
 
 - `kirby-data-grid`: `table`, `label`, `size`.
 - `kirby-data-grid-toolbar` and `kirby-data-grid-footer`.
+- Column priority: `meta.priority` and `meta.minWidth` (a `KirbyDataGridColumnWidth`,
+  `rem` or `px`), `DEFAULT_COLUMN_MIN_WIDTH`, and the grid's `hiddenColumnsChange`
+  output.
 - `kirby-data-grid-panel`: `open`/`openChange`, `label`, `showCloseButton`,
   `animated`, `show()`, `hide()`, `toggle()`, `focus()`, and the
   `--kirby-data-grid-panel-width` custom property.

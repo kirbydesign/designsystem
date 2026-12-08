@@ -20,7 +20,7 @@ const columns: ColumnDef<typeof features, { id: string }>[] = [{ accessorKey: 'i
         [(open)]="open"
         label="Details"
         [showCloseButton]="showCloseButton()"
-        [animated]="false"
+        [animated]="animated()"
       >
         <input class="inside" />
       </kirby-data-grid-panel>
@@ -31,6 +31,7 @@ const columns: ColumnDef<typeof features, { id: string }>[] = [{ accessorKey: 'i
 class TestHostComponent {
   readonly open = signal(false);
   readonly showCloseButton = signal(true);
+  readonly animated = signal(false);
   readonly table = injectTable(() => ({ features, columns, data: [{ id: 'a' }] }));
 }
 
@@ -91,6 +92,29 @@ describe('DataGridPanelComponent', () => {
 
     it('should not move focus into the panel', () => {
       expect(panelElement().contains(document.activeElement)).toBeFalse();
+    });
+  });
+
+  describe('when animated', () => {
+    beforeEach(() => {
+      spectator.component.animated.set(true);
+      spectator.detectChanges();
+    });
+
+    it('should narrow the grid in one step when opening, and slide only the panel', () => {
+      setOpen(true);
+
+      expect(panelElement().getBoundingClientRect().width).toBe(360);
+      const panel = spectator.query('kirby-data-grid-panel .panel');
+      expect(getComputedStyle(panel).transitionProperty).toBe('transform');
+    });
+
+    it('should keep its width until the slide has finished when closing', () => {
+      setOpen(true);
+      panelElement().getBoundingClientRect(); // lays out the open state, as a real paint would
+      setOpen(false);
+
+      expect(panelElement().getBoundingClientRect().width).toBe(360);
     });
   });
 

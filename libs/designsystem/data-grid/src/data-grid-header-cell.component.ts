@@ -14,6 +14,7 @@ import { Header, RowData, SortDirection, TableFeatures } from '@tanstack/angular
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 
 import { DataGridComponent } from './data-grid.component';
+import { getDeclaredMinWidth } from './data-grid-column-priority';
 import { hasSorting } from './data-grid-features';
 
 @Component({
@@ -43,10 +44,35 @@ export class DataGridHeaderCellComponent<
     return this.dataGrid.getColumnIndex(firstLeaf.column.id);
   }
 
-  // Native colspan, which also gives assistive technology the span.
+  // Native colspan, which also gives assistive technology the span. Columns hidden by
+  // priority don't count.
   @HostBinding('attr.colspan')
   get colSpan(): number | null {
-    return this.header.colSpan > 1 ? this.header.colSpan : null;
+    const span = this.shownLeafHeaders.length;
+    return span > 1 ? span : null;
+  }
+
+  @HostBinding('hidden')
+  get isHidden(): boolean {
+    return this.shownLeafHeaders.length === 0;
+  }
+
+  // Keeps the column at least as wide as the width the priority hiding counts on.
+  @HostBinding('style.min-width')
+  get minWidth(): string | null {
+    return this.header.colSpan === 1 ? (getDeclaredMinWidth(this.header.column) ?? null) : null;
+  }
+
+  @HostBinding('style.box-sizing')
+  get boxSizing(): string | null {
+    return this.minWidth === null ? null : 'border-box';
+  }
+
+  private get shownLeafHeaders() {
+    return this.header
+      .getLeafHeaders()
+      .filter((leaf) => leaf.subHeaders.length === 0)
+      .filter((leaf) => !this.dataGrid.isColumnHidden(leaf.column.id));
   }
 
   // A placeholder header sits above an ungrouped column in a grouped header row. It shares the

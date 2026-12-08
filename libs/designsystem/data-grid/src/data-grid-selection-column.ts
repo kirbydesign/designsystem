@@ -122,6 +122,8 @@ export function kirbyDataGridSelectionColumn<
 >(options: KirbyDataGridSelectionColumnOptions<TData>): ColumnDef<TFeatures, TData> {
   const column: ColumnDef<SelectionColumnFeatures, TData> = {
     id: 'select',
+    // As wide as the selection cell; no priority, so it is never hidden.
+    meta: { minWidth: '44px' },
     enableSorting: false,
     enableHiding: false,
     header: () => flexRenderComponent(DataGridSelectAllCheckboxComponent),

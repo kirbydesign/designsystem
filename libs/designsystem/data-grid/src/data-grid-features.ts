@@ -5,6 +5,7 @@ import {
   Row_RowSelection,
   RowData,
   Table,
+  Table_ColumnVisibility,
   Table_RowSelection,
   TableFeatures,
 } from '@tanstack/angular-table';
@@ -31,4 +32,11 @@ export function tableHasRowSelection<TFeatures extends TableFeatures, TData exte
   table: Table<TFeatures, TData>
 ): table is Table<TFeatures, TData> & Table_RowSelection<TFeatures, TData> {
   return 'getIsAllRowsSelected' in table;
+}
+
+/** True when the table has columnVisibilityFeature registered. */
+export function tableHasColumnVisibility<TFeatures extends TableFeatures, TData extends RowData>(
+  table: Table<TFeatures, TData>
+): table is Table<TFeatures, TData> & Table_ColumnVisibility<TFeatures, TData> {
+  return 'getVisibleLeafColumns' in table;
 }
