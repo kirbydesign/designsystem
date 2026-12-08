@@ -705,13 +705,14 @@ export class ComboboxComponent
   }
 
   private updateSearchResults(inputValue: string): void {
+    const searchResultsWereEmpty = this.searchItems.length === 0;
     this.searchItems = inputValue ? this.searchFunction(inputValue, this.items) : this.items;
 
     if (inputValue && this.searchItems.length === 0) {
       this.announce(this.noSearchResultsText);
     }
 
-    if (this.searchItems.length > 0 && this.isOpen) {
+    if (searchResultsWereEmpty && this.searchItems.length > 0 && this.isOpen) {
       // The viewport is recreated when coming back from "no results" and measures a
       // size of 0 initially, so only a couple of items get rendered. Re-measure after layout.
       requestAnimationFrame(() => {

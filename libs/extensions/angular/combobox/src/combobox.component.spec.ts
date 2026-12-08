@@ -183,6 +183,33 @@ describe('Combobox', () => {
       expect(kirbyItems.item(0)).toHaveText('Item 1');
     }));
 
+    it('remeasures the viewport only when search results transition from empty to non-empty', fakeAsync(() => {
+      // Arrange
+      inputElement.click();
+      const viewport = spectator.component._virtualScrollViewport;
+      if (!viewport) throw new Error('Virtual scroll viewport not found');
+
+      const checkViewportSizeSpy = jest.spyOn(viewport, 'checkViewportSize');
+      const requestAnimationFrameSpy = jest
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((callback: FrameRequestCallback) => {
+          callback(0);
+          return 0;
+        });
+      (spectator.component as any)._searchItems = [];
+
+      // Act
+      (spectator.component as any).updateSearchResults('No match');
+      (spectator.component as any).updateSearchResults('');
+      (spectator.component as any).updateSearchResults('Item 1');
+      (spectator.component as any).updateSearchResults('Item 12');
+
+      // Assert
+      expect(checkViewportSizeSpy).toHaveBeenCalledTimes(1);
+
+      requestAnimationFrameSpy.mockRestore();
+    }));
+
     it('keeps the active search filter applied when the items input is reassigned a new reference', fakeAsync(() => {
       // Arrange
       inputElement?.click();
