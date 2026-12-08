@@ -106,7 +106,7 @@ ion-tab-button {
 
     --kirby-badge-font-size: initial;
 
-    @include utils.not-touch {
+    @media (hover: hover) and (pointer: fine) {
       --padding-start: var(--kirby-spacing-xs);
       --padding-end: var(--kirby-spacing-xs);
     }
