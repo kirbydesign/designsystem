@@ -1,0 +1,1 @@
+import{nc as J,rc as at}from"./main-NDU2XOSC.js";export{at as createGesture};
