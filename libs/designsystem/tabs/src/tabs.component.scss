@@ -36,7 +36,7 @@ ion-tabs {
 
   // move tabs to top of screen if not touch and large device
   @include utils.media('>=large') {
-    @include utils.not-touch {
+    @media (hover: hover) and (pointer: fine) {
       flex-direction: column-reverse;
 
       // Ensure page-footer falls back to safe-area default
