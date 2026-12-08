@@ -1,1 +1,0 @@
-import{Q as u,c as I}from"./main-NDU2XOSC.js";export{I as createGesture};
