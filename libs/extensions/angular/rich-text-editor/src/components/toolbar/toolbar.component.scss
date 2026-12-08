@@ -18,13 +18,10 @@ kirby-x-rich-text-editor-toolbar {
 
   > button[kirby-button].icon-only {
     margin: 0;
-    border-radius: var(--kirby-border-radius-s);
   }
 
   > button[kirby-button].no-decoration[aria-pressed='true'] {
-    --kirby-button-background-color: var(--kirby-color-fill-base-active);
-    --kirby-button-color: var(--kirby-color-content-base-active);
-    --kirby-button-border-color: currentcolor;
+    --kirby-button-border-color: var(--kirby-color-border-raised);
   }
 
   @include utils.media('<=small') {
