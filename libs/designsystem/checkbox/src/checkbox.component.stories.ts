@@ -6,6 +6,7 @@ import { CardComponent } from '@kirbydesign/designsystem/card';
 import { CheckboxComponent } from '@kirbydesign/designsystem/checkbox';
 
 import {
+  addIonFocusedTo,
   idsOnSurfaces,
   interactionStates,
   pseudoStatesFor,
@@ -114,4 +115,5 @@ export const InteractionStates: Story = {
     { variants: checkboxVariants, states: checkboxStates },
     { stacked: true }
   ),
+  play: addIonFocusedTo('ion-checkbox'),
 };

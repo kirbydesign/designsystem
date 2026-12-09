@@ -9,7 +9,7 @@ import { TabButtonComponent, TabsComponent } from '@kirbydesign/designsystem/tab
 import { TestHelper } from '@kirbydesign/designsystem/testing';
 
 import { responsiveModes } from 'tools/storybook-config/shared-config';
-import { pseudoStatesFor } from 'tools/storybook-config/story-helpers';
+import { addIonFocusedTo, pseudoStatesFor } from 'tools/storybook-config/story-helpers';
 
 const meta: Meta<TabsComponent> = {
   component: TabsComponent,
@@ -105,9 +105,7 @@ const focusAndSelectTabButtons = async ({ canvasElement }: { canvasElement: HTML
   const tabButtons = Array.from(canvasElement.querySelectorAll('ion-tab-button'));
   await TestHelper.whenReady(tabButtons);
 
-  canvasElement
-    .querySelector('#tab-button-focus-visible ion-tab-button')
-    .classList.add('ion-focused');
+  await addIonFocusedTo('ion-tab-button')({ canvasElement });
   canvasElement.querySelector<HTMLIonTabButtonElement>(
     '#tab-button-selected ion-tab-button'
   ).selected = true;
