@@ -1,13 +1,8 @@
+@use '../examples.shared';
+
 $item-height: var(--kirby-spacing-xxxl);
 $dot-size: var(--kirby-spacing-xxs);
 $dot-margin: var(--kirby-spacing-xxxs);
-
-:host {
-  display: block;
-  height: 100%;
-  padding: var(--kirby-spacing-s);
-  background-color: var(--kirby-color-fill-base);
-}
 
 .flag {
   width: 8px;

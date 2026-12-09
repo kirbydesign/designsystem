@@ -1,9 +1,6 @@
 @use '../examples.shared';
 
 :host {
-  display: block;
-  height: 100%;
-  background: var(--kirby-color-fill-base);
   padding: var(--kirby-spacing-m);
 
   h2 {
