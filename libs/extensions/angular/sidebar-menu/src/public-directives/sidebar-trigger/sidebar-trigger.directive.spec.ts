@@ -1,4 +1,6 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { createHostFactory, SpectatorHost } from '@ngneat/spectator/jest';
+import { of } from 'rxjs';
 import { SidebarComponent } from '../../public-components/sidebar';
 import { SidebarContainerComponent } from '../../public-components/sidebar-container';
 import { SidebarTriggerDirective } from './sidebar-trigger.directive';
@@ -9,12 +11,18 @@ class ResizeObserverStub {
   disconnect = jest.fn();
 }
 
+const breakpointObserver = (isMobile: boolean) => ({
+  provide: BreakpointObserver,
+  useValue: { observe: () => of({ matches: !isMobile, breakpoints: {} }) },
+});
+
 describe('SidebarTriggerDirective', () => {
   let spectator: SpectatorHost<unknown>;
 
   const createHost = createHostFactory({
     component: SidebarContainerComponent,
     imports: [SidebarComponent, SidebarTriggerDirective],
+    providers: [breakpointObserver(false)],
   });
 
   const sidebars = () => spectator.queryAll(SidebarComponent);
@@ -75,6 +83,43 @@ describe('SidebarTriggerDirective', () => {
 
       expect(sidebars()[0].open()).toBe(false);
       expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+  });
+
+  describe('on mobile', () => {
+    beforeEach(() => {
+      spectator = createHost(
+        `
+          <kirby-x-sidebar-container>
+            <kirby-x-sidebar collapsible="icon"></kirby-x-sidebar>
+            <button kirbyXSidebarTrigger>Toggle</button>
+          </kirby-x-sidebar-container>
+        `,
+        { providers: [breakpointObserver(true)] }
+      );
+    });
+
+    it('starts hidden as an overlay', () => {
+      const host = spectator.query('kirby-x-sidebar');
+
+      expect(host).toHaveAttribute('data-state', 'hidden');
+      expect(host).toHaveAttribute('data-overlay');
+    });
+
+    it('toggles the mobile open state, leaving the desktop state untouched', () => {
+      spectator.click('button');
+
+      expect(sidebars()[0].openMobile()).toBe(true);
+      expect(sidebars()[0].open()).toBe(true);
+      expect(spectator.query('button')).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('collapses again when the backdrop is clicked', () => {
+      spectator.click('button');
+      spectator.click('.backdrop');
+
+      expect(sidebars()[0].openMobile()).toBe(false);
+      expect(spectator.query('kirby-x-sidebar')).toHaveAttribute('data-state', 'hidden');
     });
   });
 });

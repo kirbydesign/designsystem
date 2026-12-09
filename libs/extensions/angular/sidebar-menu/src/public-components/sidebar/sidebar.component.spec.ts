@@ -1,4 +1,9 @@
+import { Provider } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { createHostFactory, SpectatorHost } from '@ngneat/spectator/jest';
+import { DesignTokenHelper } from '@kirbydesign/designsystem/helpers';
+import { of } from 'rxjs';
+import { provideSidebarConfig } from '../../providers';
 import { SidebarContainerComponent } from '../sidebar-container';
 import { SidebarTriggerDirective } from '../../public-directives/sidebar-trigger';
 import { SidebarComponent } from './sidebar.component';
@@ -9,6 +14,11 @@ class ResizeObserverStub {
   disconnect = jest.fn();
 }
 
+const breakpointObserver = (isMobile: boolean) => ({
+  provide: BreakpointObserver,
+  useValue: { observe: () => of({ matches: !isMobile, breakpoints: {} }) },
+});
+
 describe('SidebarComponent', () => {
   let spectator: SpectatorHost<SidebarComponent, unknown>;
 
@@ -17,9 +27,9 @@ describe('SidebarComponent', () => {
     imports: [SidebarContainerComponent, SidebarTriggerDirective],
   });
 
-  // Attached to the application like in an app, so host bindings stay up to date.
-  const create = (template: string) => {
-    const host = createHost(template);
+  // Attached to the application like in an app, so after-render hooks see up-to-date host bindings.
+  const create = (template: string, { mobile = false } = {}) => {
+    const host = createHost(template, { providers: [breakpointObserver(mobile)] });
     host.fixture.autoDetectChanges();
     return host;
   };
@@ -39,9 +49,18 @@ describe('SidebarComponent', () => {
   // Read from the DOM, so it also checks what the styles see.
   const state = () => element().getAttribute('data-state');
 
+  const openWithTrigger = async () => {
+    spectator.click(trigger());
+    await spectator.fixture.whenStable();
+  };
+
   beforeAll(() => {
     // jsdom does not implement ResizeObserver, which the sidebar uses to track its height.
     globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
+  });
+
+  afterEach(() => {
+    document.documentElement.style.overflow = '';
   });
 
   describe('outside a container', () => {
@@ -68,6 +87,19 @@ describe('SidebarComponent', () => {
       expect(element()).not.toHaveAttribute('inert');
     });
 
+    it('does not overlay the content on mobile', () => {
+      spectator = create(
+        `<kirby-x-sidebar collapsible="offcanvas" [openMobile]="true"></kirby-x-sidebar>`,
+        { mobile: true }
+      );
+
+      expect(sidebar().modal()).toBe(false);
+      expect(element()).not.toHaveAttribute('data-overlay');
+      expect(element()).toHaveAttribute('role', 'complementary');
+      expect(element()).not.toHaveAttribute('aria-modal');
+      expect(document.documentElement.style.overflow).toBe('');
+    });
+
     it('keeps an id set on it', () => {
       spectator = create('<kirby-x-sidebar id="navigation"></kirby-x-sidebar>');
 
@@ -80,6 +112,29 @@ describe('SidebarComponent', () => {
 
     expect(element()).toHaveAttribute('id', 'navigation');
     expect(trigger()).toHaveAttribute('aria-controls', 'navigation');
+  });
+
+  describe('mobile breakpoint', () => {
+    const observe = jest.fn(() => of({ matches: true, breakpoints: {} }));
+    const createWith = (providers: Provider[]) =>
+      createHost(
+        '<kirby-x-sidebar-container><kirby-x-sidebar></kirby-x-sidebar></kirby-x-sidebar-container>',
+        { providers: [{ provide: BreakpointObserver, useValue: { observe } }, ...providers] }
+      );
+
+    beforeEach(() => observe.mockClear());
+
+    it("defaults to Kirby's medium breakpoint", () => {
+      createWith([]);
+
+      expect(observe).toHaveBeenCalledWith(`(min-width: ${DesignTokenHelper.breakpoints.medium})`);
+    });
+
+    it('can be configured', () => {
+      createWith([provideSidebarConfig({ mobileBreakpoint: '1100px' })]);
+
+      expect(observe).toHaveBeenCalledWith('(min-width: 1100px)');
+    });
   });
 
   it('collapses offcanvas out of view, where it cannot be reached', () => {
@@ -109,6 +164,16 @@ describe('SidebarComponent', () => {
       expect(state()).toBe('icon');
       expect(element()).not.toHaveAttribute('inert');
     });
+
+    it('collapses offcanvas on mobile instead', async () => {
+      spectator = create(iconTemplate, { mobile: true });
+
+      await openWithTrigger();
+      spectator.click(spectator.queryHost('.backdrop') as HTMLElement);
+
+      expect(state()).toBe('hidden');
+      expect(element()).toHaveAttribute('inert');
+    });
   });
 
   it('stays expanded when not collapsible, even when closed', () => {
@@ -121,6 +186,90 @@ describe('SidebarComponent', () => {
 
     expect(state()).toBe('expanded');
     expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  describe('on desktop', () => {
+    beforeEach(() => {
+      spectator = create(template);
+    });
+
+    it('is a complementary landmark, not a dialog', () => {
+      expect(element()).toHaveAttribute('role', 'complementary');
+      expect(element()).not.toHaveAttribute('aria-modal');
+    });
+
+    it('does not close on Escape', () => {
+      spectator.dispatchKeyboardEvent(element(), 'keydown', 'Escape');
+
+      expect(sidebar().open()).toBe(true);
+    });
+  });
+
+  describe('on mobile', () => {
+    beforeEach(() => {
+      spectator = create(template, { mobile: true });
+    });
+
+    it('is a modal dialog while open', async () => {
+      expect(element()).toHaveAttribute('role', 'complementary');
+
+      await openWithTrigger();
+
+      expect(element()).toHaveAttribute('role', 'dialog');
+      expect(element()).toHaveAttribute('aria-modal', 'true');
+    });
+
+    it('moves focus into the sidebar when opened', async () => {
+      await openWithTrigger();
+
+      expect(element().contains(document.activeElement)).toBe(true);
+    });
+
+    it('locks page scroll while open', async () => {
+      await openWithTrigger();
+      expect(document.documentElement.style.overflow).toBe('hidden');
+
+      spectator.click(spectator.queryHost('.backdrop') as HTMLElement);
+      expect(document.documentElement.style.overflow).toBe('');
+    });
+
+    it('unlocks page scroll when destroyed while open', async () => {
+      await openWithTrigger();
+
+      spectator.fixture.destroy();
+
+      expect(document.documentElement.style.overflow).toBe('');
+    });
+
+    it('closes on Escape', async () => {
+      await openWithTrigger();
+
+      spectator.dispatchKeyboardEvent(element(), 'keydown', 'Escape');
+
+      expect(sidebar().openMobile()).toBe(false);
+    });
+
+    it('ignores Escape already handled by content inside the sidebar', async () => {
+      await openWithTrigger();
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      event.preventDefault();
+
+      element().dispatchEvent(event);
+
+      expect(sidebar().openMobile()).toBe(true);
+    });
+
+    it('returns focus to the trigger when closed', async () => {
+      await openWithTrigger();
+
+      spectator.dispatchKeyboardEvent(element(), 'keydown', 'Escape');
+
+      expect(document.activeElement).toBe(trigger());
+    });
   });
 
   it('allows only one sidebar per container', () => {
