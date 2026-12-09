@@ -1,0 +1,1 @@
+import{ic as at,rc as J}from"./main-ODG22A2M.js";export{at as createGesture};
