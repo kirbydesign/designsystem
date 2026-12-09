@@ -34,19 +34,6 @@
   }
 }
 
-.selected,
-.selected:hover,
-.selected:active,
-.selected:focus-visible {
-  background: var(--menuitem-selected-background-color, var(--kirby-sidebar-color-fill-engaged));
-  color: var(--menuitem-selected-color, var(--kirby-sidebar-color-content-engaged));
-  border-color: var(
-    --menuitem-selected-background-color,
-    var(--kirby-sidebar-color-border-engaged)
-  );
-  font-weight: var(--kirby-font-weight-bold);
-}
-
 .item-badge {
   display: inline-flex;
 }

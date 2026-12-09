@@ -1,15 +1,17 @@
 @let item = vm.item();
 <button
-  kirby-x-menu-item
+  kirby-x-sidebar-menu-button
   type="button"
   class="submenu-toggle"
-  [size]="vm.size()"
-  [id]="item.id"
-  [icon]="item.icon"
+  [attr.id]="'item' + item.id"
+  [tooltip]="item.title"
   [attr.aria-controls]="vm.submenuId()"
   [attr.aria-expanded]="vm.isExpanded()"
   (click)="vm.toggleSubmenu()"
 >
+  @if (item.icon) {
+    <kirby-icon [name]="item.icon"></kirby-icon>
+  }
   {{ item.title }}
   <kirby-icon
     slot="end"

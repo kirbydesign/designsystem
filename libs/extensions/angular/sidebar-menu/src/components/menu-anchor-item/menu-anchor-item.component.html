@@ -2,15 +2,17 @@
 @switch (item.type) {
   @case ('action') {
     <a
-      kirby-x-menu-item
-      [class.selected]="vm.isSelected()"
-      [size]="vm.size()"
-      [id]="item.id"
-      [icon]="item.icon"
+      kirby-x-sidebar-menu-button
+      [isActive]="vm.isSelected()"
+      [tooltip]="item.title"
+      [attr.id]="'item' + item.id"
       [attr.href]="item.href"
       (click)="$event.preventDefault(); vm.selectItem()"
       (keydown.enter)="$event.preventDefault(); vm.selectItem()"
     >
+      @if (item.icon) {
+        <kirby-icon [name]="item.icon"></kirby-icon>
+      }
       {{ item.title }}
       @if (item.badge) {
         <kirby-badge
@@ -31,11 +33,10 @@
   }
   @case ('router-link') {
     <a
-      kirby-x-menu-item
-      [class.selected]="vm.isSelected()"
-      [size]="vm.size()"
-      [id]="item.id"
-      [icon]="item.icon"
+      kirby-x-sidebar-menu-button
+      [isActive]="vm.isSelected()"
+      [tooltip]="item.title"
+      [attr.id]="'item' + item.id"
       [routerLink]="item.route"
       [queryParams]="item.queryParams"
       [skipLocationChange]="item.skipLocationChange"
@@ -43,6 +44,9 @@
       (click)="vm.selectItem()"
       (keydown.enter)="vm.selectItem()"
     >
+      @if (item.icon) {
+        <kirby-icon [name]="item.icon"></kirby-icon>
+      }
       {{ item.title }}
       @if (item.badge) {
         <kirby-badge
@@ -60,16 +64,18 @@
   }
   @case ('external-link') {
     <a
-      kirby-x-menu-item
-      [class.selected]="vm.isSelected()"
-      [size]="vm.size()"
-      [id]="item.id"
-      [icon]="item.icon"
+      kirby-x-sidebar-menu-button
+      [isActive]="vm.isSelected()"
+      [tooltip]="item.title"
+      [attr.id]="'item' + item.id"
       [attr.href]="item.url"
       [attr.target]="item.target"
       (click)="vm.selectItem()"
       (keydown.enter)="vm.selectItem()"
     >
+      @if (item.icon) {
+        <kirby-icon [name]="item.icon"></kirby-icon>
+      }
       {{ item.title }}
       @if (item.badge) {
         <kirby-badge
