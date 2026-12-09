@@ -4,6 +4,7 @@ import { IconComponent } from '@kirbydesign/designsystem/icon';
 import {
   SidebarComponent,
   SidebarContainerComponent,
+  SidebarMenuButtonComponent,
   SidebarTriggerDirective,
 } from '@kirbydesign/extensions-angular/sidebar-menu';
 
@@ -14,6 +15,8 @@ const navItems = [
   { label: 'Inbox', icon: 'inbox' },
   { label: 'Investments', icon: 'investment' },
   { label: 'Pension', icon: 'pension' },
+  // Long enough to be cut off with an ellipsis, as menu buttons keep their text on one line.
+  { label: 'Savings goals and recurring transfers', icon: 'piggybank' },
   { label: 'Settings', icon: 'cog' },
 ];
 
@@ -45,9 +48,10 @@ const paragraphs = Array.from(
  *
  * ## Icon rail
  * When collapsed to icons, the content narrows to the icon rail. The rail still scrolls, but hides
- * its scrollbar, which would take room from the icons. Adapt the content to the rail with
- * `kirby-x-sidebar[data-state='icon']`, e.g. by keeping labels next to icons on one line and fading
- * them out, as in these examples.
+ * its scrollbar, which would take room from the icons. `kirby-x-sidebar-menu-button` adapts to the
+ * rail by itself: it shrinks around its icon, and shows its `tooltip` instead of its text, as in
+ * these examples. Adapt other content to the rail with `kirby-x-sidebar[data-state='icon']`, e.g. by
+ * fading out the name next to the logo.
  *
  * ## Mobile
  * Below the mobile breakpoint, a collapsible sidebar is hidden instead, and opens over the page as a
@@ -59,7 +63,13 @@ const meta: Meta<SidebarComponent> = {
   component: SidebarComponent,
   decorators: [
     moduleMetadata({
-      imports: [SidebarContainerComponent, SidebarTriggerDirective, ButtonComponent, IconComponent],
+      imports: [
+        SidebarContainerComponent,
+        SidebarMenuButtonComponent,
+        SidebarTriggerDirective,
+        ButtonComponent,
+        IconComponent,
+      ],
     }),
   ],
   parameters: {
@@ -100,29 +110,40 @@ const meta: Meta<SidebarComponent> = {
           [(open)]="open"
         >
           <div class="brand">
-            <span class="item-icon"><kirby-icon name="kirby"></kirby-icon></span>
-            <span class="label">Kirby Bank</span>
+            <span class="brand-icon"><kirby-icon name="kirby"></kirby-icon></span>
+            <span class="brand-name">Kirby Bank</span>
           </div>
 
           <nav aria-label="Main">
-            @for (item of navItems; track item.label) {
-              <a
-                href="#"
-                class="item"
-                [title]="item.label"
-                [attr.aria-current]="$first ? 'page' : null"
-                (click)="$event.preventDefault()"
-              >
-                <span class="item-icon"><kirby-icon [name]="item.icon"></kirby-icon></span>
-                <span class="label">{{ item.label }}</span>
-              </a>
-            }
+            <ul class="menu">
+              @for (item of navItems; track item.label) {
+                <li>
+                  <a
+                    kirby-x-sidebar-menu-button
+                    href="#"
+                    [isActive]="$first"
+                    [tooltip]="item.label"
+                    (click)="$event.preventDefault()"
+                  >
+                    <kirby-icon [name]="item.icon"></kirby-icon>
+                    {{ item.label }}
+                  </a>
+                </li>
+              }
+            </ul>
           </nav>
 
-          <button class="item pin" kirbyXSidebarTrigger [title]="sidebar.open() ? 'Collapse sidebar' : 'Keep sidebar open'">
-            <span class="item-icon"><kirby-icon name="menu-no-decoration"></kirby-icon></span>
-            <span class="label">{{ sidebar.open() ? 'Collapse sidebar' : 'Keep sidebar open' }}</span>
-          </button>
+          <div class="pin">
+            <button
+              kirby-x-sidebar-menu-button
+              type="button"
+              kirbyXSidebarTrigger
+              [tooltip]="sidebar.open() ? 'Collapse sidebar' : 'Keep sidebar open'"
+            >
+              <kirby-icon name="menu-no-decoration"></kirby-icon>
+              {{ sidebar.open() ? 'Collapse sidebar' : 'Keep sidebar open' }}
+            </button>
+          </div>
         </kirby-x-sidebar>
 
         <main>
@@ -148,91 +169,50 @@ const meta: Meta<SidebarComponent> = {
           height: 100dvh;
         }
 
-        /* Sidebar, where everything is projected into the scrollable content area */
-
-        .brand,
-        nav,
-        .pin {
-          margin: var(--kirby-spacing-xs);
-        }
+        /*
+         * Sidebar, where everything is projected into the scrollable content area. Inset by
+         * --kirby-spacing-xxs, which the icon rail fits menu buttons with.
+         */
 
         .brand {
           display: flex;
           align-items: center;
+          gap: var(--kirby-spacing-xxs);
           min-height: 48px;
-          margin-block-end: 0;
+          margin: var(--kirby-spacing-xs) var(--kirby-spacing-xxs) 0;
+
+          /* Lines the logo up with the icons of the menu buttons. */
+          padding-inline: calc(var(--kirby-spacing-xs) + var(--kirby-stroke-xs));
           font-weight: var(--kirby-font-weight-bold);
           white-space: nowrap;
         }
 
-        .brand .item-icon {
-          margin-inline-start: var(--kirby-spacing-xxs);
+        .brand-icon {
+          display: flex;
+          flex: none;
         }
 
-        nav {
+        .brand-name {
+          transition: opacity var(--kirby-transition-duration-short) ease;
+        }
+
+        kirby-x-sidebar[data-state='icon'] .brand-name {
+          opacity: 0;
+        }
+
+        .menu {
           display: flex;
           flex-direction: column;
           gap: var(--kirby-spacing-xxxs);
+          margin: var(--kirby-spacing-xs) 0;
+          padding: 0 var(--kirby-spacing-xxs);
+          list-style: none;
         }
 
         /* Keeps the toggle at the bottom of the sidebar. */
         .pin {
           margin-block-start: auto;
-        }
-
-        .item {
-          display: flex;
-          align-items: center;
-          box-sizing: border-box;
-          min-height: 40px;
-          max-width: 100%;
-          padding-inline: var(--kirby-spacing-xxs);
-          border: none;
-          border-radius: var(--kirby-border-radius-s);
-          background: none;
-          color: inherit;
-          font: inherit;
-          text-align: start;
-          text-decoration: none;
-          white-space: nowrap;
-          overflow: hidden;
-          cursor: pointer;
-          transition: max-width var(--kirby-transition-duration-short) ease;
-        }
-
-        .item:hover {
-          background: var(--kirby-color-fill-base-hover);
-        }
-
-        .item:focus-visible {
-          outline: none;
-          box-shadow: var(--kirby-focus-ring-md-inset);
-        }
-
-        .item[aria-current='page'] {
-          background: var(--kirby-color-fill-base-active);
-          font-weight: var(--kirby-font-weight-bold);
-        }
-
-        /*
-         * Keeps the icons in place as the sidebar expands, centred in the 64px icon rail: the 12px
-         * inset and the item's 8px padding plus half the icon (12px) make half the rail.
-         */
-        .item-icon {
-          display: flex;
-          flex: none;
-          justify-content: center;
-          width: 24px;
-          margin-inline-end: var(--kirby-spacing-s);
-        }
-
-        /* Labels fade out, but stay as the accessible names of the icons. */
-        .label {
-          transition: opacity var(--kirby-transition-duration-short) ease;
-        }
-
-        kirby-x-sidebar[data-state='icon'] .label {
-          opacity: 0;
+          padding: var(--kirby-spacing-xxs);
         }
 
         /* Page */
