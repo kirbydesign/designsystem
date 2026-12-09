@@ -1,1 +1,0 @@
-import{Q as u,c as I}from"./main-ODG22A2M.js";export{I as createGesture};
