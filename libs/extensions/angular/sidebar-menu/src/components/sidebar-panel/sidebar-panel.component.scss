@@ -45,6 +45,16 @@
   }
 }
 
+// The icon rail still scrolls, but without a scrollbar, which would take room from the icons on
+// systems where scrollbars don't overlay the content.
+:host-context(kirby-x-sidebar[data-state='icon']) .sidebar-content {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .sidebar-header,
 .sidebar-footer {
   z-index: 1;
