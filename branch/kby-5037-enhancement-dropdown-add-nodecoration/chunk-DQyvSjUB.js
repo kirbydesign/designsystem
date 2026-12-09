@@ -1,1 +1,0 @@
-import{g as nt,h as X}from"./main-B7CEN7AI.js";export{nt as iosTransitionAnimation,X as shadow};

@@ -1,1 +1,0 @@
-import{ic as at,rc as J}from"./main-B7CEN7AI.js";export{at as createGesture};
