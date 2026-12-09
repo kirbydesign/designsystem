@@ -1,4 +1,22 @@
+@use '../../styles/variables';
+
 :host {
   display: flex;
   min-width: 0;
+}
+
+/* Rendered before the sidebar, so it stacks above it at the same z-index. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: variables.$z-index;
+  background: var(--ion-backdrop-color, #000);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kirby-transition-duration-short) ease;
+
+  &.visible {
+    opacity: var(--kirby-opacity-40);
+    pointer-events: auto;
+  }
 }

@@ -1,4 +1,5 @@
 export * from './models';
+export * from './providers';
 export * from './public-components/sidebar';
 export * from './public-components/sidebar-container';
 export * from './public-components/sidebar-footer';

@@ -48,6 +48,11 @@ const paragraphs = Array.from(
  * its scrollbar, which would take room from the icons. Adapt the content to the rail with
  * `kirby-x-sidebar[data-state='icon']`, e.g. by keeping labels next to icons on one line and fading
  * them out, as in these examples.
+ *
+ * ## Mobile
+ * Below the mobile breakpoint, a collapsible sidebar is hidden instead, and opens over the page as a
+ * modal dialog with a backdrop. Its open state there is `openMobile`, separate from `open`. Set the
+ * breakpoint with `provideSidebarConfig({ mobileBreakpoint })`; it defaults to Kirby's `medium`.
  */
 const meta: Meta<SidebarComponent> = {
   title: 'Components/Sidebar/Collapsible',
@@ -69,7 +74,7 @@ const meta: Meta<SidebarComponent> = {
       options: ['none', 'icon', 'offcanvas'],
     },
     open: {
-      description: 'Whether the sidebar is open. Can be two-way bound.',
+      description: 'Whether the sidebar is open on desktop. Can be two-way bound.',
       control: 'boolean',
     },
   },

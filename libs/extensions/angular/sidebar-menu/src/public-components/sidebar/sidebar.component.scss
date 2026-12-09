@@ -1,3 +1,5 @@
+@use '../../styles/variables';
+
 // Everything here only applies in a `kirby-x-sidebar-container`, which is when `data-state` is set.
 // Elsewhere, the sidebar fills the room its parent gives it, as it always has.
 :host([data-state]) {
@@ -22,4 +24,16 @@
 
 :host([data-state='icon']) {
   width: var(--kirby-x-internal-sidebar-icon-width);
+}
+
+:host([data-overlay]) {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: variables.$z-index;
+
+  // Only focused programmatically, as a fallback when it contains nothing focusable.
+  &:focus {
+    outline: none;
+  }
 }
