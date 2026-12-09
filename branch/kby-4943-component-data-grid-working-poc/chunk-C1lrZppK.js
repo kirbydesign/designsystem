@@ -1,0 +1,1 @@
+import{Dc as f}from"./main-CR4PPWTP.js";var n=()=>{if(f!==void 0)return f.Capacitor};export{n as t};

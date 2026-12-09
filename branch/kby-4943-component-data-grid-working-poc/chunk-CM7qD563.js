@@ -1,0 +1,1 @@
+import{Q as u,c as I}from"./main-CR4PPWTP.js";export{I as createGesture};
