@@ -68,6 +68,10 @@ $min-screen-width: 375px;
     > button {
       box-shadow: var(--kirby-elevation-4);
       border-color: var(--kirby-button-border-color);
+
+      &.no-decoration {
+        box-shadow: none;
+      }
     }
   }
 }
