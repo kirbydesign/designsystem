@@ -39,9 +39,8 @@ export const pseudoStatesFor = (ids: string[], targets?: string | string[]) => {
 };
 
 /**
- * `storybook-addon-pseudo-states` only simulates `:focus-visible`, but Ionic styles keyboard focus
- * through the `ion-focused` class, which Ionic adds at runtime. Adds that class to the `targets`
- * inside the focus-visible elements, i.e. elements with an id ending in `-focus-visible`.
+ * `storybook-addon-pseudo-states` simulates `:focus-visible`, but Ionic adds `ion-focused` class
+ * runtime and styles based on that, so we include that as well
  */
 export const addIonFocusedTo =
   (targets: string) =>
