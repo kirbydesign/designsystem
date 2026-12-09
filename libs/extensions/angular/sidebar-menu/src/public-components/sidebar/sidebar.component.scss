@@ -1,0 +1,25 @@
+// Everything here only applies in a `kirby-x-sidebar-container`, which is when `data-state` is set.
+// Elsewhere, the sidebar fills the room its parent gives it, as it always has.
+:host([data-state]) {
+  --kirby-x-internal-sidebar-width: var(--kirby-x-sidebar-width, clamp(252px, 20vw, 328px));
+  --kirby-x-internal-sidebar-icon-width: var(--kirby-x-sidebar-icon-width, 64px);
+
+  display: block;
+  flex: none;
+
+  // Clips content that doesn't fit while the sidebar collapses, or in the icon rail.
+  overflow: clip;
+  width: var(--kirby-x-internal-sidebar-width);
+  transition-property: width, margin-inline-start;
+  transition-duration: var(--kirby-transition-duration-short);
+  transition-timing-function: ease;
+}
+
+// Slides out past the edge, while handing its space back to the content.
+:host([data-state='hidden']) {
+  margin-inline-start: calc(-1 * var(--kirby-x-internal-sidebar-width));
+}
+
+:host([data-state='icon']) {
+  width: var(--kirby-x-internal-sidebar-icon-width);
+}
