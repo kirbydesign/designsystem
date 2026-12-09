@@ -1,12 +1,16 @@
 import {
   afterRenderEffect,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   input,
   model,
+  signal,
+  untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -18,6 +22,10 @@ import { injectFocusTrap } from '../../functions/focus-trap';
 import { SidebarCollapsible, SidebarState } from '../../models';
 import { SIDEBAR_CONFIG } from '../../tokens';
 import { SidebarContainerComponent } from '../sidebar-container';
+
+/** Lets the pointer pass over the sidebar on its way to the content without peeking it open. */
+const PEEK_OPEN_DELAY = 120;
+const PEEK_CLOSE_DELAY = 100;
 
 const COLLAPSED_STATES: Record<SidebarCollapsible, SidebarState> = {
   none: 'expanded',
@@ -57,11 +65,17 @@ const COLLAPSED_STATES: Record<SidebarCollapsible, SidebarState> = {
     // Only in a container, where the styles for collapsing apply.
     '[attr.data-state]': 'container ? state() : null',
     '[attr.data-overlay]': 'overlay() ? "" : null',
+    '[attr.data-expand-on-hover]': 'canPeek() ? "" : null',
     // A landmark like an aside, but a custom element, as an aside can't be a dialog.
     '[attr.role]': 'modal() ? "dialog" : "complementary"',
     '[attr.aria-modal]': 'modal() ? "true" : null',
     '[attr.tabindex]': 'modal() ? -1 : null',
     '(keydown.escape)': 'onEscape($event)',
+    '(document:keydown.escape)': 'onDocumentEscape($event)',
+    '(pointerenter)': 'onPointerEnter($event)',
+    '(pointerleave)': 'onPointerLeave()',
+    '(focusin)': 'onFocusIn($event)',
+    '(focusout)': 'onFocusOut($event)',
   },
 })
 export class SidebarComponent {
@@ -76,6 +90,12 @@ export class SidebarComponent {
 
   /** Open state on mobile, where the sidebar overlays the content. */
   readonly openMobile = model(false);
+
+  /**
+   * Expands a sidebar collapsed to icons while it's hovered or has keyboard focus. It expands over
+   * the content instead of pushing it, until it's opened for good. Only applies on desktop.
+   */
+  readonly expandOnHover = input(false, { transform: booleanAttribute });
 
   /** The element's id, which triggers point `aria-controls` at. Generated unless set. */
   readonly id = input(UniqueIdGenerator.scopedTo('kirby-x-sidebar').next());
@@ -94,11 +114,12 @@ export class SidebarComponent {
    */
   readonly state = computed<SidebarState>(() => {
     if (this.isOpen()) return 'expanded';
+    if (this.peeking()) return 'peek';
     return this.overlay() ? 'hidden' : COLLAPSED_STATES[this.collapsibleInContainer()];
   });
 
-  /** Whether the sidebar shows its full width. */
-  readonly expanded = computed(() => this.state() === 'expanded');
+  /** Whether the sidebar shows its full width, including while peeking. */
+  readonly expanded = computed(() => this.state() === 'expanded' || this.state() === 'peek');
 
   /** Whether the sidebar is an open overlay, which behaves as a modal dialog. */
   readonly modal = computed(() => this.overlay() && this.state() === 'expanded');
@@ -109,6 +130,9 @@ export class SidebarComponent {
   protected readonly overlay = computed(
     () => this.isMobile() && this.collapsibleInContainer() !== 'none'
   );
+  protected readonly canPeek = computed(
+    () => this.expandOnHover() && this.collapsibleInContainer() === 'icon' && !this.overlay()
+  );
 
   /** The container lays out the sidebar while it collapses, so it never collapses outside one. */
   private readonly collapsibleInContainer = computed<SidebarCollapsible>(() =>
@@ -116,9 +140,29 @@ export class SidebarComponent {
   );
   private readonly openState = computed(() => (this.overlay() ? this.openMobile : this.open));
   private readonly isOpen = computed(() => this.openState()());
+  private readonly hovered = signal(false);
+  private readonly focused = signal(false);
+  /** Set by Escape, which keeps the sidebar from peeking until both pointer and focus have left. */
+  private readonly dismissed = signal(false);
+  /** Follows hover and focus after a delay. */
+  private readonly peekRequested = signal(false);
+  private readonly peeking = computed(
+    () => this.canPeek() && this.peekRequested() && !this.dismissed()
+  );
 
   constructor() {
     if (this.container) inject(DestroyRef).onDestroy(this.container.register(this));
+
+    effect((onCleanup) => {
+      const peek = this.canPeek() && (this.hovered() || this.focused()) && !this.dismissed();
+      if (peek === untracked(this.peekRequested)) return;
+
+      const timeout = setTimeout(
+        () => this.peekRequested.set(peek),
+        peek ? PEEK_OPEN_DELAY : PEEK_CLOSE_DELAY
+      );
+      onCleanup(() => clearTimeout(timeout));
+    });
 
     const focusTrap = injectFocusTrap();
 
@@ -151,5 +195,41 @@ export class SidebarComponent {
 
     event.preventDefault();
     this.close();
+  }
+
+  // Peeking follows the pointer rather than focus, so Escape closes it wherever focus is.
+  protected onDocumentEscape(event: Event): void {
+    if (event.defaultPrevented || this.state() !== 'peek') return;
+
+    event.preventDefault();
+    this.dismissed.set(true);
+  }
+
+  protected onPointerEnter(event: PointerEvent): void {
+    // Touch has no hover, so a tap would leave the sidebar peeking.
+    if (event.pointerType !== 'touch') this.hovered.set(true);
+  }
+
+  protected onPointerLeave(): void {
+    this.hovered.set(false);
+    this.resetDismissed();
+  }
+
+  protected onFocusIn(event: FocusEvent): void {
+    // Only keyboard focus, as focus stays on a clicked link, which would keep the sidebar peeking
+    // after the pointer has left.
+    if ((event.target as Element).matches(':focus-visible')) this.focused.set(true);
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    const host = event.currentTarget as Element;
+    if (host.contains(event.relatedTarget as Node | null)) return;
+
+    this.focused.set(false);
+    this.resetDismissed();
+  }
+
+  private resetDismissed(): void {
+    if (!this.hovered() && !this.focused()) this.dismissed.set(false);
   }
 }

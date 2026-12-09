@@ -64,7 +64,7 @@ const meta: Meta<SidebarComponent> = {
   ],
   parameters: {
     layout: 'fullscreen',
-    controls: { include: ['collapsible', 'open'] },
+    controls: { include: ['collapsible', 'expandOnHover', 'open'] },
   },
   argTypes: {
     collapsible: {
@@ -73,6 +73,11 @@ const meta: Meta<SidebarComponent> = {
       control: 'inline-radio',
       options: ['none', 'icon', 'offcanvas'],
     },
+    expandOnHover: {
+      description:
+        'Expands a sidebar collapsed to icons over the content while it is hovered or has keyboard focus.',
+      control: 'boolean',
+    },
     open: {
       description: 'Whether the sidebar is open on desktop. Can be two-way bound.',
       control: 'boolean',
@@ -80,16 +85,18 @@ const meta: Meta<SidebarComponent> = {
   },
   args: {
     collapsible: 'icon',
+    expandOnHover: false,
     open: true,
   },
-  render: ({ collapsible, open }) => ({
-    props: { collapsible, open, navItems, paragraphs },
+  render: ({ collapsible, expandOnHover, open }) => ({
+    props: { collapsible, expandOnHover, open, navItems, paragraphs },
     template: `
       <kirby-x-sidebar-container>
         <kirby-x-sidebar
           #sidebar
           aria-label="Sidebar"
           [collapsible]="collapsible"
+          [expandOnHover]="expandOnHover"
           [(open)]="open"
         >
           <div class="brand">
@@ -236,6 +243,7 @@ const meta: Meta<SidebarComponent> = {
           overflow: auto;
         }
 
+        /* Sticky, to show that the sidebar covers sticky content while peeking. */
         .toolbar {
           position: sticky;
           top: 0;
@@ -282,4 +290,14 @@ export const ToIcons: Story = {};
  */
 export const Offcanvas: Story = {
   args: { collapsible: 'offcanvas', open: false },
+};
+
+/**
+ * With `expandOnHover`, a sidebar collapsed to icons expands over the page, without moving it,
+ * after the pointer has rested on it for a moment, or while it has keyboard focus. It collapses again
+ * when the pointer or focus leaves, or on Escape. Opening it, e.g. with the toggle at the bottom,
+ * keeps it expanded, so it pushes the page instead.
+ */
+export const ExpandOnHover: Story = {
+  args: { expandOnHover: true, open: false },
 };
