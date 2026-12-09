@@ -4,19 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 99
+    # 0 disables version updates; security updates have their own limit and are unaffected.
+    open-pull-requests-limit: 0
     groups:
-      angular:
-        applies-to: version-updates
-        update-types:
-          - minor
-          - patch
-        patterns:
-          - '@angular*'
-          - '@typescript-eslint/*'
-          - typescript
-          - '@nx/*'
-          - nx
       angular-security:
         applies-to: security-updates
         patterns:
@@ -25,7 +15,3 @@ updates:
           - typescript
           - '@nx/*'
           - nx
-    ignore:
-      - dependency-name: '*'
-        update-types:
-          - version-update:semver-major

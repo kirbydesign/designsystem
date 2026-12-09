@@ -1,18 +1,12 @@
-import {
-  argsToTemplate,
-  componentWrapperDecorator,
-  type Meta,
-  type StoryObj,
-} from '@storybook/angular';
+import { argsToTemplate, type Meta, type StoryObj } from '@storybook/angular';
 import { ImageBannerComponent } from '@kirbydesign/extensions-angular/image-banner';
 import { responsiveModes } from 'tools/storybook-config/shared-config';
 
-// eslint-disable-next-line no-restricted-imports
 import {
   gridStyles,
   interactionStates,
   pseudoStatesFor,
-} from '../../../../designsystem/.storybook/story-helpers';
+} from 'tools/storybook-config/story-helpers';
 
 /**
  * The image banner is a dynamic UI component designed to grab attention and convey key messages.

@@ -703,6 +703,9 @@ export class PageComponent
           // In rare scenarios we get more than 1 entry - use the last one:
           const lastEntry = entries[entries.length - 1];
           if (lastEntry) {
+            // Avoid a flashing toolbar title on tab change:
+            if (this.isPageHidden(lastEntry)) return;
+
             const showToolbarTitle = !lastEntry.isIntersecting;
             // Only flip the flag and run Change Detection when changed:
             if (showToolbarTitle !== this.toolbarTitleVisible) {
@@ -725,6 +728,11 @@ export class PageComponent
         }
       });
     });
+  }
+
+  private isPageHidden(entry: IntersectionObserverEntry): boolean {
+    const { rootBounds } = entry;
+    return !!rootBounds && (rootBounds.width === 0 || rootBounds.height === 0);
   }
 
   private unobserveTitle() {
