@@ -1,0 +1,171 @@
+@use '@kirbydesign/core/src/scss/interaction-state';
+@use '../../styles/variables';
+
+$icon-size: variables.$menu-button-icon-size;
+$icon-space: variables.$menu-button-icon-space;
+$indent: var(
+  --kirby-x-sidebar-menu-button-indent,
+  var(--kirby-x-internal-sidebar-menu-button-indent, 0px)
+);
+$padding-inline: variables.$menu-button-padding-inline;
+$border-width: variables.$menu-button-border-width;
+
+// The public custom properties for each state, which fall back to those the sidebar menu has always
+// had. Read here rather than set on the host, so values set higher up apply.
+$prefix: --kirby-x-sidebar-menu-button;
+$hover-background: var(
+  #{$prefix}-background-color-hover,
+  var(--menuitem-hover-background-color, var(--kirby-color-fill-base-hover))
+);
+$hover-color: var(
+  #{$prefix}-color-hover,
+  var(--sidebar-color, var(--kirby-color-content-base-hover))
+);
+
+// While pressed, as on hover if those colors are set, so it doesn't jump to Kirby's colors.
+$active-background: var(
+  --menuitem-active-background-color,
+  var(#{$prefix}-background-color-hover, var(--kirby-color-fill-base-active))
+);
+$active-color: var(
+  #{$prefix}-color-hover,
+  var(--sidebar-color, var(--kirby-color-content-base-active))
+);
+$selected-background: var(
+  #{$prefix}-background-color-selected,
+  var(--menuitem-selected-background-color, var(--kirby-sidebar-color-fill-engaged))
+);
+
+// Resizing to and from the icon rail. Expanding from it, the button stays clipped, and text that
+// wraps (see `.label`) stays on one line, until it's back to its full width, as the text would wrap
+// onto many lines in the narrow button otherwise. Collapsing to it, they switch straight away.
+$duration: var(--kirby-transition-duration-short);
+$resize: max-width $duration ease;
+$after-resize: 0s $duration allow-discrete;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--kirby-spacing-xxs);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: var(
+    --kirby-x-sidebar-menu-button-min-height,
+    var(--kirby-x-internal-sidebar-menu-button-min-height, var(--kirby-spacing-xl))
+  );
+  padding-block: var(--kirby-spacing-xxxs);
+  padding-inline: calc(#{$padding-inline} + #{$indent}) $padding-inline;
+
+  // Transparent, so the background shows through, but it keeps the size, and shows in forced colors.
+  border: $border-width solid transparent;
+  border-radius: var(#{$prefix}-border-radius, var(--kirby-border-radius-s));
+  background: var(#{$prefix}-background-color, transparent);
+  color: var(#{$prefix}-color, currentColor);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    $resize,
+    overflow $after-resize;
+}
+
+:host(:hover) {
+  background: $hover-background;
+  color: $hover-color;
+}
+
+:host(:active) {
+  background: $active-background;
+  color: $active-color;
+}
+
+:host(:focus-visible) {
+  transition:
+    interaction-state.transition(),
+    $resize,
+    overflow $after-resize;
+  box-shadow: var(--kirby-focus-ring-md-inset);
+  outline: none;
+}
+
+// The current page, which is not the same as being pressed.
+:host([data-active]),
+:host([data-active]:hover),
+:host([data-active]:active),
+:host([data-active]:focus-visible) {
+  background: $selected-background;
+  color: var(
+    #{$prefix}-color-selected,
+    var(--menuitem-selected-color, var(--kirby-sidebar-color-content-engaged))
+  );
+  font-weight: var(#{$prefix}-font-weight-selected, var(--kirby-font-weight-bold));
+}
+
+.start {
+  --kirby-icon-font-size: #{$icon-size};
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: $icon-space;
+  min-height: $icon-space;
+
+  // Without an icon, the text starts where the icon would. The sidebar menu keeps the room instead,
+  // so its text lines up, as it always has.
+  &:empty {
+    display: var(--kirby-x-internal-sidebar-menu-button-empty-start-display, none);
+  }
+}
+
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  // On one line by default, so it doesn't wrap while the sidebar collapses or expands. The sidebar
+  // menu wraps its text instead, as it always has.
+  white-space: var(--kirby-x-internal-sidebar-menu-button-white-space, nowrap);
+  font-size: var(#{$prefix}-font-size, var(--kirby-font-size-n));
+  line-height: var(#{$prefix}-line-height, var(--kirby-line-height-m));
+  word-break: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+  transition:
+    opacity $duration ease,
+    white-space $after-resize;
+}
+
+.end {
+  display: inline-flex;
+  min-width: var(--kirby-icon-font-size-sm);
+  align-items: center;
+  justify-content: center;
+  gap: var(--kirby-spacing-xxs);
+  transition: opacity $duration ease;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// Collapsed to the icon rail: shrinks around the icon, which stays in place. The rest fades out,
+// but stays available to assistive technology.
+:host(.rail) {
+  overflow: hidden;
+  max-width: calc(#{$indent} + #{$icon-space} + 2 * (#{$padding-inline} + #{$border-width}));
+  transition: $resize;
+}
+
+:host(.rail) .label {
+  white-space: nowrap;
+  transition: opacity $duration ease;
+}
+
+:host(.rail) .label,
+:host(.rail) .end {
+  opacity: 0;
+}

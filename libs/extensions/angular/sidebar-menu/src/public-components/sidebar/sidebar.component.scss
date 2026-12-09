@@ -4,7 +4,10 @@
 // Elsewhere, the sidebar fills the room its parent gives it, as it always has.
 :host([data-state]) {
   --kirby-x-internal-sidebar-width: var(--kirby-x-sidebar-width, clamp(252px, 20vw, 328px));
-  --kirby-x-internal-sidebar-icon-width: var(--kirby-x-sidebar-icon-width, 64px);
+  --kirby-x-internal-sidebar-icon-width: var(
+    --kirby-x-sidebar-icon-width,
+    #{variables.$icon-rail-width}
+  );
 
   display: block;
   flex: none;
