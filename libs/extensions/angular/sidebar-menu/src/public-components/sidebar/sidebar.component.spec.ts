@@ -75,7 +75,7 @@ describe('SidebarComponent', () => {
 
     it('never collapses, so none of the styles for collapsing apply', () => {
       spectator = create(`
-        <kirby-x-sidebar #sidebar collapsible="icon"></kirby-x-sidebar>
+        <kirby-x-sidebar #sidebar collapsible="icon" expandOnHover></kirby-x-sidebar>
         <button [kirbyXSidebarTrigger]="sidebar">Toggle</button>
       `);
 
@@ -84,6 +84,7 @@ describe('SidebarComponent', () => {
       expect(sidebar().open()).toBe(false);
       expect(sidebar().state()).toBe('expanded');
       expect(element()).not.toHaveAttribute('data-state');
+      expect(element()).not.toHaveAttribute('data-expand-on-hover');
       expect(element()).not.toHaveAttribute('inert');
     });
 
@@ -186,6 +187,131 @@ describe('SidebarComponent', () => {
 
     expect(state()).toBe('expanded');
     expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  describe('expanding on hover', () => {
+    const hoverTemplate = `
+      <kirby-x-sidebar-container>
+        <kirby-x-sidebar collapsible="icon" expandOnHover [open]="false">
+          <button id="inside">Inside</button>
+        </kirby-x-sidebar>
+        <button id="outside" kirbyXSidebarTrigger>Toggle</button>
+      </kirby-x-sidebar-container>
+    `;
+
+    // jsdom has no PointerEvent, so fake one with what the sidebar reads.
+    const pointer = (type: 'pointerenter' | 'pointerleave', pointerType = 'mouse') => {
+      element().dispatchEvent(Object.assign(new MouseEvent(type), { pointerType }));
+      spectator.detectChanges();
+    };
+    const wait = (ms: number) => {
+      jest.advanceTimersByTime(ms);
+      spectator.detectChanges();
+    };
+    const button = (id: 'inside' | 'outside') => spectator.queryHost(`#${id}`) as HTMLButtonElement;
+
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    describe('on desktop', () => {
+      beforeEach(() => {
+        spectator = create(hoverTemplate);
+      });
+
+      it('peeks over the content after a short delay, without opening', () => {
+        pointer('pointerenter');
+        wait(100);
+        expect(state()).toBe('icon');
+
+        wait(20);
+
+        expect(state()).toBe('peek');
+        expect(sidebar().open()).toBe(false);
+        expect(sidebar().expanded()).toBe(true);
+      });
+
+      it('does not peek when the pointer just passes over it', () => {
+        pointer('pointerenter');
+        wait(50);
+        pointer('pointerleave');
+        wait(200);
+
+        expect(state()).toBe('icon');
+      });
+
+      it('collapses again after the pointer has left', () => {
+        pointer('pointerenter');
+        wait(120);
+
+        pointer('pointerleave');
+        wait(100);
+
+        expect(state()).toBe('icon');
+      });
+
+      it('does not peek on touch', () => {
+        pointer('pointerenter', 'touch');
+        wait(120);
+
+        expect(state()).toBe('icon');
+      });
+
+      it('peeks on keyboard focus until focus leaves', () => {
+        button('inside').focus();
+        wait(120);
+        expect(state()).toBe('peek');
+
+        button('outside').focus();
+        wait(100);
+
+        expect(state()).toBe('icon');
+      });
+
+      it('collapses on Escape until the pointer comes back', () => {
+        pointer('pointerenter');
+        wait(120);
+
+        // Focus is elsewhere while just hovering, so Escape goes to the document.
+        spectator.dispatchKeyboardEvent(document, 'keydown', 'Escape');
+        expect(state()).toBe('icon');
+        wait(500);
+        expect(state()).toBe('icon');
+
+        pointer('pointerleave');
+        pointer('pointerenter');
+        wait(120);
+        expect(state()).toBe('peek');
+      });
+
+      it('collapses on Escape with keyboard focus inside', () => {
+        button('inside').focus();
+        wait(120);
+
+        spectator.dispatchKeyboardEvent(button('inside'), 'keydown', 'Escape');
+
+        expect(state()).toBe('icon');
+      });
+
+      it('stays expanded when opened while peeking', () => {
+        pointer('pointerenter');
+        wait(120);
+
+        spectator.click(button('outside'));
+
+        expect(sidebar().open()).toBe(true);
+        expect(state()).toBe('expanded');
+      });
+    });
+
+    it('does not peek on mobile', () => {
+      spectator = create(hoverTemplate, { mobile: true });
+
+      pointer('pointerenter');
+      wait(120);
+
+      expect(state()).toBe('hidden');
+      expect(element()).not.toHaveAttribute('data-expand-on-hover');
+    });
   });
 
   describe('on desktop', () => {
