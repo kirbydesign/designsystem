@@ -13,9 +13,9 @@ import {
 import { Header, RowData, SortDirection, TableFeatures } from '@tanstack/angular-table';
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 
-import { DataGridComponent } from './data-grid.component';
-import { getDeclaredMinWidth } from './data-grid-column-priority';
-import { hasSorting } from './data-grid-features';
+import { DataGridComponent } from '../../data-grid.component';
+import { getDeclaredMinWidth } from '../../features/column-priority/data-grid-column-priority';
+import { hasSorting } from '../../features/data-grid-features';
 
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector

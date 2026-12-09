@@ -1,7 +1,7 @@
 import { Directive, HostBinding, inject, Input } from '@angular/core';
 import { Cell, RowData, TableFeatures } from '@tanstack/angular-table';
 
-import { DataGridComponent } from './data-grid.component';
+import { DataGridComponent } from '../data-grid.component';
 
 @Directive({
   selector: 'td[kirbyDataGridCell]',

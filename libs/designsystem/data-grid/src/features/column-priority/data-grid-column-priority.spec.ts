@@ -10,17 +10,17 @@ import {
   TableFeatures,
 } from '@tanstack/angular-table';
 
-import { DataGridCellDirective } from './data-grid-cell.directive';
+import { DataGridCellDirective } from '../../table/data-grid-cell.directive';
+import { DataGridHeaderCellComponent } from '../../table/header-cell/data-grid-header-cell.component';
+import { DataGridHeaderRowDirective } from '../../table/data-grid-header-row.directive';
+import { DataGridRowDirective } from '../../table/data-grid-row.directive';
+import { DataGridTableDirective } from '../../table/data-grid-table.directive';
+import { DataGridComponent } from '../../data-grid.component';
 import {
   columnsToHide,
   DEFAULT_COLUMN_MIN_WIDTH,
   KirbyDataGridColumnWidth,
 } from './data-grid-column-priority';
-import { DataGridHeaderCellComponent } from './data-grid-header-cell.component';
-import { DataGridHeaderRowDirective } from './data-grid-header-row.directive';
-import { DataGridRowDirective } from './data-grid-row.directive';
-import { DataGridTableDirective } from './data-grid-table.directive';
-import { DataGridComponent } from './data-grid.component';
 
 type Payment = { id: string; recipient: string; amount: number; status: string; reference: string };
 

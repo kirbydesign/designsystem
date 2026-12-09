@@ -3,9 +3,9 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator';
 import { ColumnDef, injectTable, tableFeatures } from '@tanstack/angular-table';
 import { TestHelper } from '@kirbydesign/designsystem/testing';
 
+import { DataGridTableDirective } from '../../table/data-grid-table.directive';
+import { DataGridComponent } from '../../data-grid.component';
 import { DataGridPanelComponent } from './data-grid-panel.component';
-import { DataGridTableDirective } from './data-grid-table.directive';
-import { DataGridComponent } from './data-grid.component';
 
 const features = tableFeatures({});
 const columns: ColumnDef<typeof features, { id: string }>[] = [{ accessorKey: 'id', header: 'ID' }];

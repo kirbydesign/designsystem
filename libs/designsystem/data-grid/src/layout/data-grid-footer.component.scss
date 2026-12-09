@@ -1,0 +1,9 @@
+// Temporary until the design for the footer is ready.
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kirby-spacing-s);
+  padding: var(--kirby-spacing-s);
+  border-top: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
+}

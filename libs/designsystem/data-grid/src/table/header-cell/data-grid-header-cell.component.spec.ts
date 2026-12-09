@@ -11,10 +11,10 @@ import {
 
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 
+import { DataGridHeaderRowDirective } from '../data-grid-header-row.directive';
+import { DataGridTableDirective } from '../data-grid-table.directive';
+import { DataGridComponent } from '../../data-grid.component';
 import { DataGridHeaderCellComponent } from './data-grid-header-cell.component';
-import { DataGridHeaderRowDirective } from './data-grid-header-row.directive';
-import { DataGridTableDirective } from './data-grid-table.directive';
-import { DataGridComponent } from './data-grid.component';
 
 type Payment = { id: string; recipient: string; status: string; amount: number };
 

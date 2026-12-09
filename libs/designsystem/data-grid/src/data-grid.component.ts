@@ -18,8 +18,8 @@ import {
 } from '@angular/core';
 import { Column, RowData, Table, TableFeatures } from '@tanstack/angular-table';
 
-import { columnsToHide } from './data-grid-column-priority';
-import { tableHasColumnVisibility } from './data-grid-features';
+import { columnsToHide } from './features/column-priority/data-grid-column-priority';
+import { tableHasColumnVisibility } from './features/data-grid-features';
 
 export type KirbyDataGridSize = 'xs' | 'sm' | 'md' | 'lg';
 

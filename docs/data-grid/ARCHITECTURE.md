@@ -572,6 +572,20 @@ These become contracts, and changing them is a breaking change:
 - The test harness.
 - TanStack's types, as used in table options and column definitions.
 
+### Not in the Primary Entry Point
+
+**Decision:** the data grid is only available from its secondary entry point,
+`@kirbydesign/designsystem/data-grid`. Unlike other components, it is **not**
+re-exported from the primary entry point (`@kirbydesign/designsystem`) or
+`KirbyModule`, which Kirby's secondary entry point guide otherwise asks for.
+
+**Why:** the data grid imports `@tanstack/angular-table`, a peer dependency that
+only apps using the grid install. Re-exporting it from the primary entry point
+would make every app that imports anything from `@kirbydesign/designsystem` also
+import the data grid and TanStack: apps without TanStack would fail to build, and
+others could ship it without using it. New code should import from the secondary
+entry points anyway.
+
 ## 12. Rules
 
 1. **A decided design pattern becomes a ready-made part.** Consumers don't build

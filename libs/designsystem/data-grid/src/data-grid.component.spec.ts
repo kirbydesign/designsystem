@@ -2,13 +2,13 @@ import { Component, signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator';
 import { ColumnDef, FlexRender, injectTable, tableFeatures } from '@tanstack/angular-table';
 
-import { DataGridCellDirective } from './data-grid-cell.directive';
-import { DataGridHeaderCellComponent } from './data-grid-header-cell.component';
-import { DataGridHeaderRowDirective } from './data-grid-header-row.directive';
-import { DataGridRowDirective } from './data-grid-row.directive';
-import { DataGridTableDirective } from './data-grid-table.directive';
-import { DataGridToolbarComponent } from './data-grid-toolbar.component';
-import { DataGridFooterComponent } from './data-grid-footer.component';
+import { DataGridCellDirective } from './table/data-grid-cell.directive';
+import { DataGridHeaderCellComponent } from './table/header-cell/data-grid-header-cell.component';
+import { DataGridHeaderRowDirective } from './table/data-grid-header-row.directive';
+import { DataGridRowDirective } from './table/data-grid-row.directive';
+import { DataGridTableDirective } from './table/data-grid-table.directive';
+import { DataGridToolbarComponent } from './layout/data-grid-toolbar.component';
+import { DataGridFooterComponent } from './layout/data-grid-footer.component';
 import { DataGridComponent, KirbyDataGridSize } from './data-grid.component';
 
 type Payment = { id: string; recipient: string; amount: number; currency: string };

@@ -1,7 +1,7 @@
 import { Directive, HostBinding, inject } from '@angular/core';
 
-import { DataGridComponent } from './data-grid.component';
-import { tableHasRowSelection } from './data-grid-features';
+import { DataGridComponent } from '../data-grid.component';
+import { tableHasRowSelection } from '../features/data-grid-features';
 
 @Directive({
   selector: 'table[kirbyDataGridTable]',

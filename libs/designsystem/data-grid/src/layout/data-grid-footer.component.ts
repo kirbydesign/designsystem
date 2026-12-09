@@ -4,17 +4,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 @Component({
   selector: 'kirby-data-grid-footer',
   template: '<ng-content />',
-  // Temporary until the design for the footer is ready.
-  styles: `
-    :host {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--kirby-spacing-s);
-      padding: var(--kirby-spacing-s);
-      border-top: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
-    }
-  `,
+  styleUrls: ['./data-grid-footer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DataGridFooterComponent {}
