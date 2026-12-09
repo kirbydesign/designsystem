@@ -1,0 +1,1 @@
+import{nc as J,rc as at}from"./main-X6HKYUMZ.js";export{at as createGesture};
