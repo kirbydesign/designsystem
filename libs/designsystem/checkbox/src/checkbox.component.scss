@@ -134,6 +134,11 @@ $spacing-to-label: map.get(utils.$checkbox-radio-spacing, 'to-label');
        * so the checkbox can be properly start-aligned with multiline labels
        */
       height: var(--kirby-relative-size-m);
+
+      // Hide Ionic's keyboard focus indicator
+      &::after {
+        content: none;
+      }
     }
 
     // Overrides for kirby-checkbox inside kirby-item

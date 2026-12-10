@@ -127,6 +127,11 @@ ion-radio {
     margin: var(--kirby-spacing-xxxxs);
     width: $radio-size;
     height: $radio-size;
+
+    // Hide Ionic's keyboard focus indicator
+    &::after {
+      content: none;
+    }
   }
 
   &::part(mark) {
