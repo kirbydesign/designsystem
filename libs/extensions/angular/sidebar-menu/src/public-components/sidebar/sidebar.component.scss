@@ -12,7 +12,7 @@
   // Clips content that doesn't fit while the sidebar collapses, or in the icon rail.
   overflow: clip;
   width: var(--kirby-x-internal-sidebar-width);
-  transition-property: width, margin-inline-start;
+  transition-property: width, margin-inline-start, margin-inline-end, box-shadow;
   transition-duration: var(--kirby-transition-duration-short);
   transition-timing-function: ease;
 }
@@ -24,6 +24,20 @@
 
 :host([data-state='icon']) {
   width: var(--kirby-x-internal-sidebar-icon-width);
+}
+
+// Expands over the content without moving it, as the negative margin hands the extra width back.
+:host([data-state='peek']) {
+  margin-inline-end: calc(
+    var(--kirby-x-internal-sidebar-icon-width) - var(--kirby-x-internal-sidebar-width)
+  );
+  box-shadow: var(--kirby-elevation-8);
+}
+
+// Stacks above the content, which it covers while peeking and while collapsing again afterwards.
+:host([data-expand-on-hover]) {
+  position: relative;
+  z-index: variables.$z-index;
 }
 
 :host([data-overlay]) {
