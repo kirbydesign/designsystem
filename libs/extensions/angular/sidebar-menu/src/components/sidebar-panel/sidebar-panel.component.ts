@@ -11,13 +11,13 @@ type ViewModel = {
 };
 
 @Component({
-  selector: 'aside[kirby-x-sidebar-container]',
-  templateUrl: './sidebar-container.component.html',
-  styleUrls: ['./sidebar-container.component.scss'],
+  selector: 'div[kirby-x-sidebar-panel]',
+  templateUrl: './sidebar-panel.component.html',
+  styleUrls: ['./sidebar-panel.component.scss'],
   imports: [HeightObserverDirective, CdkScrollable],
   changeDetection: ChangeDetectionStrategy.Eager,
 })
-export class SidebarContainerComponent {
+export class SidebarPanelComponent {
   readonly #sidebarService = inject(SidebarService);
 
   #setContainerHeight(height: number): void {
