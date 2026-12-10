@@ -4,9 +4,8 @@ kirby-x-rich-text-editor-toolbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--kirby-spacing-xxs);
+  gap: var(--kirby-spacing-xxxs);
   padding: var(--kirby-spacing-xxs);
-  padding-inline-start: var(--kirby-spacing-s);
   border-bottom: var(
     --kirby-x-rich-text-editor-toolbar-border,
     var(--kirby-stroke-xs) solid var(--kirby-color-border-base-silent)
