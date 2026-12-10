@@ -1,0 +1,27 @@
+// The toolbar, table and footer share the width with an optional side panel.
+:host {
+  display: flex;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  // Content that still can't shrink is cut off at the panel instead of showing under it.
+  // `clip` rather than `hidden`, so .main doesn't become a scroll container.
+  overflow-x: clip;
+}
+
+// Only the table scrolls, so the toolbar and footer stay in place.
+.table-scroll {
+  overflow: auto;
+}
+
+// 1rem wide, so the grid can convert column widths in rem to pixels.
+.rem-probe {
+  position: absolute;
+  width: 1rem;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
