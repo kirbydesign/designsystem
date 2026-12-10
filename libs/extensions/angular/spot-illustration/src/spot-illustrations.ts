@@ -126,6 +126,12 @@ export const illustrations = {
   'moneybag.money-notes.dot.bars': {
     md: 'moneybag.money-notes.dot.bars.medium.svg',
   },
+  'phone.message.dot.rectangle': {
+    sm: 'phone.message.dot.rectangle.small.svg',
+    md: 'phone.message.dot.rectangle.medium.svg',
+    lg: 'phone.message.dot.rectangle.large.svg',
+    xl: 'phone.message.dot.rectangle.xlarge.svg',
+  },
   'piggy-bank.money.money-dot.bars': {
     md: 'piggy-bank.money.money-dot.bars.medium.svg',
   },
