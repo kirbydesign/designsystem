@@ -32,11 +32,6 @@ kirby-x-rich-text-editor-document {
       var(--kirby-content-border-top-radius, 0) var(--kirby-content-border-bottom-radius, 0)
       var(--kirby-content-border-bottom-radius, 0);
 
-    &:focus-visible {
-      outline: var(--kirby-stroke-xs) solid transparent;
-      box-shadow: var(--kirby-focus-ring-md-inset);
-    }
-
     p {
       margin: 0 0 var(--kirby-spacing-s);
     }
