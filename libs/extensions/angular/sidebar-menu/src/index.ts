@@ -6,6 +6,7 @@ export * from './public-components/sidebar-footer';
 export * from './public-components/sidebar-header';
 export * from './public-components/sidebar-menu';
 export * from './public-components/sidebar-menu-button';
+export * from './public-components/sidebar-menu-item';
 export * from './public-components/sidebar-menu-loader';
 export * from './public-directives/sidebar-trigger';
 export * from './sidebar.module';
