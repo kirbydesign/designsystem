@@ -1,0 +1,11 @@
+kirby-x-rich-text-editor {
+  display: block;
+  color: var(--kirby-color-content-base);
+  border-radius: var(--kirby-content-border-top-radius, 0) var(--kirby-content-border-top-radius, 0)
+    var(--kirby-content-border-bottom-radius, 0) var(--kirby-content-border-bottom-radius, 0);
+
+  &:has(.kirby-rich-text-document:focus-visible) {
+    outline: var(--kirby-stroke-xs) solid transparent;
+    box-shadow: var(--kirby-focus-ring-md-inset);
+  }
+}
