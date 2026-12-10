@@ -1,1 +1,0 @@
-import{ic as at,rc as J}from"./main-EDLSVBG4.js";export{at as createGesture};

@@ -1,0 +1,1 @@
+import{Q as u,c as I}from"./main-SBS46T5E.js";export{I as createGesture};
