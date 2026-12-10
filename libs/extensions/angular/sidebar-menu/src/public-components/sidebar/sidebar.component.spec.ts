@@ -132,7 +132,7 @@ describe('SidebarComponent', () => {
     });
 
     it('can be configured', () => {
-      createWith([provideSidebarConfig({ mobileBreakpoint: '1100px' })]);
+      createWith(provideSidebarConfig({ mobileBreakpoint: '1100px' }));
 
       expect(observe).toHaveBeenCalledWith('(min-width: 1100px)');
     });

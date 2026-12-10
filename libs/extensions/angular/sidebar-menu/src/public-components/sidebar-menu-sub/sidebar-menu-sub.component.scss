@@ -1,0 +1,30 @@
+@use '../../styles/variables';
+
+:host {
+  // Indents its items inside their buttons, by a step for each level it's nested, so they're
+  // highlighted across the whole width, as in the sidebar menu. The step defaults to the room for an
+  // icon and the gap after it, so its items start where the text of the item above does. The custom
+  // properties of the menu buttons override it, and the smaller height.
+  --kirby-x-internal-sidebar-menu-button-indent: calc(
+    var(--kirby-x-sidebar-menu-sub-depth, 1) *
+      var(
+        --kirby-x-sidebar-menu-sub-indent,
+        calc(#{variables.$menu-button-icon-space} + var(--kirby-spacing-xxs))
+      )
+  );
+  --kirby-x-internal-sidebar-menu-button-min-height: var(--kirby-spacing-l);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--kirby-spacing-xxxs);
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: var(--kirby-spacing-xxxs) 0 0;
+  list-style: none;
+}
+
+// The display above would show it otherwise.
+:host([hidden]) {
+  display: none;
+}

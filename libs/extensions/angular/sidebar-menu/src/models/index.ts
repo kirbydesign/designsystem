@@ -10,4 +10,6 @@ export * from './check-event.model';
 export * from './sidebar-menu-item-reorder-event.model';
 export * from './sidebar-collapsible.model';
 export * from './sidebar-config.model';
+export * from './sidebar-menu-sub-config.model';
+export * from './sidebar-menu-sub-trigger-rail-behavior.model';
 export * from './sidebar-state.model';

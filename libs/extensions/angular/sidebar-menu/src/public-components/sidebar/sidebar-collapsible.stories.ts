@@ -6,6 +6,8 @@ import {
   SidebarContainerComponent,
   SidebarMenuButtonComponent,
   SidebarMenuItemComponent,
+  SidebarMenuSubComponent,
+  SidebarMenuSubTriggerDirective,
   SidebarTriggerDirective,
 } from '@kirbydesign/extensions-angular/sidebar-menu';
 
@@ -20,6 +22,8 @@ const navItems = [
   { label: 'Savings goals and recurring transfers', icon: 'piggybank' },
   { label: 'Settings', icon: 'cog' },
 ];
+
+const cards = ['Debit card', 'Credit card', 'Virtual cards'];
 
 const paragraphs = Array.from(
   { length: 12 },
@@ -51,8 +55,9 @@ const paragraphs = Array.from(
  * When collapsed to icons, the content narrows to the icon rail. The rail still scrolls, but hides
  * its scrollbar, which would take room from the icons. `kirby-x-sidebar-menu-button` adapts to the
  * rail by itself: it shrinks around its icon, and shows its `tooltip` instead of its text, as in
- * these examples. Adapt other content to the rail with `kirby-x-sidebar[data-state='icon']`, e.g. by
- * fading out the name next to the logo.
+ * these examples. Submenus collapse in the rail; clicking their trigger there opens the sidebar and
+ * the submenu, as Cards does here. Adapt other content to the rail with
+ * `kirby-x-sidebar[data-state='icon']`, e.g. by fading out the name next to the logo.
  *
  * ## Mobile
  * Below the mobile breakpoint, a collapsible sidebar is hidden instead, and opens over the page as a
@@ -68,6 +73,8 @@ const meta: Meta<SidebarComponent> = {
         SidebarContainerComponent,
         SidebarMenuButtonComponent,
         SidebarMenuItemComponent,
+        SidebarMenuSubComponent,
+        SidebarMenuSubTriggerDirective,
         SidebarTriggerDirective,
         ButtonComponent,
         IconComponent,
@@ -101,7 +108,7 @@ const meta: Meta<SidebarComponent> = {
     open: true,
   },
   render: ({ collapsible, expandOnHover, open }) => ({
-    props: { collapsible, expandOnHover, open, navItems, paragraphs },
+    props: { collapsible, expandOnHover, open, navItems, cards, paragraphs },
     template: `
       <kirby-x-sidebar-container>
         <kirby-x-sidebar
@@ -132,6 +139,27 @@ const meta: Meta<SidebarComponent> = {
                   </a>
                 </li>
               }
+              <li kirby-x-sidebar-menu-item>
+                <button
+                  kirby-x-sidebar-menu-button
+                  type="button"
+                  kirbyXSidebarMenuSubTrigger
+                  tooltip="Cards"
+                >
+                  <kirby-icon name="payment-card"></kirby-icon>
+                  Cards
+                  <kirby-icon slot="end" name="arrow-more" class="disclosure"></kirby-icon>
+                </button>
+                <ul kirby-x-sidebar-menu-sub>
+                  @for (card of cards; track card) {
+                    <li kirby-x-sidebar-menu-item>
+                      <a kirby-x-sidebar-menu-button href="#" (click)="$event.preventDefault()">
+                        {{ card }}
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </li>
             </ul>
           </nav>
 
@@ -209,6 +237,14 @@ const meta: Meta<SidebarComponent> = {
           margin: var(--kirby-spacing-xs) 0;
           padding: 0 var(--kirby-spacing-xxs);
           list-style: none;
+        }
+
+        .disclosure {
+          transition: rotate var(--kirby-transition-duration-quick);
+        }
+
+        [aria-expanded='true'] .disclosure {
+          rotate: 90deg;
         }
 
         /* Keeps the toggle at the bottom of the sidebar. */
