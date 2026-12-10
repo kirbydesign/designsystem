@@ -20,6 +20,7 @@ import { DropdownExampleStatesComponent } from '~/app/examples/dropdown-example/
 import { DropdownExampleFormFieldComponent } from '~/app/examples/dropdown-example/examples/form-field';
 import { ImportViewerComponent } from '~/app/shared/import-code-viewer/import-code-viewer.component';
 import { DropdownExampleSizesComponent } from '~/app/examples/dropdown-example/examples/sizes';
+import { DropdownExampleUndecoratedComponent } from '~/app/examples/dropdown-example/examples/undecorated';
 
 @Component({
   selector: 'cookbook-dropdown-showcase',
@@ -40,6 +41,7 @@ import { DropdownExampleSizesComponent } from '~/app/examples/dropdown-example/e
     DropdownExampleStatesComponent,
     DropdownExampleFormFieldComponent,
     DropdownExampleSizesComponent,
+    DropdownExampleUndecoratedComponent,
     ApiDescriptionPropertiesComponent,
     ApiDescriptionEventsComponent,
     ApiDescriptionMethodsComponent,
@@ -93,6 +95,13 @@ export class DropdownShowcaseComponent {
         'Sets the attention level for the button of the dropdown. Button color will be updated automatically depending on host color.',
       defaultValue: '3',
       type: ['1', '2', '3'],
+    },
+    {
+      name: 'noDecoration',
+      description:
+        'Renders the button of the dropdown without background and border. Overrides attentionLevel.',
+      defaultValue: 'false',
+      type: ['true', 'false'],
     },
     {
       name: 'expand',

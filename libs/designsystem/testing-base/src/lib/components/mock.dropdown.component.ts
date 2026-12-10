@@ -31,6 +31,7 @@ export class MockDropdownComponent {
   @Input() placeholder: string;
   @Input() popout: HorizontalDirection | `${HorizontalDirection}`;
   @Input() attentionLevel: '1' | '2' | '3';
+  @Input() noDecoration: boolean;
   @Input() expand?: 'block';
   @Input() disabled: boolean;
   @Output() hasErrorChange = new EventEmitter<boolean>();

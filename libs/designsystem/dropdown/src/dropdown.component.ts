@@ -133,6 +133,9 @@ export class DropdownComponent
   attentionLevel: '1' | '2' | '3' = '3';
 
   @Input()
+  noDecoration = false;
+
+  @Input()
   expand?: 'block';
 
   @Input()
