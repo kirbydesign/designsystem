@@ -117,6 +117,9 @@ ion-toggle {
       transition: interaction-state.transition();
       transition-property: background-color, box-shadow;
       height: $toggle-size;
+
+      // Hide Ionic's keyboard focus indicator
+      box-shadow: none;
     }
   }
 

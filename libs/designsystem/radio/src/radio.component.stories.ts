@@ -3,6 +3,7 @@ import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
 import { CardComponent } from '@kirbydesign/designsystem/card';
 import { RadioComponent, RadioGroupComponent } from '@kirbydesign/designsystem/radio';
 import {
+  addIonFocusedTo,
   idsOnSurfaces,
   interactionStates,
   pseudoStatesFor,
@@ -66,4 +67,5 @@ export const InteractionStates: Story = {
     { variants: radioVariants, states: radioStates },
     { stacked: true }
   ),
+  play: addIonFocusedTo('ion-radio'),
 };

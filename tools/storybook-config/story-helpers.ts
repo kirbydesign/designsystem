@@ -38,6 +38,20 @@ export const pseudoStatesFor = (ids: string[], targets?: string | string[]) => {
   };
 };
 
+/**
+ * `storybook-addon-pseudo-states` simulates `:focus-visible`, but Ionic adds `ion-focused` class
+ * runtime and styles based on that, so we include that as well
+ */
+export const addIonFocusedTo =
+  (targets: string) =>
+  async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const elements = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>(`[id$="-focus-visible"] ${targets}`)
+    );
+    await TestHelper.whenReady(elements);
+    elements.forEach((element) => element.classList.add('ion-focused'));
+  };
+
 export const gridStyles = (columns: number, columnWidth: string) => `
   .grid {
     display: grid;

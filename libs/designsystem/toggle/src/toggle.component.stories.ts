@@ -4,6 +4,7 @@ import { CardComponent } from '@kirbydesign/designsystem/card';
 import { ToggleComponent } from '@kirbydesign/designsystem/toggle';
 import { TestHelper } from '@kirbydesign/designsystem/testing';
 import {
+  addIonFocusedTo,
   idsOnSurfaces,
   interactionStates,
   pseudoStatesFor,
@@ -88,4 +89,5 @@ export const InteractionStates: Story = {
     { variants: toggleVariants, states: toggleStates },
     { stacked: true }
   ),
+  play: addIonFocusedTo('ion-toggle'),
 };
