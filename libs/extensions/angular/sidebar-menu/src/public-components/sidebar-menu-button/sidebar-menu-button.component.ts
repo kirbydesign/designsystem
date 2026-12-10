@@ -31,6 +31,9 @@ import { SidebarComponent } from '../sidebar';
  *
  * It's marked as the current page with `isActive`, or by `routerLinkActive` on the same element.
  *
+ * With `kirbyXSidebarMenuSubTrigger`, it toggles a submenu. Show that it does with an icon of your
+ * own, e.g. an `arrow-more` with `slot="end"`, rotated while the button has `aria-expanded="true"`.
+ *
  * In a `kirby-x-sidebar` collapsed to icons, it shrinks around its icon, which stays in place. The
  * text fades out, but stays its accessible name. Set `tooltip` to show the text another way there.
  * The icon rail fits buttons inset by `--kirby-spacing-xxs` exactly, with their icons in the middle.
