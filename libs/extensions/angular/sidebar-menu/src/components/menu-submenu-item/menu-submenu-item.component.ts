@@ -3,78 +3,85 @@ import {
   Component,
   computed,
   ElementRef,
-  forwardRef,
   inject,
   input,
   Signal,
 } from '@angular/core';
+import { DividerComponent } from '@kirbydesign/designsystem/divider';
 import { IconComponent } from '@kirbydesign/designsystem/icon';
-import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { SubmenuItem } from '../../models';
 import { SidebarMenuButtonComponent } from '../../public-components/sidebar-menu-button';
-import { MenuItemSize } from '../../types';
-import { MenuItemListComponent } from '../menu-item-list';
+import { SidebarMenuItemComponent } from '../../public-components/sidebar-menu-item';
+import { SidebarMenuSubComponent } from '../../public-components/sidebar-menu-sub';
+import { SidebarMenuSubContentDirective } from '../../public-directives/sidebar-menu-sub-content';
+import { SidebarMenuSubTriggerDirective } from '../../public-directives/sidebar-menu-sub-trigger';
+import { MenuAnchorItemComponent } from '../menu-anchor-item';
 import { MenuStateService } from '../../services/menu-state';
 import { ensureInView } from '../../functions/ensure-in-view';
-import { DropDownAnimation } from '../../animations';
+
+// Each level of nesting is smaller, and indented more, down to the third.
+const SUBMENU_SIZES = ['md', 'sm', 'xs'];
+
+function levelBelow(parent: MenuSubmenuItemComponent | null): number {
+  return (parent?.level ?? 0) + 1;
+}
 
 type ViewModel = {
   item: Signal<SubmenuItem>;
-  size: Signal<MenuItemSize>;
   isExpanded: Signal<boolean>;
   submenuId: Signal<string>;
-  submenuSize: Signal<MenuItemSize>;
-  animationsDisabled: Signal<boolean>;
-  toggleSubmenu: () => void;
+  submenuSize: string;
+  setExpanded: (expanded: boolean) => void;
   reorderItem: (event: CdkDragDrop<string[]>) => void;
 };
 
+/** A submenu item of the sidebar menu, with its children, which are only rendered once expanded. */
 @Component({
   selector: 'kirby-x-menu-submenu-item',
   templateUrl: './menu-submenu-item.component.html',
   styleUrls: ['./menu-submenu-item.component.scss'],
-  animations: [DropDownAnimation],
   imports: [
     SidebarMenuButtonComponent,
+    SidebarMenuItemComponent,
+    SidebarMenuSubComponent,
+    SidebarMenuSubContentDirective,
+    SidebarMenuSubTriggerDirective,
+    MenuAnchorItemComponent,
     IconComponent,
-    forwardRef(() => MenuItemListComponent),
+    DividerComponent,
     CdkDropList,
+    CdkDrag,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class MenuSubmenuItemComponent {
   readonly item = input.required<SubmenuItem>();
-  readonly size = input.required<MenuItemSize>();
 
   readonly #element = inject(ElementRef).nativeElement as Element;
   readonly #stateService = inject(MenuStateService);
+
+  /** How deeply the item is nested: 1 at the top level, 2 in a submenu, etc. */
+  readonly level: number = levelBelow(
+    inject(MenuSubmenuItemComponent, { optional: true, skipSelf: true })
+  );
 
   readonly #isExpanded = computed(() => {
     const id = this.item().id;
     const expandedItems = this.#stateService.expandedItems();
     return expandedItems.has(id);
   });
-  readonly #submenuSize = computed(() => {
-    switch (this.size()) {
-      case 'lg':
-        return 'md';
-      case 'md':
-        return 'sm';
-      default:
-        return 'xs';
-    }
-  });
 
-  #toggleSubmenu(): void {
+  #setExpanded(expanded: boolean): void {
     const button = this.#element.querySelector('button[kirby-x-sidebar-menu-button]');
     const scrollContainer = this.#element.closest('.sidebar-content');
     if (button && scrollContainer) {
       ensureInView(scrollContainer, button, 400);
     }
-    if (this.#isExpanded()) {
-      this.#stateService.collapseItem(this.item().id);
-    } else {
+    if (expanded) {
       this.#stateService.expandItem(this.item().id);
+    } else {
+      this.#stateService.collapseItem(this.item().id);
     }
   }
 
@@ -89,12 +96,10 @@ export class MenuSubmenuItemComponent {
 
   readonly vm: ViewModel = {
     item: this.item,
-    size: this.size,
     isExpanded: this.#isExpanded,
     submenuId: computed(() => `item-${this.item().id}-content`),
-    submenuSize: this.#submenuSize,
-    animationsDisabled: this.#stateService.animationsDisabled,
-    toggleSubmenu: this.#toggleSubmenu.bind(this),
+    submenuSize: SUBMENU_SIZES[Math.min(this.level, SUBMENU_SIZES.length) - 1],
+    setExpanded: this.#setExpanded.bind(this),
     reorderItem: this.#reorderItem.bind(this),
   };
 }
