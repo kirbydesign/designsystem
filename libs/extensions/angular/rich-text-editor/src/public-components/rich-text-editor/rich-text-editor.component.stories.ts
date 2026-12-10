@@ -166,7 +166,7 @@ Omit either property or use [] to disable its rules; toolbar controls and keyboa
 | Formatting | While typing | When pasting |
 | --- | --- | --- |
 | \`markdown\` | Bold/italic markers, headings (\`# \`), bullet lists (\`- \`) and ordered lists (\`1. \`). | Bold/italic markers such as \`**bold**\` and \`*italic*\`; not full Markdown parsing. |
-| \`smileys\` | Converts \`:-)\` \`:)\`, \`:-(\` \`:(\`, \`:-D\` \`:D\`, \`;-)\` \`;)\`, \`:-P\` \`:P\`, \`:-O\` \`:O\`, \`<3\`, \`:-/\` and \`>:\\|\` into emoji. | The same shortcuts become emoji. |
+| \`smileys\` | Converts \`:-)\` \`:)\`, \`:-(\` \`:(\`, \`:-D\` \`:D\`, \`;-)\` \`;)\`, \`:-P\` \`:P\`, \`:-O\` \`:O\`, \`<3\`, \`:-/\` and \`>:\\|\` into emoji when typed at the start of a line or after a space. | The same shortcuts become emoji when they stand alone; text such as \`Mode:Production\` is left unchanged. |
 
 Paste rules do not control preservation of formatting from copied HTML.
 

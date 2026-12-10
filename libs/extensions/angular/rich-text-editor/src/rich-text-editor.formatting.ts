@@ -24,16 +24,19 @@ const smileyPatterns = Object.entries(smileys).map(([shortcut, replace]) => ({
   replace,
 }));
 
+const smileyStart = '(?:^|\\s)';
+const smileyEnd = '(?=[\\s.,!?]|$)';
+
 export const smileyFormatting = Extension.create({
   name: 'smileys',
   addInputRules() {
     return smileyPatterns.map(({ pattern, replace }) =>
-      textInputRule({ find: new RegExp(`${pattern}$`), replace })
+      textInputRule({ find: new RegExp(`${smileyStart}(${pattern})$`), replace })
     );
   },
   addPasteRules() {
     return smileyPatterns.map(({ pattern, replace }) =>
-      textPasteRule({ find: new RegExp(pattern, 'g'), replace })
+      textPasteRule({ find: new RegExp(`${smileyStart}(${pattern})${smileyEnd}`, 'g'), replace })
     );
   },
 });
