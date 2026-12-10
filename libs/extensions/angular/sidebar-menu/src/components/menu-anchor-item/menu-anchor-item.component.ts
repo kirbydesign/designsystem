@@ -17,7 +17,7 @@ type ViewModel = {
 };
 
 @Component({
-  selector: 'li[kirby-x-menu-anchor-item]',
+  selector: 'kirby-x-menu-anchor-item',
   templateUrl: './menu-anchor-item.component.html',
   styleUrls: ['./menu-anchor-item.component.scss'],
   host: {
