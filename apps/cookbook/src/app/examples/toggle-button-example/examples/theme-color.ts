@@ -4,17 +4,17 @@ import { ButtonComponent, ToggleButtonComponent } from '@kirbydesign/designsyste
 const config = {
   selector: 'cookbook-toggle-button-theme-color',
   template: `<kirby-toggle-button [checked]="true">
-  <button kirby-button unchecked attentionLevel="3">Deactivated</button>
+  <button kirby-button unchecked>Deactivated</button>
   <button kirby-button checked themeColor="success">Activated</button>
 </kirby-toggle-button>
 
 <kirby-toggle-button [checked]="true">
-  <button kirby-button unchecked attentionLevel="3">Deactivated</button>
+  <button kirby-button unchecked>Deactivated</button>
   <button kirby-button checked themeColor="warning">Activated</button>
 </kirby-toggle-button>
 
 <kirby-toggle-button [checked]="true">
-  <button kirby-button unchecked attentionLevel="3">Deactivated</button>
+  <button kirby-button unchecked>Deactivated</button>
   <button kirby-button checked themeColor="danger">Activated</button>
 </kirby-toggle-button>`,
 };

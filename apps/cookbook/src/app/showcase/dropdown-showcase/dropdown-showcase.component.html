@@ -137,6 +137,27 @@
   </div>
 </cookbook-example-viewer>
 
+<h3>Undecorated</h3>
+<p>
+  To render the dropdown without a background set
+  <code>[noDecoration]="true"</code>
+</p>
+<p class="comment">
+  <em>
+    <strong>Please note:</strong>
+    The undecorated dropdown should be used with caution, since it is less recognizable as an
+    interactive element. Best suited for condensed UI - like toolbars, table cells, sentences, or
+    headers.
+  </em>
+</p>
+<cookbook-example-viewer [html]="undecoratedExample.template">
+  <div class="example-frame">
+    <cookbook-dropdown-example-undecorated
+      #undecoratedExample
+    ></cookbook-dropdown-example-undecorated>
+  </div>
+</cookbook-example-viewer>
+
 <h3>Event handler</h3>
 <p>The dropdown can be used with an event handler to perform an action when an item is selected.</p>
 <cookbook-example-viewer [html]="itemSelectExample.template">

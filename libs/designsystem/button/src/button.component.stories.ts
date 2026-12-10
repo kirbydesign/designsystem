@@ -5,13 +5,12 @@ import { within } from 'storybook/test';
 import { AttentionLevel, ButtonComponent, ButtonSize } from '@kirbydesign/designsystem/button';
 import { CardComponent } from '@kirbydesign/designsystem/card';
 
-// eslint-disable-next-line no-restricted-imports
 import {
   idsOnSurfaces,
   interactionStates,
   pseudoStatesFor,
   renderOnSurfaces,
-} from '../../.storybook/story-helpers';
+} from 'tools/storybook-config/story-helpers';
 import { ButtonExampleComponent } from '~/app/examples/button-example/button-example.component';
 
 const meta: Meta<ButtonComponent> = {
@@ -71,6 +70,22 @@ export const Focused: Story = {
     const canvas = within(canvasElement);
     const buttons = canvas.getAllByRole('button');
     buttons[0].focus();
+  },
+};
+
+export const FocusedLink: Story = {
+  render: () => ({
+    template: `
+      <a kirby-button href="#" attentionLevel="1">Attention Level 1</a>
+      <a kirby-button href="#" attentionLevel="2">Attention Level 2</a>
+      <a kirby-button href="#" attentionLevel="3">Attention Level 3</a>
+    `,
+    styles: [':host { display: flex; gap: 8px; padding: 8px; }'],
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const links = canvas.getAllByRole('link');
+    links[0].focus();
   },
 };
 

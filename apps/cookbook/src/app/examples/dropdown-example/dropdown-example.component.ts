@@ -11,6 +11,7 @@ import { DropdownExampleCustomItemTemplateComponent } from './examples/custom-it
 import { DropdownExampleNgFormsComponent } from './examples/ng-forms';
 import { DropdownExampleStatesComponent } from './examples/states';
 import { DropdownExampleFormFieldComponent } from './examples/form-field';
+import { DropdownExampleUndecoratedComponent } from './examples/undecorated';
 
 @Component({
   selector: 'cookbook-dropdown-example',
@@ -28,6 +29,7 @@ import { DropdownExampleFormFieldComponent } from './examples/form-field';
     DropdownExampleNgFormsComponent,
     DropdownExampleStatesComponent,
     DropdownExampleFormFieldComponent,
+    DropdownExampleUndecoratedComponent,
   ],
   providers: [ToastHelper, ToastController],
 })

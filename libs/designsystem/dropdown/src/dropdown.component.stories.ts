@@ -12,13 +12,12 @@ import { DropdownComponent } from '@kirbydesign/designsystem/dropdown';
 import { ButtonComponent } from '@kirbydesign/designsystem/button';
 import { CardComponent } from '@kirbydesign/designsystem/card';
 import { responsiveModes } from 'tools/storybook-config/shared-config';
-// eslint-disable-next-line no-restricted-imports
 import {
   idsOnSurfaces,
   interactionStates,
   pseudoStatesFor,
   renderOnSurfaces,
-} from '../../.storybook/story-helpers';
+} from 'tools/storybook-config/story-helpers';
 import { DropdownExampleComponent } from '~/app/examples/dropdown-example/dropdown-example.component';
 
 const items = ['Item 1', 'Item 2', 'Item 3', 'Item 4', 'Item 5'];
@@ -116,6 +115,7 @@ export const Dropdown: Story = {
     placeholder: 'Please select:',
     itemTextProperty: 'text',
     attentionLevel: '3',
+    noDecoration: false,
     disabled: false,
     hasError: false,
     size: 'md',
@@ -317,11 +317,13 @@ const dropdownVariants: {
   id: string;
   label: string;
   attentionLevel?: '1' | '2' | '3';
+  noDecoration?: boolean;
   hasError?: boolean;
 }[] = [
   { id: 'level-1', label: 'Attention level 1', attentionLevel: '1' },
   { id: 'level-2', label: 'Attention level 2', attentionLevel: '2' },
   { id: 'level-3', label: 'Attention level 3', attentionLevel: '3' },
+  { id: 'no-decoration', label: 'No decoration', noDecoration: true },
   { id: 'error', label: 'Error', hasError: true },
 ];
 
@@ -351,6 +353,7 @@ export const InteractionStates: Story = {
             [items]="[state]"
             [placeholder]="state"
             [attentionLevel]="variant.attentionLevel ?? '3'"
+            [noDecoration]="!!variant.noDecoration"
             [hasError]="!!variant.hasError"
             [disabled]="state === 'disabled'"
           ></kirby-dropdown>

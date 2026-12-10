@@ -96,6 +96,18 @@ describe('TabsComponent', () => {
           });
         });
       });
+
+      describe('on large screens', () => {
+        beforeAll(async () => {
+          await TestHelper.resizeTestWindow({ width: '992px' });
+        });
+
+        it('should use padding appropriate for the pointer capabilities', () => {
+          expect(innerButton).toHaveComputedStyle({
+            'padding-inline': size(isNonTouchDevice ? 'xs' : 'm'),
+          });
+        });
+      });
     });
   });
 

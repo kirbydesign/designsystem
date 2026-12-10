@@ -16,7 +16,6 @@ import { IconComponent } from '@kirbydesign/designsystem/icon';
 import { BadgeComponent } from '@kirbydesign/designsystem/badge';
 import { ButtonComponent } from '@kirbydesign/designsystem/button';
 import { FlagComponent } from '@kirbydesign/designsystem/flag';
-// eslint-disable-next-line no-restricted-imports
 import {
   focusSelectableItem,
   gridStyles,
@@ -24,7 +23,7 @@ import {
   pseudoStatesFor,
   Surface,
   surfaces,
-} from '../../.storybook/story-helpers';
+} from 'tools/storybook-config/story-helpers';
 import { ItemExampleComponent } from '~/app/examples/item-example/item-example.component';
 
 const meta: Meta<ItemComponent> = {
@@ -956,6 +955,17 @@ export const ItemTextResizeLayout: Story = {
         <p class="kirby-item-detail">Label</p>
       </kirby-label>
     </kirby-checkbox>
+  </kirby-item>
+  <br>
+
+  <p>Complex items with controls can opt in to the layout change by adding the '.kirby-item-layout-wrap-opt-in' class.</p>
+  <kirby-item size="md" class="kirby-item-layout-wrap-opt-in">
+    <kirby-checkbox slot="start"></kirby-checkbox>
+    <kirby-label>
+      <p class="kirby-item-title">Complex item with checkbox and flag. Opts in to layout change on narrow screens.</p>
+      <p class="kirby-item-subtitle">Subtitle</p>
+    </kirby-label>
+    <kirby-flag slot="end" themeColor="success">76.543,21</kirby-flag>
   </kirby-item>
 </div>
 `,
