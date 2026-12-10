@@ -1,16 +1,9 @@
-@use '@kirbydesign/core/src/scss/utils';
+@use '../examples.shared';
 
 :host {
   display: flex;
   flex-direction: column;
   align-items: center;
-  overflow-x: hidden;
-  background: var(--kirby-background-color);
-  padding: var(--kirby-spacing-s);
-
-  @include utils.media('>=medium') {
-    padding: var(--kirby-spacing-l);
-  }
 
   > * {
     display: block;

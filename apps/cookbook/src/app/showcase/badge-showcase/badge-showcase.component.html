@@ -4,43 +4,36 @@
   slotted content.
 </p>
 
-<kirby-divider [hasMargin]="true"></kirby-divider>
-
-<h2>Examples</h2>
-<h3>Badge with numbers</h3>
+<h2>Badge with numbers</h2>
 <p>Using a badge with a number can be a good way to indicate specific status on an element.</p>
-<p>
-  <kirby-card variant="flat" [hasPadding]="_cardHasPadding">
+<cookbook-example-viewer [html]="badgeExampleNumber.template">
+  <div class="example-frame">
     <cookbook-badge-example-number #badgeExampleNumber></cookbook-badge-example-number>
-    <cookbook-example-viewer [html]="badgeExampleNumber.template"></cookbook-example-viewer>
-  </kirby-card>
-</p>
+  </div>
+</cookbook-example-viewer>
 
-<h3>Badge with text</h3>
+<h2>Badge with text</h2>
 <p>
   Badges can also be used together with a text. Flags might in some cases be a better alternative.
 </p>
-<p>
-  <kirby-card variant="flat" [hasPadding]="_cardHasPadding">
+<cookbook-example-viewer [html]="badgeExampleText.template">
+  <div class="example-frame">
     <cookbook-badge-example-text #badgeExampleText></cookbook-badge-example-text>
-    <cookbook-example-viewer [html]="badgeExampleText.template"></cookbook-example-viewer>
-  </kirby-card>
-</p>
+  </div>
+</cookbook-example-viewer>
 
-<h3>Badge with icons</h3>
+<h2>Badge with icons</h2>
 <p>
   It is possible to slot an icon to display it in a badge. This might be used to indicate the
   existence of an associated element (e.g. an attachment).
 </p>
-<p>
-  <kirby-card variant="flat" [hasPadding]="_cardHasPadding">
+<cookbook-example-viewer [html]="badgeExampleIcon.template">
+  <div class="example-frame">
     <cookbook-badge-example-icon #badgeExampleIcon></cookbook-badge-example-icon>
-    <br />
-    <cookbook-example-viewer [html]="badgeExampleIcon.template"></cookbook-example-viewer>
-  </kirby-card>
-</p>
+  </div>
+</cookbook-example-viewer>
 
-<h3>Small Badges</h3>
+<h2>Small Badges</h2>
 <p>
   Setting the input property
   <code>size</code>
@@ -49,14 +42,11 @@
   will display a small badge without any content. This can be useful to indicate status on an
   element.
 </p>
-<p>
-  <kirby-card variant="flat" [hasPadding]="_cardHasPadding">
+<cookbook-example-viewer [html]="badgeExampleSmall.template">
+  <div class="example-frame">
     <cookbook-badge-example-small #badgeExampleSmall></cookbook-badge-example-small>
-    <cookbook-example-viewer [html]="badgeExampleSmall.template"></cookbook-example-viewer>
-  </kirby-card>
-</p>
-
-<kirby-divider [hasMargin]="true"></kirby-divider>
+  </div>
+</cookbook-example-viewer>
 
 <h2>Importing</h2>
 <cookbook-import-viewer [imports]="'BadgeComponent'"></cookbook-import-viewer>
