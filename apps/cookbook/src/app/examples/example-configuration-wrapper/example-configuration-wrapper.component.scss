@@ -103,7 +103,8 @@ $button-z-index: calc(var(--kirby-z-index-default) + 2);
 }
 
 fieldset {
-  border: 1px solid var(--config-border-color, var(--kirby-color-border-base-quiet));
+  border: var(--kirby-stroke-xs) solid
+    var(--config-border-color, var(--kirby-color-border-base-quiet));
   padding: var(--kirby-spacing-xs);
 
   legend {

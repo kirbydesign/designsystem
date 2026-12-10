@@ -13,7 +13,7 @@ const config = {
   styles: [
     `
       :host {
-        border: 1px dashed var(--kirby-color-border-base-quiet);
+        border: var(--kirby-stroke-xs) dashed var(--kirby-color-border-base-quiet);
         margin: 12px;
         /* white triangle at lower right corner to emphasize drag handle */
         background: linear-gradient(

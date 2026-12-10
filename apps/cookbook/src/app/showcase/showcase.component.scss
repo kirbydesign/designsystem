@@ -12,7 +12,7 @@ $icon-size: var(--kirby-spacing-s);
     font-weight: var(--kirby-font-weight-light);
     position: relative;
     padding-bottom: calc(5 * var(--kirby-spacing-xxxs));
-    border-bottom: solid 1px var(--kirby-color-border-base-quiet);
+    border-bottom: solid var(--kirby-stroke-xs) var(--kirby-color-border-base-quiet);
     margin-bottom: var(--kirby-spacing-xs);
   }
 }
@@ -56,5 +56,5 @@ h4 {
 ::ng-deep :not(pre) > code[class*='language-'],
 ::ng-deep pre[class*='language-'] {
   background-color: var(--kirby-color-fill-base-quiet);
-  border: 1px solid var(--kirby-color-border-base-quiet);
+  border: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
 }

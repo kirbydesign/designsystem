@@ -13,7 +13,7 @@ $small-rect-delay: $medium-rect-delay + 200ms;
   position: sticky;
   top: 0;
   background-color: var(--kirby-color-fill-base);
-  border-bottom: 1px solid var(--kirby-color-border-base-silent);
+  border-bottom: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-silent);
 
   @include utils.media('>=large') {
     position: static;

@@ -17,7 +17,7 @@ kirby-checkbox::after,
 kirby-radio::before,
 kirby-radio::after {
   height: 100%;
-  border: 1px solid var(--kirby-color-border-danger-loud);
+  border: var(--kirby-stroke-xs) solid var(--kirby-color-border-danger-loud);
   position: absolute;
   right: 0;
 }

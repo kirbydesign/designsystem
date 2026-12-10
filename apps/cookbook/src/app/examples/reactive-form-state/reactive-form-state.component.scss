@@ -4,7 +4,7 @@
 
 .form-state {
   margin-top: var(--kirby-spacing-xs);
-  border-top: 1px solid var(--kirby-color-border-base-silent);
+  border-top: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-silent);
   padding: var(--kirby-spacing-xxs);
 
   h4 {

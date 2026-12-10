@@ -118,7 +118,7 @@ h2 {
 }
 
 hr {
-  border: solid 1px var(--kirby-color-border-base-silent);
+  border: solid var(--kirby-stroke-xs) var(--kirby-color-border-base-silent);
   border-bottom: none;
   margin-block: $divider-spacing;
   margin-inline: $divider-inset;

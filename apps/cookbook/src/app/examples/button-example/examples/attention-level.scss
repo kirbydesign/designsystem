@@ -7,11 +7,6 @@
 
 kirby-card {
   max-width: var(--kirby-breakpoint-xsmall);
-
-  &:not(.outlined) {
-    // avoid content jumping when no outline:
-    border: 1px solid transparent;
-  }
 }
 
 fieldset {

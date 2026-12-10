@@ -15,7 +15,7 @@ pre {
     top: 0;
     line-height: 1;
     color: var(--kirby-color-content-base-quiet);
-    border: 1px solid var(--kirby-color-border-base-quiet);
+    border: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
     border-top: none;
     border-right: none;
     padding: var(--kirby-spacing-xxxxs);

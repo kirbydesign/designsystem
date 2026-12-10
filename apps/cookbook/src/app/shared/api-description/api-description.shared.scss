@@ -25,7 +25,7 @@ table.api-description {
 
   td,
   th {
-    border: 1px solid var(--kirby-color-border-base-quiet);
+    border: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
     padding: 0.5rem 1rem;
   }
 
