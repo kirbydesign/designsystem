@@ -37,11 +37,6 @@ kirby-divider {
   margin: var(--kirby-spacing-xxs) 0;
 }
 
-li {
-  // Unfortunately kirby adds some global styling to nested li
-  margin-block-start: 0 !important;
-}
-
 // When dragging, style the placeholder element
 .cdk-drag-placeholder {
   opacity: 0;

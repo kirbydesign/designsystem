@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, forwardRef, input, Signal } from '@
 import { DividerComponent } from '@kirbydesign/designsystem/divider';
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import { SidebarMenuItem } from '../../models';
+import { SidebarMenuItemComponent } from '../../public-components/sidebar-menu-item';
 import { MenuAnchorItemComponent } from '../menu-anchor-item';
 import { MenuSubmenuItemComponent } from '../menu-submenu-item';
 import { MenuItemSize } from '../../types';
@@ -24,6 +25,7 @@ type ViewModel = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DividerComponent,
+    SidebarMenuItemComponent,
     MenuAnchorItemComponent,
     forwardRef(() => MenuSubmenuItemComponent),
     CdkDrag,
