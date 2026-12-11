@@ -1,0 +1,56 @@
+:host {
+  --kirby-x-internal-sidebar-content-cover: var(--kirby-x-internal-sidebar-background-color);
+  --kirby-x-internal-sidebar-content-shadow: rgb(28 28 28 / 30%);
+
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+
+  // Includes the padding and scrollbar in the width below, as the sidebar clips anything wider,
+  // which would cut off the scrollbar.
+  box-sizing: border-box;
+
+  // Always the expanded sidebar width, so the content doesn't reflow while the sidebar collapses or
+  // expands, and is clipped to the icon rail when collapsed to icons.
+  width: var(--kirby-x-internal-sidebar-width);
+  gap: var(--kirby-spacing-xs);
+  min-height: 0; /* Webkit fix: allow the content to shrink and scroll internally. */
+  padding: var(--kirby-spacing-xs);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--kirby-color-content-base-quiet) var(--kirby-color-fill-base);
+
+  // Only at the end edge, so the content keeps its place at the start edge, where it shows in the
+  // icon rail, whether or not the scrollbar takes up space. The rail clips the scrollbar away.
+  scrollbar-gutter: stable;
+}
+
+/*
+ * Shadows that stay put at the edges, covered by gradients that scroll with the content: once
+ * the content is scrolled to an edge, the cover hides the shadow there.
+ */
+:host(.scroll-shadow) {
+  background:
+    linear-gradient(var(--kirby-x-internal-sidebar-content-cover) 30%, transparent) center top,
+    linear-gradient(transparent, var(--kirby-x-internal-sidebar-content-cover) 70%) center bottom,
+    radial-gradient(
+        farthest-side at 50% 0,
+        var(--kirby-x-internal-sidebar-content-shadow),
+        transparent
+      )
+      center top,
+    radial-gradient(
+        farthest-side at 50% 100%,
+        var(--kirby-x-internal-sidebar-content-shadow),
+        transparent
+      )
+      center bottom;
+  background-repeat: no-repeat;
+  background-size:
+    100% 40px,
+    100% 40px,
+    100% 14px,
+    100% 14px;
+  background-attachment: local, local, scroll, scroll;
+}

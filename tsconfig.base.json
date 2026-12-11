@@ -77,6 +77,7 @@
       "@kirbydesign/extensions-angular/localization": [
         "./libs/extensions/angular/dist/localization"
       ],
+      "@kirbydesign/extensions-angular/sidebar": ["./libs/extensions/angular/dist/sidebar"],
       "@kirbydesign/extensions-angular/sidebar-menu": [
         "./libs/extensions/angular/dist/sidebar-menu"
       ],
