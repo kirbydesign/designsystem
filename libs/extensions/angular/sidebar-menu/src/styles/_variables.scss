@@ -22,6 +22,21 @@ $menu-button-padding-inline: var(
 );
 $menu-button-border-width: var(--kirby-stroke-xs);
 
+// The hover colors of a menu button, from its public custom properties, which fall back to those the
+// sidebar menu has always had. Shared with the menu item, which highlights its menu button with them.
+$menu-button-hover-background: var(
+  --kirby-x-sidebar-menu-button-background-color-hover,
+  var(--menuitem-hover-background-color, var(--kirby-color-fill-base-hover))
+);
+$menu-button-hover-color: var(
+  --kirby-x-sidebar-menu-button-color-hover,
+  var(--sidebar-color, var(--kirby-color-content-base-hover))
+);
+
+// The room an action of a menu item takes at the end of its menu button, as much as the end content
+// of the menu button by default.
+$menu-action-size: var(--kirby-x-sidebar-menu-action-size, var(--kirby-icon-font-size-sm));
+
 // How far menu buttons are inset from the edges of the sidebar.
 $menu-inset: var(--kirby-spacing-xxs);
 

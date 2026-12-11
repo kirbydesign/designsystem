@@ -36,6 +36,8 @@ import { SidebarComponent } from '../sidebar';
  *
  * It's marked as the current page with `isActive`, or by `routerLinkActive` on the same element.
  *
+ * In a menu item with an action (`slot="action"`), it keeps room for the action at its end.
+ *
  * With `kirbyXSidebarMenuSubTrigger`, it toggles a submenu. Show that it does with an icon of your
  * own, e.g. an `arrow-more` with `slot="end"`, rotated while the button has `aria-expanded="true"`.
  *

@@ -13,14 +13,8 @@ $border-width: variables.$menu-button-border-width;
 // The public custom properties for each state, which fall back to those the sidebar menu has always
 // had. Read here rather than set on the host, so values set higher up apply.
 $prefix: --kirby-x-sidebar-menu-button;
-$hover-background: var(
-  #{$prefix}-background-color-hover,
-  var(--menuitem-hover-background-color, var(--kirby-color-fill-base-hover))
-);
-$hover-color: var(
-  #{$prefix}-color-hover,
-  var(--sidebar-color, var(--kirby-color-content-base-hover))
-);
+$hover-background: variables.$menu-button-hover-background;
+$hover-color: variables.$menu-button-hover-color;
 
 // While pressed, as on hover if those colors are set, so it doesn't jump to Kirby's colors.
 $active-background: var(
@@ -45,6 +39,8 @@ $resize: max-width $duration ease;
 $after-resize: 0s $duration allow-discrete;
 
 :host {
+  // In the first row of a menu item, which an action of the item shares.
+  grid-area: 1 / 1;
   display: flex;
   align-items: center;
   gap: var(--kirby-spacing-xxs);
@@ -56,13 +52,21 @@ $after-resize: 0s $duration allow-discrete;
     var(--kirby-x-internal-sidebar-menu-button-min-height, var(--kirby-spacing-xl))
   );
   padding-block: var(--kirby-spacing-xxxs);
-  padding-inline: calc(#{$padding-inline} + #{$indent}) $padding-inline;
+
+  // At the end, it keeps room for an action of its menu item, which sets it.
+  padding-inline: calc(#{$padding-inline} + #{$indent})
+    calc(#{$padding-inline} + var(--kirby-x-internal-sidebar-menu-button-action-space, 0px));
 
   // Transparent, so the background shows through, but it keeps the size, and shows in forced colors.
   border: $border-width solid transparent;
   border-radius: var(#{$prefix}-border-radius, var(--kirby-border-radius-s));
-  background: var(#{$prefix}-background-color, transparent);
-  color: var(#{$prefix}-color, currentColor);
+
+  // Its menu item can override the colors at rest, e.g. to highlight it.
+  background: var(
+    --kirby-x-internal-sidebar-menu-button-background-color,
+    var(#{$prefix}-background-color, transparent)
+  );
+  color: var(--kirby-x-internal-sidebar-menu-button-color, var(#{$prefix}-color, currentColor));
   font: inherit;
   text-align: start;
   text-decoration: none;
@@ -141,19 +145,31 @@ $after-resize: 0s $duration allow-discrete;
     white-space $after-resize;
 }
 
-// Fades in once the sidebar has expanded from the icon rail, as only then is the end of the button
-// shown again.
+// An action of its menu item, shown on hover, takes the place of the end content, which the menu item
+// sets the room, display when empty and opacity of.
 .end {
   display: inline-flex;
-  min-width: var(--kirby-icon-font-size-sm);
+  min-width: max(
+    var(--kirby-icon-font-size-sm),
+    var(--kirby-x-internal-sidebar-menu-button-end-room, 0px)
+  );
   align-items: center;
   justify-content: center;
+  opacity: var(--kirby-x-internal-sidebar-menu-button-end-opacity, 1);
+  transition: opacity $duration ease;
+
+  &:has(> .end-content:empty) {
+    display: var(--kirby-x-internal-sidebar-menu-button-empty-end-display, none);
+  }
+}
+
+// Fades in once the sidebar has expanded from the icon rail, as only then is the end of the button
+// shown again. Separate from the end, so an action shown on hover doesn't wait for it.
+.end-content {
+  display: inline-flex;
+  align-items: center;
   gap: var(--kirby-spacing-xxs);
   transition: opacity $duration ease $duration;
-
-  &:empty {
-    display: none;
-  }
 }
 
 // Collapsed to the icon rail: shrinks around the icon, which stays in place. The rest fades out,
@@ -170,8 +186,8 @@ $after-resize: 0s $duration allow-discrete;
   transition: opacity $duration ease;
 }
 
-// Fades out quickly, ahead of the collapse.
-:host(.rail) .end {
+// Fades out quickly, before the end of the button is clipped as it shrinks.
+:host(.rail) .end-content {
   opacity: 0;
   transition: opacity $quick ease;
 }

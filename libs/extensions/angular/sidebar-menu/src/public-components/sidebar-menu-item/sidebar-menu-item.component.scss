@@ -1,5 +1,30 @@
+@use '../../styles/variables';
+
+$action-space: calc(#{variables.$menu-action-size} + var(--kirby-spacing-xxs));
+$selected-color: var(
+  --kirby-x-sidebar-menu-button-color-selected,
+  var(--menuitem-selected-color, var(--kirby-sidebar-color-content-engaged))
+);
+
+// The menu button, or the action, is hovered, or has the focus from the keyboard, rather than e.g.
+// the submenu below.
+$row-active: '> [kirby-x-sidebar-menu-button]:hover, > .action:hover, ' +
+  '> [kirby-x-sidebar-menu-button]:focus-visible, > .action :focus-visible';
+
 :host {
-  display: block;
+  // What the menu button of the item follows, for an action. Set on every item, so an item nested
+  // in it doesn't follow its action.
+  --kirby-x-internal-sidebar-menu-button-action-space: 0px;
+  --kirby-x-internal-sidebar-menu-button-end-room: 0px;
+  --kirby-x-internal-sidebar-menu-button-empty-end-display: none;
+  --kirby-x-internal-sidebar-menu-button-end-opacity: 1;
+  --kirby-x-internal-sidebar-menu-button-background-color: initial;
+  --kirby-x-internal-sidebar-menu-button-color: initial;
+
+  // Its menu button and action share the first row, with the action at the end of the button.
+  // Anything else, e.g. a submenu, goes in the rows below.
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
 
   // Lets the text of its menu button be cut off, rather than widen the list, e.g. in a grid.
@@ -8,4 +33,83 @@
   // Kirby's global styles space nested list items, and list items that follow each other.
   margin: 0;
   list-style: none;
+}
+
+// On top of the end of the menu button, in its row, where the end content of the menu button is.
+.action {
+  // A Kirby button without decoration inside it takes its hover and pressed fills from these. On top
+  // of the menu button, rather than in Kirby's own fills, which a highlighted menu button already has.
+  --kirby-color-fill-base-hover: color-mix(in srgb, currentcolor 15%, transparent);
+  --kirby-color-fill-base-active: color-mix(in srgb, currentcolor 25%, transparent);
+
+  grid-area: 1 / 1;
+  z-index: 1;
+  place-self: center end;
+  display: inline-flex;
+  margin-inline-end: calc(
+    #{variables.$menu-button-border-width} + #{variables.$menu-button-padding-inline}
+  );
+  transition: opacity var(--kirby-transition-duration-quick) ease;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// A Kirby button has a margin of its own, which the action takes the place of.
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+.action ::ng-deep [kirby-button] {
+  margin: 0;
+}
+
+// The menu button keeps room for the action, beside its end content.
+:host(:has(> .action:not(:empty))) {
+  --kirby-x-internal-sidebar-menu-button-action-space: #{$action-space};
+}
+
+// On the current page, in its text color, also a Kirby button without decoration inside it, which
+// takes its colors from these, as on a surface of Kirby's.
+:host(:has(> [kirby-x-sidebar-menu-button][data-active])) > .action {
+  --kirby-color-content-base: currentcolor;
+  --kirby-color-content-base-hover: currentcolor;
+  --kirby-color-content-base-active: currentcolor;
+
+  color: $selected-color;
+}
+
+// The menu button is highlighted as on hover, while the action is hovered.
+:host(.highlight-on-action-hover:has(> .action:hover)) {
+  --kirby-x-internal-sidebar-menu-button-background-color: #{variables.$menu-button-hover-background};
+  --kirby-x-internal-sidebar-menu-button-color: #{variables.$menu-button-hover-color};
+}
+
+// Shown on hover, on top of the end content, which keeps room for it, and fades out meanwhile.
+@media (hover: hover) {
+  :host(.show-action-on-hover:has(> .action:not(:empty))) {
+    --kirby-x-internal-sidebar-menu-button-action-space: 0px;
+    --kirby-x-internal-sidebar-menu-button-end-room: #{variables.$menu-action-size};
+    --kirby-x-internal-sidebar-menu-button-empty-end-display: inline-flex;
+  }
+
+  :host(.show-action-on-hover) > .action {
+    opacity: 0;
+  }
+
+  // Only its own action, not those of the items in a submenu inside it.
+  :host(.show-action-on-hover:has(#{$row-active})) {
+    --kirby-x-internal-sidebar-menu-button-end-opacity: 0;
+
+    > .action {
+      opacity: 1;
+    }
+  }
+}
+
+// Hidden in the icon rail, where the menu button keeps no room for it.
+:host-context(kirby-x-sidebar[data-state='icon']) {
+  --kirby-x-internal-sidebar-menu-button-action-space: 0px;
+
+  .action {
+    display: none;
+  }
 }
