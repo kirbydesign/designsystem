@@ -32,8 +32,15 @@ const menuStyles = `
  * A link or button in a sidebar menu, for building menus yourself, e.g. in a `kirby-x-sidebar`.
  * It looks like the items of `kirby-x-sidebar-menu`, which uses it as well.
  *
- * Put a `kirby-icon` and the text inside. Content with `slot="end"`, e.g. a badge, goes after the
- * text. Without an icon, the text starts where the icon would.
+ * Put a `kirby-icon` and the text inside. Content with `slot="end"` goes after the text. Without an
+ * icon, the text starts where the icon would.
+ *
+ * ## Badge
+ * Add a badge, e.g. a count, by putting a `kirby-badge` inside the button. It goes after the text,
+ * and is part of the button's accessible name, e.g. "Inbox 3", so add any context it needs, e.g. as
+ * visually hidden text. In a sidebar collapsed to icons, the button shows it as a dot on its icon
+ * instead, in its theme color; see `Components/Sidebar/Collapsible`. Only `success`, `warning` and
+ * `danger` have theme colors of their own on a badge.
  *
  * Mark the current page with `routerLinkActive` on the button, or with `isActive`, which also sets
  * `aria-current="page"`.
@@ -106,7 +113,7 @@ export const Default: Story = {
                 <a kirby-x-sidebar-menu-button href="#" (click)="$event.preventDefault()">
                   <kirby-icon name="inbox"></kirby-icon>
                   Inbox
-                  <kirby-badge slot="end" themeColor="primary">3</kirby-badge>
+                  <kirby-badge themeColor="danger">3</kirby-badge>
                 </a>
               </li>
               <li kirby-x-sidebar-menu-item>
