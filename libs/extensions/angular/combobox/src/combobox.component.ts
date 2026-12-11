@@ -705,10 +705,18 @@ export class ComboboxComponent
   }
 
   private updateSearchResults(inputValue: string): void {
+    const searchResultsWereEmpty = this.searchItems.length === 0;
     this.searchItems = inputValue ? this.searchFunction(inputValue, this.items) : this.items;
 
     if (inputValue && this.searchItems.length === 0) {
       this.announce(this.noSearchResultsText);
+    }
+
+    if (searchResultsWereEmpty && this.searchItems.length > 0 && this.isOpen) {
+      requestAnimationFrame(() => {
+        this._virtualScrollViewport?.checkViewportSize();
+        this._virtualScrollViewport?.scrollToIndex(0);
+      });
     }
   }
 

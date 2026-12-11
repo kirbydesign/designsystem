@@ -38,6 +38,7 @@ const items20 = [
   { text: 'Item 19', value: 19 },
   { text: 'Item 20', value: 20 },
 ];
+const REQUEST_ANIMATION_FRAME_DELAY_MS = 16;
 
 describe('Combobox', () => {
   let spectator: SpectatorHost<ComboboxComponent>;
@@ -181,6 +182,35 @@ describe('Combobox', () => {
       // Assert
       const kirbyItems = document.querySelectorAll('kirby-item');
       expect(kirbyItems.item(0)).toHaveText('Item 1');
+    }));
+
+    it('remeasures the recreated viewport after clearing a search with no results', fakeAsync(() => {
+      // Arrange
+      inputElement.click();
+      tick(REQUEST_ANIMATION_FRAME_DELAY_MS);
+      spectator.detectChanges();
+      const originalViewport = spectator.component._virtualScrollViewport;
+
+      // Act
+      inputElement.value = 'No match';
+      inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+      spectator.detectChanges();
+
+      expect(spectator.component._virtualScrollViewport).toBeUndefined();
+
+      inputElement.value = '';
+      inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+      spectator.detectChanges();
+
+      const recreatedViewport = spectator.component._virtualScrollViewport;
+      if (!recreatedViewport) throw new Error('Virtual scroll viewport not found');
+      expect(recreatedViewport).not.toBe(originalViewport);
+
+      const checkViewportSizeSpy = jest.spyOn(recreatedViewport, 'checkViewportSize');
+      tick(REQUEST_ANIMATION_FRAME_DELAY_MS);
+
+      // Assert
+      expect(checkViewportSizeSpy).toHaveBeenCalled();
     }));
 
     it('keeps the active search filter applied when the items input is reassigned a new reference', fakeAsync(() => {
