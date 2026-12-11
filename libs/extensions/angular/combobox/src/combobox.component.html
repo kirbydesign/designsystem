@@ -1,5 +1,5 @@
 <span class="kirby-visually-hidden" aria-live="polite" aria-atomic="true">
-  {{ _liveRegionText }}
+  {{ _liveRegionText() }}
 </span>
 <div (click)="onToggle($event)" #rootElement>
   <input
@@ -29,7 +29,7 @@
   (willHide)="onPopoverWillHide()"
 >
   <kirby-card [attr.id]="_listboxId" [attr.aria-labelledby]="_comboboxId">
-    @if (searchItems.length === 0) {
+    @if (searchItems().length === 0) {
       <kirby-item>
         <p class="kirby-item-title no-results">{{ noSearchResultsText }}</p>
       </kirby-item>
@@ -40,7 +40,7 @@
         [itemSize]="itemHeight"
         [style.height.px]="viewportHeight"
       >
-        <ng-container *cdkVirtualFor="let item of searchItems">
+        <ng-container *cdkVirtualFor="let item of searchItems()">
           <ng-container
             *ngTemplateOutlet="
               itemTemplate || defaultItemTemplate;

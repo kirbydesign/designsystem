@@ -16,6 +16,8 @@ import {
 import { ComboboxComponent } from './combobox.component';
 
 // Shared constants used by the form integration top-level describes
+const ANIMATION_FRAME_DELAY_MS = 16;
+
 const items20 = [
   { text: 'Item 1', value: 1 },
   { text: 'Item 2', value: 2 },
@@ -194,7 +196,35 @@ describe('Combobox', () => {
       spectator.detectChanges();
 
       // Assert
-      expect((spectator.component as any).searchItems).toEqual([items20[11]]);
+      const optionTexts = [...document.querySelectorAll('kirby-item[role="option"]')].map((item) =>
+        item.textContent?.trim()
+      );
+      expect(optionTexts).toEqual(['Item 12']);
+    }));
+
+    it('shows all asynchronously loaded items when a selected item is displayed', fakeAsync(() => {
+      // Arrange
+      const selectedItem = { text: 'Selected account', value: 1 };
+      const additionalItem = { text: 'Additional account', value: 2 };
+      spectator.setHostInput('items', [selectedItem]);
+      spectator.component.selectedItem = selectedItem;
+      spectator.detectChanges();
+
+      // Act
+      setTimeout(() => spectator.setHostInput('items', [selectedItem, additionalItem]));
+      tick();
+      spectator.detectChanges();
+      inputElement.click();
+      tick(ANIMATION_FRAME_DELAY_MS);
+      spectator.detectChanges();
+      spectator.component._virtualScrollViewport?.setRenderedRange({ start: 0, end: 2 });
+      spectator.detectChanges();
+
+      // Assert
+      const optionTexts = [...document.querySelectorAll('kirby-item[role="option"]')].map((item) =>
+        item.textContent?.trim()
+      );
+      expect(optionTexts).toContain('Additional account');
     }));
   });
 

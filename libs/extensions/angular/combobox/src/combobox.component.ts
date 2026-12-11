@@ -1,8 +1,8 @@
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
+  computed,
   ContentChild,
   ContentChildren,
   ElementRef,
@@ -16,6 +16,7 @@ import {
   QueryList,
   Renderer2,
   RendererStyleFlags2,
+  signal,
   TemplateRef,
   ViewChild,
   ViewChildren,
@@ -42,6 +43,10 @@ import {
 } from '@angular/cdk/scrolling';
 import { ComboboxItemTemplateDirective } from './combobox-item-template.directive';
 import { OpenState } from './combobox.types';
+
+// Custom search callbacks are commonly typed against their concrete item type.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SearchFunction = (searchTerm: string, itemsToSearch: any[]) => any[];
 
 @Component({
   selector: 'kirby-x-combobox',
@@ -76,14 +81,23 @@ export class ComboboxComponent
   implements AfterViewInit, OnDestroy, ControlValueAccessor, FormFieldControl
 {
   private static readonly HEIGHT_OF_STANDARD_ITEM = 44;
-  private state = OpenState.closed;
-  private _popout: HorizontalDirection | `${HorizontalDirection}` = HorizontalDirection.right;
+  private readonly state = signal(OpenState.closed);
+  private readonly popoutState = signal<HorizontalDirection | `${HorizontalDirection}`>(
+    HorizontalDirection.right
+  );
+  private readonly disabledState = signal(false);
   private _attributesToForward = ['aria-label', 'aria-labelledby'];
 
   public _listboxId: string = UniqueIdGenerator.scopedTo('kirby-x-combobox').next();
   public _comboboxId: string = UniqueIdGenerator.scopedTo('kirby-input').next();
 
-  // ─── State ────────────────────────────────────────────────────────────────
+  private readonly _defaultSearchFunction = (
+    searchTerm: string,
+    itemsToSearch: unknown[]
+  ): unknown[] => {
+    if (!searchTerm) {
+      return itemsToSearch;
+    }
 
     const lowerSearchTerm = searchTerm.toLowerCase();
     return itemsToSearch
@@ -132,13 +146,23 @@ export class ComboboxComponent
   @Input()
   public selectionClearedAnnouncement = 'Selection cleared.';
 
-  public _liveRegionText = '';
+  public readonly _liveRegionText = signal('');
 
   /**
    * The name of the property to use as the display text for each item.
    */
+  private readonly itemTextPropertyState = signal('text');
+
   @Input()
-  public itemTextProperty: string = 'text';
+  public set itemTextProperty(value: string) {
+    const searchResultsWereEmpty = this.searchItems().length === 0;
+    this.itemTextPropertyState.set(value);
+    this.handleSearchResultsChanged(searchResultsWereEmpty);
+  }
+
+  public get itemTextProperty(): string {
+    return this.itemTextPropertyState();
+  }
   protected getItemText(item: unknown): string {
     if (this.isTypeString(item)) {
       return item as string;
@@ -170,7 +194,7 @@ export class ComboboxComponent
   }
 
   protected get viewportHeight(): number {
-    const itemCount = this.searchItems?.length ?? 0;
+    const itemCount = this.searchItems().length;
 
     if (itemCount === 0) {
       return this.dropdownMinHeight;
@@ -223,45 +247,45 @@ export class ComboboxComponent
    * A function that takes a search term and the list of items, and returns a filtered list of items to display in the dropdown.
    */
   @Input()
-  public searchFunction: (searchTerm: string, itemsToSearch: any[]) => any[] =
-    this._defaultSearchFunction;
-
-  private _searchItems: unknown[] = [];
-  protected get searchItems(): unknown[] {
-    return this._searchItems;
-  }
-  private set searchItems(value: unknown[]) {
-    this._searchItems = value;
-    if (!this._searchItems) {
-      return;
-    }
-
-    // only set the focused item of the search result, if the input has value
-    if (this.textInput?.nativeElement?.value) {
-      this.focusedItem = this._searchItems[0];
-      this._virtualScrollViewport?.scrollToIndex(0);
-    }
+  public set searchFunction(value: SearchFunction) {
+    const searchResultsWereEmpty = this.searchItems().length === 0;
+    this.searchFunctionState.set(value);
+    this.handleSearchResultsChanged(searchResultsWereEmpty);
   }
 
-  private _items: unknown[] = [];
+  public get searchFunction(): SearchFunction {
+    return this.searchFunctionState();
+  }
 
+  private readonly itemsState = signal<unknown[]>([]);
+  // The input can display a selected label without an active search.
+  private readonly searchTerm = signal('');
+  private readonly searchFunctionState = signal<SearchFunction>(this._defaultSearchFunction);
+  protected readonly searchItems = computed(() => {
+    const searchTerm = this.searchTerm();
+    const items = this.itemsState();
+    return searchTerm ? this.searchFunctionState()(searchTerm, items) : items;
+  });
+
+  @Input()
   get items(): unknown[] {
-    return this._items;
+    return this.itemsState();
   }
 
   /**
    * The list of items to display in the dropdown.
    * @param value
    */
-  @Input()
   public set items(value: unknown[]) {
-    this._items = value;
-    this.updateSearchResults(this.textInput.nativeElement.value ?? '');
+    const searchResultsWereEmpty = this.searchItems().length === 0;
+    this.itemsState.set(value ?? []);
+    this.handleSearchResultsChanged(searchResultsWereEmpty);
   }
 
-  private _selectedItem: unknown = undefined;
+  private readonly selectedItemState = signal<unknown>(undefined);
+
   get selectedItem(): unknown {
-    return this._selectedItem;
+    return this.selectedItemState();
   }
 
   /**
@@ -271,35 +295,35 @@ export class ComboboxComponent
   @Input()
   public set selectedItem(value: unknown) {
     // Allow clearing by setting undefined
-    if (value !== this._selectedItem) {
-      this._selectedItem = value;
-      this.focusedItem = this._selectedItem;
-      // Keep ControlValueAccessor value in sync with the selected data item
-      this.value = this._selectedItem;
+    if (value !== this.selectedItemState()) {
+      this.selectedItemState.set(value);
+      this.focusedItem = value;
       this.setInputDisplayValue(this.getItemText(this.selectedItem));
+      this.resetSearchTerm();
     }
   }
 
   // _focusedItem keeps track of which element has focus and will be selected
   // if it is activated (by pressing ENTER)
-  private _focusedItem: unknown = undefined;
+  private readonly focusedItemState = signal<unknown>(undefined);
+
   public get focusedItem(): unknown {
-    return this._focusedItem;
+    return this.focusedItemState();
   }
 
   public set focusedItem(item: unknown) {
     // the focus might not have changed, but where in the list might
     this.setAriaPosinsetOnElement(item);
 
-    if (this._focusedItem === item) {
+    if (this.focusedItemState() === item) {
       return;
     }
 
-    this._focusedItem = item;
+    this.focusedItemState.set(item);
   }
 
   private getIndexOfItem(item: unknown): number {
-    return this.searchItems.indexOf(item);
+    return this.searchItems().indexOf(item);
   }
 
   private getKirbyElement(item: unknown | undefined): ElementRef<HTMLElement> | undefined {
@@ -315,7 +339,7 @@ export class ComboboxComponent
   private setAriaPosinsetOnElement(item: unknown) {
     const element = this.getKirbyElement(item);
     const index = this.getIndexOfItem(item);
-    const setsize = this.searchItems.length;
+    const setsize = this.searchItems().length;
 
     if (!element) {
       return;
@@ -337,11 +361,11 @@ export class ComboboxComponent
    */
   @Input()
   public set popout(direction: HorizontalDirection | `${HorizontalDirection}`) {
-    this._popout = direction || HorizontalDirection.right;
+    this.popoutState.set(direction || HorizontalDirection.right);
   }
 
   public get popout() {
-    return this._popout;
+    return this.popoutState();
   }
 
   /**
@@ -354,7 +378,13 @@ export class ComboboxComponent
    * When `true`, the user cannot interact with the combobox.
    */
   @Input()
-  public disabled = false;
+  public get disabled(): boolean {
+    return this.disabledState();
+  }
+
+  public set disabled(value: boolean) {
+    this.disabledState.set(value);
+  }
 
   @HostBinding('attr.disabled')
   public get _isDisabled(): 'disabled' | null {
@@ -366,20 +396,20 @@ export class ComboboxComponent
    */
   @Output()
   hasErrorChange: EventEmitter<boolean> = new EventEmitter<boolean>();
-  private _hasError: boolean = false;
+  private readonly hasErrorState = signal(false);
 
   /**
    * When `true`, the combobox will be styled with error styles.
    */
   @Input()
   get hasError(): boolean {
-    return this._hasError;
+    return this.hasErrorState();
   }
 
   set hasError(value: boolean) {
-    if (this._hasError !== value) {
-      this._hasError = value;
-      this.hasErrorChange.emit(this._hasError);
+    if (this.hasErrorState() !== value) {
+      this.hasErrorState.set(value);
+      this.hasErrorChange.emit(value);
     }
   }
 
@@ -399,9 +429,15 @@ export class ComboboxComponent
    * Emitted when an item is selected (tap on mobile, click/keypress on web)
    */
   @Output()
-  public change: EventEmitter<any> = new EventEmitter<any>();
+  public change: EventEmitter<unknown> = new EventEmitter<unknown>();
 
-  public value: unknown = undefined;
+  public get value(): unknown {
+    return this.selectedItem;
+  }
+
+  public set value(value: unknown) {
+    this.selectedItem = value;
+  }
 
   @HostBinding('class.expand')
   public get _isBlockLevel() {
@@ -410,150 +446,12 @@ export class ComboboxComponent
 
   @HostBinding('class.is-opening')
   public get _isOpening(): boolean {
-    return this.state === OpenState.opening;
+    return this.state() === OpenState.opening;
   }
 
   @HostBinding('class.is-open')
   public get isOpen(): boolean {
-    return this.state === OpenState.open;
-  }
-
-  // ─── Inputs ───────────────────────────────────────────────────────────────
-
-  /**
-   * The text to display when the search returns no results.
-   */
-  @Input() public noSearchResultsText = 'No results found';
-
-  /**
-   * The text announced by screen readers when the selection is cleared.
-   */
-  @Input() public selectionClearedAnnouncement = 'Selection cleared';
-
-  /**
-   * The name of the property to use as the display text for each item.
-   */
-  @Input() public itemTextProperty = 'text';
-
-  /**
-   * The name of the property to use as the unique identifier for each item.
-   */
-  @Input() public itemIdProperty = 'id';
-
-  /**
-   * The height of each item in the dropdown, in pixels.
-   */
-  @Input() public itemHeight = 44;
-
-  /**
-   * The placeholder text to display in the input when no item is selected and the input is empty.
-   */
-  @Input() public placeholder = 'Please search...';
-
-  /**
-   * If the combobox needs to expand to full width of its parent container, then use expand.
-   */
-  @Input() public expand?: 'block';
-
-  /**
-   * When `true`, the user cannot interact with the combobox.
-   */
-  @Input() public disabled = false;
-
-  /**
-   * The size of the input element.
-   */
-  @Input() public size: InputSize = InputSize.medium;
-
-  /**
-   * The direction in which the dropdown should open relative to the input.
-   */
-  @Input()
-  public set popout(direction: HorizontalDirection | `${HorizontalDirection}`) {
-    this._popout = direction || HorizontalDirection.right;
-  }
-  public get popout() {
-    return this._popout;
-  }
-  private _popout: HorizontalDirection | `${HorizontalDirection}` = HorizontalDirection.right;
-
-  /**
-   * A function that takes a search term and the list of items, and returns a filtered list.
-   */
-  @Input() public searchFunction: (searchTerm: string, itemsToSearch: unknown[]) => unknown[] = (
-    searchTerm,
-    items
-  ) => this.defaultSearch(searchTerm, items);
-
-  /**
-   * The list of items to display in the dropdown.
-   */
-  @Input()
-  public set items(value: unknown[]) {
-    this._items = value;
-    this.searchItems = this._items;
-  }
-  public get items(): unknown[] {
-    return this._items;
-  }
-  private _items: unknown[] = [];
-
-  /**
-   * The currently selected item.
-   */
-  @Input()
-  public set selectedItem(value: unknown) {
-    if (value === this._selectedItem) return;
-    this._selectedItem = value;
-    this.focusedItem = value;
-    this.value = value;
-  }
-  public get selectedItem(): unknown {
-    return this._selectedItem;
-  }
-  private _selectedItem: unknown = undefined;
-
-  // ─── Outputs ──────────────────────────────────────────────────────────────
-
-  /**
-   * Will emit the new value when error changes.
-   */
-  @Output() hasErrorChange = new EventEmitter<boolean>();
-
-  /**
-   * When `true`, the combobox will be styled with error styles.
-   */
-  @Input()
-  public get hasError(): boolean {
-    return this._hasError;
-  }
-  public set hasError(value: boolean) {
-    if (this._hasError === value) return;
-    this._hasError = value;
-    this.hasErrorChange.emit(this._hasError);
-  }
-  private _hasError = false;
-
-  /**
-   * Emitted when an item is selected (tap on mobile, click/keypress on web).
-   */
-  @Output() public change = new EventEmitter<unknown>();
-
-  // ─── Host bindings ────────────────────────────────────────────────────────
-
-  @HostBinding('attr.disabled')
-  public get _isDisabled(): 'disabled' | null {
-    return this.disabled ? 'disabled' : null;
-  }
-
-  @HostBinding('attr.no-blur')
-  public get _noBlurOnScroll(): boolean {
-    return true;
-  }
-
-  @HostBinding('class.expand')
-  public get _isBlockLevel() {
-    return this.expand === 'block';
+    return this.state() === OpenState.open;
   }
 
   @HostBinding('class.has-value')
@@ -579,155 +477,85 @@ export class ComboboxComponent
   @ViewChild(InputComponent, { static: true, read: ElementRef })
   private textInput!: ElementRef<HTMLInputElement>;
 
+  get interactiveElement(): HTMLElement {
+    return this.textInput.nativeElement;
+  }
+
   @ViewChild(CdkVirtualScrollViewport)
   public _virtualScrollViewport?: CdkVirtualScrollViewport;
+
+  private forwardAriaLabelToCombobox() {
+    forwardAttributes(
+      this.elementRef.nativeElement,
+      this._attributesToForward,
+      this.renderer,
+      this.rootElement.nativeElement
+    );
+  }
 
   @ViewChildren(ItemComponent, { read: ElementRef })
   public kirbyItemsDefault?: QueryList<ElementRef<HTMLElement>>;
 
+  _kirbyItemsSlotted?: QueryList<ElementRef<HTMLElement>>;
   @ContentChildren(ItemComponent, { read: ElementRef })
   public set kirbyItemsSlotted(kirbyItems: QueryList<ElementRef<HTMLElement>>) {
-    if (this.disposeItemClickListeners.length > 0) {
+    const hasSlottedItems = this.disposeItemClickListeners?.length > 0;
+    if (hasSlottedItems) {
       this.unlistenAllSlottedItems();
     }
 
     kirbyItems.forEach((kirbyItem) => {
       this.renderer.setAttribute(kirbyItem.nativeElement, 'role', 'option');
-      const dispose = this.renderer.listen(kirbyItem.nativeElement, 'click', () => {
-        const id = kirbyItem.nativeElement.getAttribute('id');
-        const item = this.items.find((it) => this.getItemId(it) === id);
-        if (item) this.onItemSelect(item);
-      });
-      this.disposeItemClickListeners.push(dispose);
+      const disposeClickListener: EventListenerDisposeFn = this.renderer.listen(
+        kirbyItem.nativeElement,
+        'click',
+        () => {
+          const id = kirbyItem.nativeElement.getAttribute('id');
+          const item = this.items.find((it) => this.getItemId(it) === id);
+          if (item) {
+            this.onItemSelect(item);
+          }
+        }
+      );
+
+      this.disposeItemClickListeners.push(disposeClickListener);
     });
 
     this._kirbyItemsSlotted = kirbyItems;
   }
+
   public get kirbyItemsSlotted(): QueryList<ElementRef<HTMLElement>> | undefined {
     return this._kirbyItemsSlotted;
   }
-  private _kirbyItemsSlotted?: QueryList<ElementRef<HTMLElement>>;
 
   private disposeItemClickListeners: EventListenerDisposeFn[] = [];
-
-  // ─── Focused item ─────────────────────────────────────────────────────────
-
-  // Tracks which item will be selected when the user presses Enter.
-  private _focusedItem: unknown = undefined;
-
-  public get focusedItem(): unknown {
-    return this._focusedItem;
-  }
-  public set focusedItem(item: unknown) {
-    this.setAriaPosinsetOnElement(item);
-    if (this._focusedItem !== item) {
-      this._focusedItem = item;
-    }
-  }
-
-  // ─── Search items ─────────────────────────────────────────────────────────
-
-  private _searchItems: unknown[] = [];
-
-  protected get searchItems(): unknown[] {
-    return this._searchItems;
-  }
-  private set searchItems(value: unknown[]) {
-    this._searchItems = value ?? [];
-    // Focus the first search result only when the input has an active search term.
-    if (this._searchItems.length > 0 && this.textInput?.nativeElement?.value) {
-      this.focusedItem = this._searchItems[0];
-    }
-  }
-
-  // ─── Viewport sizing ──────────────────────────────────────────────────────
-
-  protected get dropdownMaxHeight(): number {
-    return 8 * this.itemHeight;
-  }
-
-  protected get dropdownMinHeight(): number {
-    return this.itemHeight;
-  }
-
-  protected get viewportHeight(): number {
-    const itemCount = this.searchItems.length;
-    if (itemCount === 0) return this.dropdownMinHeight;
-    return Math.min(
-      this.dropdownMaxHeight,
-      Math.max(this.dropdownMinHeight, itemCount * this.itemHeight)
-    );
-  }
-
-  // ─── Live region ──────────────────────────────────────────────────────────
-
-  public _liveRegionText = '';
-  private _announceTimeout: ReturnType<typeof setTimeout> | undefined;
-
-  private announce(message: string): void {
-    clearTimeout(this._announceTimeout);
-    this._liveRegionText = '';
-    this.cdr.markForCheck();
-    this._announceTimeout = setTimeout(() => {
-      this._liveRegionText = message;
-      this.cdr.markForCheck();
-    }, 100);
-  }
-
-  // ─── ControlValueAccessor ─────────────────────────────────────────────────
-
-  public value: unknown = undefined;
-
-  private onChange: (value: unknown) => void = () => {
-    /* noop */
-  };
-  private onTouched: () => void = () => {
-    /* noop */
-  };
-
-  public writeValue(value: string): void {
-    this.selectItemByInput(value);
-    this.setInputDisplayValue(this.getItemText(this.value));
-    this.cdr.markForCheck();
-  }
-
-  public registerOnChange(fn: (value: unknown) => void): void {
-    this.onChange = fn;
-  }
-
-  public registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  public setDisabledState(isDisabled: boolean): void {
-    this.disabled = isDisabled;
-    this.cdr.markForCheck();
-  }
-
-  // ─── FormFieldControl ─────────────────────────────────────────────────────
-
-  private readonly _attributesToForward = ['aria-label', 'aria-labelledby'];
-
-  public get interactiveElement(): HTMLElement {
-    return this.textInput.nativeElement;
-  }
-
-  // ─── Constructor ──────────────────────────────────────────────────────────
 
   public constructor(
     private renderer: Renderer2,
     private elementRef: ElementRef<HTMLElement>,
-    private cdr: ChangeDetectorRef,
     private resizeObserverService: ResizeObserverService
   ) {}
 
-  // ─── Lifecycle hooks ──────────────────────────────────────────────────────
+  protected onToggle(event: MouseEvent) {
+    event.stopPropagation();
+    this.textInput?.nativeElement.focus();
+
+    this.toggle();
+  }
+
+  private toggle(): void {
+    if (this.disabled) {
+      return;
+    }
+    this.isOpen ? this.close() : this.open();
+  }
 
   public ngAfterViewInit() {
     if (this.expand === 'block') {
       const { width: initialWidth } = this.elementRef.nativeElement.getBoundingClientRect();
       this.setPopoverCardStyle('max-width', 'initial');
       this.setPopoverCardStyle('min-width', 'initial');
+      // Ensure initial width is set even if the resize observer callback also fires initially:
       this.setPopoverCardStyle('--kirby-card-width', `${initialWidth}px`);
 
       this.resizeObserverService.observe(this.elementRef, (entry) => {
@@ -740,31 +568,36 @@ export class ComboboxComponent
     this.forwardAriaLabelToCombobox();
   }
 
-  public ngOnDestroy(): void {
-    clearTimeout(this._openTimeout);
-    clearTimeout(this._announceTimeout);
-    this.unlistenAllSlottedItems();
-    this.resizeObserverService.unobserve(this.elementRef);
+  /* Utility that makes it easier to set styles on card element */
+  private setPopoverCardStyle(style: string, value: string) {
+    this.renderer.setStyle(
+      this.cardElement?.nativeElement,
+      style,
+      value,
+      RendererStyleFlags2.DashCase
+    );
   }
 
-  // ─── Open / close ─────────────────────────────────────────────────────────
+  public ngOnDestroy(): void {
+    this.unlistenAllSlottedItems();
+    this.unobserveResize();
+  }
 
   public open(): void {
     if (this.disabled) {
       return;
     }
     if (!this.isOpen) {
-      this.state = OpenState.opening;
+      this.state.set(OpenState.opening);
       this.showPopOver();
       this.focusedItem = this.selectedItem;
     }
   }
 
   private showPopOver() {
-    if (this.state === OpenState.opening) {
-      this.state = OpenState.open;
+    if (this.state() === OpenState.opening) {
+      this.state.set(OpenState.open);
       this.popover?.show();
-      this.cdr.markForCheck();
       // PopoverComponent.show() appends the element to document.body synchronously but
       // finishes positioning in a requestAnimationFrame. One rAF is enough to let the
       // browser compute layout so the CDK viewport has a real size before we scroll.
@@ -772,36 +605,96 @@ export class ComboboxComponent
     }
   }
 
-  public close(): void {
-    if (this.disabled || !this.isOpen) return;
-
-    clearTimeout(this._openTimeout);
-    this.state = OpenState.closed;
-    this.setInputDisplayValue(this.getItemText(this.selectedItem));
-    this.searchItems = this.items;
-    this.popover?.hide();
+  public close() {
+    if (this.disabled) {
+      return;
+    }
+    if (this.isOpen) {
+      this.state.set(OpenState.closed);
+      this.resetSearchTerm();
+      this.setInputDisplayValue(this.getItemText(this.selectedItem));
+      this.popover?.hide();
+    }
   }
 
-  private toggle(): void {
-    this.isOpen ? this.close() : this.open();
-  }
-
-  // ─── Event handlers ───────────────────────────────────────────────────────
-
-  protected onToggle(event: MouseEvent): void {
-    event.stopPropagation();
-    this.textInput?.nativeElement.focus();
-    this.toggle();
-  }
-
-  protected onItemSelect(item: unknown): void {
+  protected onItemSelect(item: unknown) {
+    // Guard: slotted click listeners should map back to a data item, but be safe.
     if (item instanceof HTMLElement) return;
     this.selectItem(item);
     this.close();
   }
 
+  private onChange: (value: unknown) => void = () => {
+    /* empty */
+  };
+  private onTouched: () => void = (): void => {
+    /* empty */
+  };
+
+  /**
+   * Sets the select's value. Part of the ControlValueAccessor interface
+   * required to integrate with Angular's core forms API.
+   *
+   * @param value New value to be written to the model.
+   */
+  public writeValue(value: string): void {
+    this.selectItemByInput(value);
+
+    // When written from outside, reflect selected text in the input
+    this.setInputDisplayValue(this.getItemText(this.value));
+  }
+
+  /**
+   * Saves a callback function to be invoked when the select's value
+   * changes from user input. Part of the ControlValueAccessor interface
+   * required to integrate with Angular's core forms API.
+   *
+   * @param fn Callback to be triggered when the value changes.
+   */
+  registerOnChange(fn: (value: unknown) => void): void {
+    this.onChange = fn;
+  }
+
+  /**
+   * Saves a callback function to be invoked when the select is blurred
+   * by the user. Part of the ControlValueAccessor interface required
+   * to integrate with Angular's core forms API.
+   *
+   * @param fn Callback to be triggered when the component has been touched.
+   */
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  /**
+   * Disables the select. Part of the ControlValueAccessor interface required
+   * to integrate with Angular's core forms API.
+   *
+   * @param isDisabled Sets whether the component is disabled.
+   */
+  public setDisabledState?(isDisabled: boolean): void {
+    this.disabled = isDisabled;
+  }
+
+  private selectItem(item: unknown): void {
+    if (item != this.selectedItem) {
+      this.selectedItem = item;
+      this.focusedItem = item;
+      this.change.emit(this.value);
+      this.onChange(this.value);
+      this.setInputDisplayValue(this.getItemText(item));
+      this.resetSearchTerm();
+    }
+  }
+
+  private selectItemByInput(input: string): void {
+    this.selectedItem = this.findItemByInput(input);
+  }
+
   protected onInput(event: Event): void {
-    if (!this.isOpen) this.open();
+    if (!this.isOpen) {
+      this.open();
+    }
 
     const input = event.target as HTMLInputElement;
 
@@ -811,26 +704,79 @@ export class ComboboxComponent
 
     this.updateSearchResults(input.value);
 
-    // Screen readers (VoiceOver/NVDA) may move real focus to a list-item button.
-    // When the list re-renders after filtering, that button is removed and focus falls
-    // to `document.body`. Restore it to the input so the user can keep typing.
+    // Screen readers (VoiceOver/NVDA) may move real browser focus to a list-item button.
+    // When the list re-renders after filtering, that button is removed from the DOM and
+    // focus falls to `document.body`. Restore it to the input so the user can keep typing
+    // and the focusout handler doesn't mistake the body-focus for a genuine blur-away.
     if (document.activeElement !== this.textInput?.nativeElement) {
       this.textInput?.nativeElement.focus();
     }
   }
 
-  protected onPopoverWillHide(): void {
-    this.state = OpenState.closed;
+  private clearSelection(): void {
+    this.selectItem(undefined);
+    // Reset after a short delay so the same message can be announced again on subsequent clears
+    this.announce(this.selectionClearedAnnouncement);
+  }
+
+  private _announceTimeout: ReturnType<typeof setTimeout> | undefined;
+  private announce(message: string): void {
+    clearTimeout(this._announceTimeout);
+    this._liveRegionText.set('');
+    this._announceTimeout = setTimeout(() => {
+      this._liveRegionText.set(message);
+    }, 100);
+  }
+
+  private updateSearchResults(inputValue: string): void {
+    const searchResultsWereEmpty = this.searchItems().length === 0;
+    this.searchTerm.set(inputValue);
+    this.handleSearchResultsChanged(searchResultsWereEmpty);
+  }
+
+  private resetSearchTerm(): void {
+    if (!this.searchTerm()) {
+      return;
+    }
+
+    const searchResultsWereEmpty = this.searchItems().length === 0;
+    this.searchTerm.set('');
+    this.handleSearchResultsChanged(searchResultsWereEmpty);
+  }
+
+  private handleSearchResultsChanged(searchResultsWereEmpty: boolean): void {
+    const searchItems = this.searchItems();
+    const searchTerm = this.searchTerm();
+
+    if (searchTerm && searchItems.length > 0) {
+      this.focusedItem = searchItems[0];
+      this._virtualScrollViewport?.scrollToIndex(0);
+    }
+
+    if (searchTerm && searchItems.length === 0) {
+      this.announce(this.noSearchResultsText);
+    }
+
+    if (searchResultsWereEmpty && searchItems.length > 0 && this.isOpen) {
+      requestAnimationFrame(() => {
+        this._virtualScrollViewport?.checkViewportSize();
+        this._virtualScrollViewport?.scrollToIndex(0);
+      });
+    }
+  }
+
+  protected onPopoverWillHide() {
+    this.state.set(OpenState.closed);
     this.rootElement.nativeElement.focus();
     this.onTouched();
   }
 
-  protected onPopoverClick(): void {
+  protected onPopoverClick() {
     this.close();
   }
 
   @HostListener('mousedown', ['$event'])
-  public onMouseDown(event: MouseEvent): void {
+  public onMouseDown(event: MouseEvent) {
     if (this.disabled) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -838,39 +784,48 @@ export class ComboboxComponent
   }
 
   @HostListener('touchstart', ['$event'])
-  public onTouchStart(event: TouchEvent): void {
+  public onTouchStart(event: TouchEvent) {
     if (this.isOpen) {
       event.stopPropagation();
     }
   }
 
   @HostListener('focusout')
-  public onFocusOut(): void {
-    // Defer to allow browser/screen readers to settle focus.
-    // `relatedTarget` is often null with screen readers so we check `document.activeElement`.
+  public onFocusOut() {
+    // Defer the check to allow the browser (and screen readers like VoiceOver/NVDA)
+    // to settle focus. `relatedTarget` is often `null` with screen readers, so we
+    // inspect `document.activeElement` after the microtask queue has flushed.
     setTimeout(() => {
-      const active = document.activeElement as HTMLElement | null;
-      const isInsideComponent = active && this.elementRef.nativeElement.contains(active);
-      const isInsidePopover = active && active.closest('kirby-popover');
+      const activeElement = document.activeElement as HTMLElement | null;
+      const isOnTriggerButton =
+        activeElement && this.elementRef.nativeElement.contains(activeElement);
+      const isInsidePopover = activeElement && activeElement.closest('kirby-popover');
 
-      if (isInsideComponent || isInsidePopover) return;
+      if (isOnTriggerButton || isInsidePopover) {
+        // Focus is still within the component — nothing to do.
+        return;
+      }
 
-      // VoiceOver/NVDA can drop focus to body when CDK re-renders the list;
-      // restore focus to the input instead of closing.
-      if (this.isOpen && active === document.body) {
+      // When a screen reader (VoiceOver/NVDA) moves real focus to a list-item button
+      // and the user then types a character, CDK virtual scroll re-renders the list and
+      // removes the focused button from the DOM. The browser then drops focus to
+      // `document.body`. Detect this case: if the popover is still showing and focus is
+      // on the body, it means focus was lost due to DOM removal — restore it to the
+      // input rather than closing the popover.
+      if (this.isOpen && activeElement === document.body) {
         this.textInput?.nativeElement.focus();
         return;
       }
 
-      if (this.isOpen) this.close();
+      if (this.isOpen) {
+        this.close();
+      }
       this.onTouched();
     }, 0);
   }
 
-  // ─── Keyboard handlers ────────────────────────────────────────────────────
-
   @HostListener('keydown.tab')
-  public onTab(): void {
+  public onTab() {
     if (this.isOpen) {
       this.selectItem(this.focusedItem);
       this.close();
@@ -878,7 +833,7 @@ export class ComboboxComponent
   }
 
   @HostListener('keydown.escape')
-  public onEscape(): void {
+  public onEscape() {
     this.close();
   }
 
@@ -902,13 +857,15 @@ export class ComboboxComponent
   public onArrowKeys(event: Event): void {
     if (this.disabled) return;
 
-    const keyEvent = event as KeyboardEvent;
+    const keyEvent = event as KeyboardEvent; // safe in this context
+    // Avoid page scroll
     event.preventDefault();
 
     if (!this.isOpen) {
       this.open();
-
-      if (!this.selectedItem) {
+      if (this.selectedItem) {
+        this.setFocusOnSelectedItem();
+      } else {
         this.setFocusOnFirstOrLastItem(keyEvent);
       }
     } else {
@@ -936,15 +893,25 @@ export class ComboboxComponent
       case 'End':
         this.setFocusOnLastItem();
         break;
+      default:
+        break;
     }
   }
 
-  private shiftFocusIndex(delta: number): void {
-    const currentIndex = this.searchItems.indexOf(this.focusedItem);
-    const newIndex = Math.max(0, Math.min(this.searchItems.length - 1, currentIndex + delta));
+  private shiftFocusIndex(numberOfItems: number) {
+    // Handle up/down navigation when open
+    const searchItems = this.searchItems();
+    const currentIndex = searchItems.indexOf(this.focusedItem);
+    let newIndex;
+
+    if (numberOfItems > 0) {
+      newIndex = Math.min(searchItems.length - 1, currentIndex + numberOfItems);
+    } else {
+      newIndex = Math.max(0, currentIndex + numberOfItems);
+    }
 
     if (newIndex !== currentIndex) {
-      this.focusedItem = this.searchItems[newIndex];
+      this.focusedItem = searchItems[newIndex];
     }
     this.scrollFocusedItemIntoViewWhileNavigating();
   }
@@ -961,88 +928,52 @@ export class ComboboxComponent
       case 'End':
         this.setFocusOnLastItem();
         break;
+      default:
+        break;
     }
   }
 
-  private setFocusOnFirstItem(): void {
-    if (this.searchItems.length > 0) {
-      this.focusedItem = this.searchItems[0];
+  private setFocusOnSelectedItem(): void {
+    if (this.selectedItem) {
+      this.focusedItem = this.selectedItem;
     }
   }
 
   private setFocusOnLastItem(): void {
-    if (this.searchItems.length > 0) {
-      this.focusedItem = this.searchItems[this.searchItems.length - 1];
+    const searchItems = this.searchItems();
+    if (searchItems.length > 0) {
+      this.focusedItem = searchItems[searchItems.length - 1];
     }
   }
 
-  // ─── Item selection ───────────────────────────────────────────────────────
-
-  private selectItem(item: unknown): void {
-    if (item === this.selectedItem) return;
-
-    this.selectedItem = item;
-    this.change.emit(this.value);
-    this.onChange(this.value);
-    this.setInputDisplayValue(this.getItemText(item));
-    this.searchItems = this.items;
-  }
-
-  private selectItemByInput(input: string): void {
-    this.selectedItem = this.findItemByInput(input);
-  }
-
-  private clearSelection(): void {
-    this.selectItem(undefined);
-    this.announce(this.selectionClearedAnnouncement);
-  }
-
-  private updateSearchResults(inputValue: string): void {
-    this.searchItems = inputValue ? this.searchFunction(inputValue, this.items) : this.items;
-
-    if (inputValue && this.searchItems.length === 0) {
-      this.announce(this.noSearchResultsText);
+  private setFocusOnFirstItem(): void {
+    const searchItems = this.searchItems();
+    if (searchItems.length > 0) {
+      this.focusedItem = searchItems[0];
     }
   }
 
-  // ─── Item resolution ──────────────────────────────────────────────────────
-
-  protected getItemText(item: unknown): string {
-    if (typeof item === 'string') return item;
-
-    if (this.objectHasProperty(item, this.itemTextProperty)) {
-      const value = (item as Record<string, unknown>)[this.itemTextProperty];
-      if (typeof value === 'string') return value;
+  private unlistenAllSlottedItems(): void {
+    let disposeClickListener: EventListenerDisposeFn | undefined;
+    while ((disposeClickListener = this.disposeItemClickListeners.pop()) !== undefined) {
+      disposeClickListener();
     }
-
-    return '';
   }
 
-  protected getItemId(item: unknown): string {
-    if (typeof item === 'string') return item;
-
-    if (this.objectHasProperty(item, this.itemIdProperty)) {
-      const value = (item as Record<string, unknown>)[this.itemIdProperty];
-      if (typeof value === 'string') return value;
-    }
-
-    console.error(
-      'Each item must have an id property for scroll to work. ' +
-        'Ensure that the itemIdProperty input is set correctly, and that each item has a unique id value.'
-    );
-    return '';
-  }
-
-  private objectHasProperty(item: unknown, property: string): boolean {
-    return item != null && typeof item === 'object' && property in item;
+  private unobserveResize() {
+    this.resizeObserverService.unobserve(this.elementRef);
   }
 
   /**
-   * Resolve a data item from `items` by comparing displayed text.
-   * Falls back to the raw input string if no match is found.
+   * Resolve a model/data item based on current `items` by comparing displayed text.
+   * This is used to map an incoming form value or input `selectedItem` to an item
+   * from the list.
    */
   private findItemByInput(input: string): unknown {
-    if (!this.items?.length) return input;
+    if (!this.items || this.items.length === 0) {
+      return input;
+    }
+
     return this.items.find((it) => this.getItemText(it) === input) ?? input;
   }
 
@@ -1059,7 +990,7 @@ export class ComboboxComponent
       return;
     }
 
-    const focusedIndex = this.searchItems.indexOf(this.focusedItem);
+    const focusedIndex = this.searchItems().indexOf(this.focusedItem);
     if (focusedIndex === -1) return;
 
     const itemTop = focusedIndex * this.itemHeight;
@@ -1085,7 +1016,7 @@ export class ComboboxComponent
   }
 
   private scrollToIndexIntoViewWhenOpeningPopup(): void {
-    const focusedIndex = this.searchItems.indexOf(this.focusedItem);
+    const focusedIndex = this.searchItems().indexOf(this.focusedItem);
 
     this._virtualScrollViewport?.setRenderedRange({ start: 0, end: 20 });
     this._virtualScrollViewport?.checkViewportSize();
