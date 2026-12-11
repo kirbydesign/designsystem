@@ -713,8 +713,6 @@ export class ComboboxComponent
     }
 
     if (searchResultsWereEmpty && this.searchItems.length > 0 && this.isOpen) {
-      // The viewport is recreated when coming back from "no results" and measures a
-      // size of 0 initially, so only a couple of items get rendered. Re-measure after layout.
       requestAnimationFrame(() => {
         this._virtualScrollViewport?.checkViewportSize();
         this._virtualScrollViewport?.scrollToIndex(0);
