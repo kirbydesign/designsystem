@@ -1,3 +1,14 @@
-<span class="start"><ng-content select="kirby-icon:not([slot]), [slot='start']" /></span>
+<span class="start">
+  <ng-content select="kirby-icon:not([slot]), [slot='start']" />
+  @if (rail() && badge(); as badge) {
+    <kirby-badge
+      class="rail-dot"
+      animate.leave="leaving"
+      size="sm"
+      aria-hidden="true"
+      [themeColor]="dotColor(badge)"
+    />
+  }
+</span>
 <span class="label"><ng-content /></span>
-<span class="end"><ng-content select="[slot='end']" /></span>
+<span class="end"><ng-content select="kirby-badge:not([slot]), [slot='end']" /></span>
