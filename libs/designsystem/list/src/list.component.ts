@@ -1,15 +1,19 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ContentChild,
   ElementRef,
   EventEmitter,
   HostBinding,
+  inject,
   Input,
   OnChanges,
   OnInit,
   Output,
   Renderer2,
+  SimpleChanges,
   TemplateRef,
   TrackByFunction,
   ViewChild,
@@ -18,7 +22,7 @@ import {
 import { ThemeColor } from '@kirbydesign/core';
 
 import { forwardAttributes } from '@kirbydesign/designsystem/shared';
-import { IonItemDivider, IonItemGroup, IonList, IonListHeader } from '@ionic/angular/standalone';
+import { IonItemDivider, IonItemGroup, IonList, IonListHeader } from '@ionic/angular';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { SpinnerComponent } from '@kirbydesign/designsystem/spinner';
 import { InfiniteScrollDirective } from './directives/infinite-scroll.directive';
@@ -36,16 +40,8 @@ import { LoadOnDemandEvent } from './list.event';
 export type ListShape = 'square' | 'rounded' | 'none';
 
 export type StandAloneSpacing =
-  | 'xxxxs'
-  | 'xxxs'
-  | 'xxs'
-  | 'xs'
-  | 'sm'
-  | 'md'
-  | 'lg'
-  | 'xl'
-  | 'xxl'
-  | 'xxxl';
+  'xxxxs' | 'xxxs' | 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl';
+
 @Component({
   selector: 'kirby-list',
   templateUrl: './list.component.html',
@@ -62,6 +58,7 @@ export type StandAloneSpacing =
     IonItemDivider,
     ListItemComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ListComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('list', { static: true }) list: any;
@@ -73,6 +70,10 @@ export class ListComponent implements OnInit, OnChanges, AfterViewInit {
   @Input()
   items: any[] = [];
 
+  /**
+   * @deprecated Coloring list items differently is no longer supported, and the list no longer applies any styling based on the returned theme color.
+   * This input will be removed in a future major version.
+   */
   @Input() getItemColor: (item: any) => ThemeColor;
 
   /**
@@ -83,7 +84,7 @@ export class ListComponent implements OnInit, OnChanges, AfterViewInit {
   /**
    * Callback that defines how to track changes for items in the iterable.
    */
-  @Input() trackBy: TrackByFunction<any>;
+  @Input() trackBy?: TrackByFunction<any>;
 
   /**
    * Property name to decide which items should be stand alone
@@ -127,6 +128,18 @@ export class ListComponent implements OnInit, OnChanges, AfterViewInit {
   @HostBinding('class.shape-none')
   public get isShapeNone(): boolean {
     return this.shape === 'none';
+  }
+
+  /**
+   * The list establishes a raised surface by default, until list usage is migrated
+   * to shape="none", and combined with card for base/raised/brand appearance
+   */
+  get _isRaisedSurface(): boolean {
+    return !this.isShapeNone;
+  }
+
+  get _isListRaisedSurface(): boolean {
+    return this._isRaisedSurface && !this._isSectionsEnabled && !this._isStandAloneEnabled;
   }
 
   @HostBinding('class.item-spacing')
@@ -184,6 +197,8 @@ export class ListComponent implements OnInit, OnChanges, AfterViewInit {
   _groupedItems: any[];
   _selectedItem: any;
 
+  _changeDetectorRef = inject(ChangeDetectorRef);
+
   constructor(
     private listHelper: ListHelper,
     private element: ElementRef<HTMLElement>,
@@ -198,7 +213,16 @@ export class ListComponent implements OnInit, OnChanges, AfterViewInit {
     }
   }
 
-  ngOnChanges(): void {
+  ngOnChanges(changes?: SimpleChanges): void {
+    if (
+      changes?.items &&
+      !changes.items.firstChange &&
+      this.isLoadOnDemandEnabled &&
+      !this._isLoading
+    ) {
+      this.scrollDirective?.checkScrollPosition();
+    }
+
     this._isSectionsEnabled = !!this.getSectionName;
     this._isStandAloneEnabled = !!this.getStandAloneByProperty;
 

@@ -1,4 +1,3 @@
-import { DesignTokenHelper } from '@kirbydesign/designsystem/helpers';
 import { createHostFactory, SpectatorHost } from '@ngneat/spectator';
 
 import { ItemComponent, LabelComponent } from '@kirbydesign/designsystem/item';
@@ -7,8 +6,7 @@ import {
   ItemSwipeAction,
   ItemSwipeActionType,
 } from '@kirbydesign/designsystem/item-sliding';
-
-const { getColor } = DesignTokenHelper;
+import { TestHelper } from '@kirbydesign/designsystem/testing';
 
 describe('ItemSlidingComponent', () => {
   let spectator: SpectatorHost<ItemSlidingComponent>;
@@ -89,8 +87,10 @@ describe('ItemSlidingComponent', () => {
       expect(ionItemOptionElements.length).toEqual(swipeActions.length);
     });
 
-    it('should render ion-item-option elements in same order as swipeActions are given', () => {
+    it('should render ion-item-option elements in same order as swipeActions are given', async () => {
       // QuerySelectorAll returns elements in document order
+      await TestHelper.whenReady(ionItemOptionElements);
+
       ionItemOptionElements.forEach((ionItemOptionElement, index) => {
         const optionLabel = ionItemOptionElement.querySelector('ion-label');
         expect(optionLabel).toHaveExactTrimmedText(swipeActions[index].title);
@@ -113,13 +113,9 @@ describe('ItemSlidingComponent', () => {
       });
     });
 
-    const swipeActionTypesScenarios: { [key in ItemSwipeActionType]: string } = {
-      warning: getColor('warning').hex,
-      success: getColor('success').hex,
-      danger: getColor('danger').hex,
-    };
+    const swipeActionTypes: ItemSwipeActionType[] = ['success', 'warning', 'danger'];
 
-    Object.entries(swipeActionTypesScenarios).forEach(([type, color]) => {
+    swipeActionTypes.forEach((type) => {
       describe(`when a swipeAction has type ${type}`, () => {
         let swipeActionWithType: HTMLIonItemOptionElement;
         beforeEach(() => {
@@ -128,8 +124,8 @@ describe('ItemSlidingComponent', () => {
           expect(swipeActionWithType).not.toBeUndefined();
         });
 
-        it('should render with correct background color', () => {
-          expect(swipeActionWithType).toHaveComputedStyle({ 'background-color': color });
+        it('should render with the type as css class', () => {
+          expect(swipeActionWithType).toHaveClass(type);
         });
       });
     });
@@ -168,7 +164,9 @@ describe('ItemSlidingComponent', () => {
         expect(kirbyIconElement.slot).toEqual('top');
       });
 
-      it('should render the title', () => {
+      it('should render the title', async () => {
+        await TestHelper.whenReady(ionItemOptionElements);
+
         const optionLabel = ionItemOptionElements[0].querySelector('ion-label');
         expect(optionLabel).toHaveExactTrimmedText(swipeActions[0].title);
       });

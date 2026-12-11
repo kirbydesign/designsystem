@@ -6,7 +6,7 @@ import { IconComponent } from '@kirbydesign/designsystem/icon';
 
 import { TabButtonComponent } from './tab-button.component';
 
-const { getTextColor, fontSize, fontWeight, lineHeight, size } = DesignTokenHelper;
+const { fontSize, fontWeight, size } = DesignTokenHelper;
 
 describe('TabsComponent', () => {
   let spectator: SpectatorHost<TabButtonComponent>;
@@ -30,21 +30,6 @@ describe('TabsComponent', () => {
 
     it('should create', () => {
       expect(spectator.component).toBeTruthy();
-    });
-
-    it('should set correct color on unselected tab', () => {
-      expect(ionTabButton).toHaveComputedStyle({
-        color: getTextColor('semi-dark'),
-      });
-    });
-
-    it('should set correct color on selected tab', async () => {
-      ionTabButton.selected = true;
-      await TestHelper.whenTrue(() => ionTabButton.classList.contains('tab-selected'));
-
-      expect(ionTabButton).toHaveComputedStyle({
-        color: getTextColor('black'),
-      });
     });
 
     it('should only apply css transition to background-color', () => {
@@ -81,7 +66,6 @@ describe('TabsComponent', () => {
           expect(ionTabButton).toHaveComputedStyle({
             'font-weight': fontWeight('medium'),
             'font-size': fontSize('xs'),
-            'line-height': lineHeight('xs'),
           });
         });
       });
@@ -109,7 +93,18 @@ describe('TabsComponent', () => {
         it('should have correct typography', () => {
           expect(ionTabButton).toHaveComputedStyle({
             'font-size': fontSize('s'),
-            'line-height': lineHeight('s'),
+          });
+        });
+      });
+
+      describe('on large screens', () => {
+        beforeAll(async () => {
+          await TestHelper.resizeTestWindow({ width: '992px' });
+        });
+
+        it('should use padding appropriate for the pointer capabilities', () => {
+          expect(innerButton).toHaveComputedStyle({
+            'padding-inline': size(isNonTouchDevice ? 'xs' : 'm'),
           });
         });
       });

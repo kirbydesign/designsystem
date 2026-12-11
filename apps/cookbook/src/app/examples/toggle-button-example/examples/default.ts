@@ -4,17 +4,17 @@ import { ButtonComponent, IconComponent, ToggleButtonComponent } from '@kirbydes
 const config = {
   selector: 'cookbook-toggle-button-default',
   template: `<kirby-toggle-button>
-    <button kirby-button unchecked attentionLevel="3" aria-label="Notifications disabled">
+    <button kirby-button unchecked aria-label="Notifications disabled">
         <kirby-icon name="notification"></kirby-icon>
     </button>
-    <button kirby-button checked attentionLevel="3" aria-label="Notifications enabled">
+    <button kirby-button checked aria-label="Notifications enabled">
         <kirby-icon name="notification-fill"></kirby-icon>
     </button>
 </kirby-toggle-button>
 
 <kirby-toggle-button [checked]="true">
-    <button kirby-button unchecked attentionLevel="3">Deactivated</button>
-    <button kirby-button checked attentionLevel="2">Activated</button>
+    <button kirby-button unchecked>Deactivated</button>
+    <button kirby-button checked>Activated</button>
 </kirby-toggle-button>`,
 };
 

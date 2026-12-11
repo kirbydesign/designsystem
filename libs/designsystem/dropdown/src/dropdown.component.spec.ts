@@ -63,7 +63,7 @@ describe('DropdownComponent', () => {
 
     beforeEach(() => {
       spectator = createHost(
-        `<kirby-dropdown [selectedIndex]="selectedIndex" [items]="items" aria-labelledby="labelId" [size]="size"></kirby-dropdown>`,
+        `<kirby-dropdown [selectedIndex]="selectedIndex" [items]="items" aria-labelledby="labelId" aria-describedby="descriptionId" aria-required="true" [size]="size"></kirby-dropdown>`,
         {
           hostProps: {
             items: items,
@@ -166,6 +166,14 @@ describe('DropdownComponent', () => {
         expect(buttonElement.getAttribute('aria-labelledby')).toBe('labelId');
       });
 
+      it('should add aria-describedby on button', () => {
+        expect(buttonElement.getAttribute('aria-describedby')).toBe('descriptionId');
+      });
+
+      it('should add aria-required on button', () => {
+        expect(buttonElement.getAttribute('aria-required')).toBe('true');
+      });
+
       it('should set aria-activedescendant when focusedIndex is set', fakeAsync(() => {
         spectator.component.open();
         tick(totalOpenDelayInMs);
@@ -200,8 +208,8 @@ describe('DropdownComponent', () => {
 
         const options = spectator.queryAll('[role="option"]');
         expect(options.length).toBe(items.length);
-        options.forEach((option: HTMLElement, i: number) => {
-          expect(option.getAttribute('id')).toBe(`${listboxId}-item-${i}`);
+        options.forEach((option, i) => {
+          expect((option as HTMLElement).getAttribute('id')).toBe(`${listboxId}-item-${i}`);
         });
       });
     });
@@ -1442,6 +1450,30 @@ describe('DropdownComponent', () => {
         expect(spectator.component['disposeItemClickListeners']).toHaveLength(0);
         expect(unlistenCounter).toEqual(unlistenMockArrayLength);
       });
+    });
+
+    describe('when items are prepended asynchronously', () => {
+      const prependedItems = [
+        { text: 'Prepended 1', value: 10 },
+        { text: 'Prepended 2', value: 20 },
+      ];
+
+      it('should select the correct item when clicking after items are prepended', fakeAsync(() => {
+        const newItems = [...prependedItems, ...items];
+        spectator.setHostInput('items', newItems);
+        spectator.detectChanges();
+
+        spectator.component.open();
+        tick(totalOpenDelayInMs);
+        spectator.detectChanges();
+
+        const itemElements = spectator.queryAll<HTMLElement>('kirby-item');
+        const thirdItemElement = itemElements[2];
+        thirdItemElement.click();
+        spectator.detectChanges();
+
+        expect(spectator.component.value).toEqual(newItems[2]);
+      }));
     });
   });
 });

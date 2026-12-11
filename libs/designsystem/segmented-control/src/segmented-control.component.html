@@ -12,7 +12,7 @@
       [attr.tabindex]="getTabIndex(item, i)"
       (click)="focusNativeButton($event)"
     >
-      {{ item.text }}
+      <span class="segment-text" [attr.data-text]="item.text">{{ item.text }}</span>
       @if (item.badge) {
         <kirby-badge
           role="text"

@@ -24,7 +24,6 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CardComponent } from '@kirbydesign/designsystem/card';
 import { UniqueIdGenerator } from '@kirbydesign/designsystem/helpers';
 import { ItemComponent } from '@kirbydesign/designsystem/item';
-import { ListItemTemplateDirective } from '@kirbydesign/designsystem/list';
 import { HorizontalDirection, PopoverComponent } from '@kirbydesign/designsystem/popover';
 import { AffixDirective, InputSize } from '@kirbydesign/designsystem/form-field';
 import {
@@ -41,6 +40,7 @@ import {
   CdkVirtualForOf,
   CdkVirtualScrollViewport,
 } from '@angular/cdk/scrolling';
+import { ComboboxItemTemplateDirective } from './combobox-item-template.directive';
 import { OpenState } from './combobox.types';
 
 @Component({
@@ -75,17 +75,338 @@ import { OpenState } from './combobox.types';
 export class ComboboxComponent
   implements AfterViewInit, OnDestroy, ControlValueAccessor, FormFieldControl
 {
-  static readonly OPEN_DELAY_IN_MS = 100;
-
-  // ─── IDs ──────────────────────────────────────────────────────────────────
+  private static readonly HEIGHT_OF_STANDARD_ITEM = 44;
+  private state = OpenState.closed;
+  private _popout: HorizontalDirection | `${HorizontalDirection}` = HorizontalDirection.right;
+  private _attributesToForward = ['aria-label', 'aria-labelledby'];
 
   public _listboxId: string = UniqueIdGenerator.scopedTo('kirby-x-combobox').next();
   public _comboboxId: string = UniqueIdGenerator.scopedTo('kirby-input').next();
 
   // ─── State ────────────────────────────────────────────────────────────────
 
-  private state = OpenState.closed;
-  private _openTimeout: ReturnType<typeof setTimeout> | undefined;
+    const lowerSearchTerm = searchTerm.toLowerCase();
+    return itemsToSearch
+      .filter((item) => this.getItemText(item).toLowerCase().includes(lowerSearchTerm))
+      .sort((a, b) => {
+        const textA = this.getItemText(a).toLowerCase();
+        const textB = this.getItemText(b).toLowerCase();
+
+        const textAStartsWith = textA.startsWith(searchTerm);
+        const textBStartsWith = textB.startsWith(searchTerm);
+        if (textAStartsWith && textBStartsWith) {
+          return this.compareAlphabetically(textA, textB);
+        }
+
+        if (textAStartsWith) {
+          return -1;
+        }
+
+        if (textBStartsWith) {
+          return 1;
+        }
+
+        return this.compareAlphabetically(textA, textB);
+      });
+  };
+
+  private compareAlphabetically(textA: string, textB: string): number {
+    if (textA < textB) {
+      return -1;
+    }
+    if (textA > textB) {
+      return 1;
+    }
+    return 0;
+  }
+
+  /**
+   * The text to display when the search returns no results.
+   */
+  @Input()
+  public noSearchResultsText = 'No results found.';
+
+  /**
+   * The text announced by screen readers when the selection is cleared.
+   */
+  @Input()
+  public selectionClearedAnnouncement = 'Selection cleared.';
+
+  public _liveRegionText = '';
+
+  /**
+   * The name of the property to use as the display text for each item.
+   */
+  @Input()
+  public itemTextProperty: string = 'text';
+  protected getItemText(item: unknown): string {
+    if (this.isTypeString(item)) {
+      return item as string;
+    }
+
+    if (this.objectHasItemTextProperty(item)) {
+      const objectItem = item as Record<string, unknown>;
+      const textValue: unknown = objectItem[this.itemTextProperty];
+
+      if (typeof textValue === 'string') {
+        return textValue;
+      }
+    }
+    return '';
+  }
+
+  /**
+   * The height of each item in the dropdown, in pixels. This is used to calculate the height of the dropdown based on the number of items.
+   */
+  @Input()
+  public itemHeight: number = 44;
+
+  protected get dropdownMaxHeight(): number {
+    return 8 * ComboboxComponent.HEIGHT_OF_STANDARD_ITEM;
+  }
+
+  protected get dropdownMinHeight(): number {
+    return this.itemHeight;
+  }
+
+  protected get viewportHeight(): number {
+    const itemCount = this.searchItems?.length ?? 0;
+
+    if (itemCount === 0) {
+      return this.dropdownMinHeight;
+    }
+
+    return Math.min(
+      this.dropdownMaxHeight,
+      Math.max(this.dropdownMinHeight, itemCount * this.itemHeight)
+    );
+  }
+
+  private isTypeString(item: unknown): boolean {
+    return typeof item === 'string';
+  }
+
+  private objectHasItemTextProperty(item: unknown): boolean {
+    return item != undefined && typeof item === 'object' && this.itemTextProperty in item;
+  }
+
+  private objectHasItemIdProperty(item: unknown): boolean {
+    return item != undefined && typeof item === 'object' && this.itemIdProperty in item;
+  }
+
+  /**
+   * The name of the property to use as the unique identifier for each item.
+   */
+  @Input()
+  public itemIdProperty = 'id';
+  protected getItemId(item: unknown): string {
+    if (this.isTypeString(item)) {
+      return item as string;
+    }
+
+    if (this.objectHasItemIdProperty(item)) {
+      const objectItem = item as Record<string, unknown>;
+      const idValue: unknown = objectItem[this.itemIdProperty];
+
+      if (this.isTypeString(idValue)) {
+        return idValue as string;
+      }
+    }
+
+    console.error(
+      'Each item must have an id property for scroll to work. Ensure that the itemIdProperty input is set correctly, and that each item has a unique id value.'
+    );
+    return '';
+  }
+
+  /**
+   * A function that takes a search term and the list of items, and returns a filtered list of items to display in the dropdown.
+   */
+  @Input()
+  public searchFunction: (searchTerm: string, itemsToSearch: any[]) => any[] =
+    this._defaultSearchFunction;
+
+  private _searchItems: unknown[] = [];
+  protected get searchItems(): unknown[] {
+    return this._searchItems;
+  }
+  private set searchItems(value: unknown[]) {
+    this._searchItems = value;
+    if (!this._searchItems) {
+      return;
+    }
+
+    // only set the focused item of the search result, if the input has value
+    if (this.textInput?.nativeElement?.value) {
+      this.focusedItem = this._searchItems[0];
+      this._virtualScrollViewport?.scrollToIndex(0);
+    }
+  }
+
+  private _items: unknown[] = [];
+
+  get items(): unknown[] {
+    return this._items;
+  }
+
+  /**
+   * The list of items to display in the dropdown.
+   * @param value
+   */
+  @Input()
+  public set items(value: unknown[]) {
+    this._items = value;
+    this.updateSearchResults(this.textInput.nativeElement.value ?? '');
+  }
+
+  private _selectedItem: unknown = undefined;
+  get selectedItem(): unknown {
+    return this._selectedItem;
+  }
+
+  /**
+   * The currently selected item.
+   * @param value
+   */
+  @Input()
+  public set selectedItem(value: unknown) {
+    // Allow clearing by setting undefined
+    if (value !== this._selectedItem) {
+      this._selectedItem = value;
+      this.focusedItem = this._selectedItem;
+      // Keep ControlValueAccessor value in sync with the selected data item
+      this.value = this._selectedItem;
+      this.setInputDisplayValue(this.getItemText(this.selectedItem));
+    }
+  }
+
+  // _focusedItem keeps track of which element has focus and will be selected
+  // if it is activated (by pressing ENTER)
+  private _focusedItem: unknown = undefined;
+  public get focusedItem(): unknown {
+    return this._focusedItem;
+  }
+
+  public set focusedItem(item: unknown) {
+    // the focus might not have changed, but where in the list might
+    this.setAriaPosinsetOnElement(item);
+
+    if (this._focusedItem === item) {
+      return;
+    }
+
+    this._focusedItem = item;
+  }
+
+  private getIndexOfItem(item: unknown): number {
+    return this.searchItems.indexOf(item);
+  }
+
+  private getKirbyElement(item: unknown | undefined): ElementRef<HTMLElement> | undefined {
+    const kirbyItems = this.getKirbyItems();
+    if (!kirbyItems || !item) {
+      return undefined;
+    }
+
+    const itemId = this.getItemId(item);
+    return kirbyItems.find((el) => el.nativeElement.id === itemId);
+  }
+
+  private setAriaPosinsetOnElement(item: unknown) {
+    const element = this.getKirbyElement(item);
+    const index = this.getIndexOfItem(item);
+    const setsize = this.searchItems.length;
+
+    if (!element) {
+      return;
+    }
+
+    this.renderer.setAttribute(element.nativeElement, 'aria-setsize', setsize.toString());
+    this.renderer.setAttribute(element.nativeElement, 'aria-posinset', `${index + 1}`);
+  }
+
+  /**
+   * The placeholder text to display in the input when no item is selected and the input is empty.
+   */
+  @Input()
+  public placeholder = 'Please search...';
+
+  /**
+   * The direction in which the dropdown should open relative to the input.
+   * @param direction
+   */
+  @Input()
+  public set popout(direction: HorizontalDirection | `${HorizontalDirection}`) {
+    this._popout = direction || HorizontalDirection.right;
+  }
+
+  public get popout() {
+    return this._popout;
+  }
+
+  /**
+   * If the combobox needs to expand to full width of its parent container, then use expand.
+   */
+  @Input()
+  public expand?: 'block';
+
+  /**
+   * When `true`, the user cannot interact with the combobox.
+   */
+  @Input()
+  public disabled = false;
+
+  @HostBinding('attr.disabled')
+  public get _isDisabled(): 'disabled' | null {
+    return this.disabled ? 'disabled' : null;
+  }
+
+  /**
+   * Will emit the new value when error changes.
+   */
+  @Output()
+  hasErrorChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+  private _hasError: boolean = false;
+
+  /**
+   * When `true`, the combobox will be styled with error styles.
+   */
+  @Input()
+  get hasError(): boolean {
+    return this._hasError;
+  }
+
+  set hasError(value: boolean) {
+    if (this._hasError !== value) {
+      this._hasError = value;
+      this.hasErrorChange.emit(this._hasError);
+    }
+  }
+
+  /**
+   * The size of the input element.
+   */
+  @Input()
+  public size: InputSize = InputSize.medium;
+
+  // Prevent Ionic blur on scroll
+  @HostBinding('attr.no-blur')
+  public get _noBlurOnScroll(): boolean {
+    return true;
+  }
+
+  /**
+   * Emitted when an item is selected (tap on mobile, click/keypress on web)
+   */
+  @Output()
+  public change: EventEmitter<any> = new EventEmitter<any>();
+
+  public value: unknown = undefined;
+
+  @HostBinding('class.expand')
+  public get _isBlockLevel() {
+    return this.expand === 'block';
+  }
 
   @HostBinding('class.is-opening')
   public get _isOpening(): boolean {
@@ -240,12 +561,10 @@ export class ComboboxComponent
     return this.selectedItem != null;
   }
 
-  // ─── View / content queries ───────────────────────────────────────────────
-
-  @ContentChild(ListItemTemplateDirective, { read: TemplateRef })
+  @ContentChild(ComboboxItemTemplateDirective, { read: TemplateRef })
   public itemTemplate?: TemplateRef<unknown>;
 
-  @ContentChildren(ListItemTemplateDirective, { read: ElementRef })
+  @ContentChildren(ComboboxItemTemplateDirective, { read: ElementRef })
   public slottedItems?: QueryList<ElementRef<HTMLElement>>;
 
   @ViewChild(CardComponent, { read: ElementRef })
@@ -261,7 +580,7 @@ export class ComboboxComponent
   private textInput!: ElementRef<HTMLInputElement>;
 
   @ViewChild(CdkVirtualScrollViewport)
-  private virtualScrollViewport?: CdkVirtualScrollViewport;
+  public _virtualScrollViewport?: CdkVirtualScrollViewport;
 
   @ViewChildren(ItemComponent, { read: ElementRef })
   public kirbyItemsDefault?: QueryList<ElementRef<HTMLElement>>;
@@ -431,20 +750,26 @@ export class ComboboxComponent
   // ─── Open / close ─────────────────────────────────────────────────────────
 
   public open(): void {
-    if (this.disabled || this.isOpen) return;
-
-    this.state = OpenState.opening;
-    this.focusedItem = this.selectedItem;
-    this._openTimeout = setTimeout(() => this.showPopOver(), ComboboxComponent.OPEN_DELAY_IN_MS);
+    if (this.disabled) {
+      return;
+    }
+    if (!this.isOpen) {
+      this.state = OpenState.opening;
+      this.showPopOver();
+      this.focusedItem = this.selectedItem;
+    }
   }
 
-  private showPopOver(): void {
-    if (this.state !== OpenState.opening) return;
-
-    this.state = OpenState.open;
-    this.popover?.show();
-    this.scrollToIndexIntoViewWhenOpeningPopup();
-    this.cdr.markForCheck();
+  private showPopOver() {
+    if (this.state === OpenState.opening) {
+      this.state = OpenState.open;
+      this.popover?.show();
+      this.cdr.markForCheck();
+      // PopoverComponent.show() appends the element to document.body synchronously but
+      // finishes positioning in a requestAnimationFrame. One rAF is enough to let the
+      // browser compute layout so the CDK viewport has a real size before we scroll.
+      requestAnimationFrame(() => this.scrollToIndexIntoViewWhenOpeningPopup());
+    }
   }
 
   public close(): void {
@@ -558,7 +883,7 @@ export class ComboboxComponent
   }
 
   @HostListener('keydown.enter', ['$event'])
-  public onEnter(event: Event): void {
+  public onEnter(event: Event) {
     event.preventDefault();
     event.stopPropagation();
 
@@ -721,125 +1046,50 @@ export class ComboboxComponent
     return this.items.find((it) => this.getItemText(it) === input) ?? input;
   }
 
-  // ─── Default search ───────────────────────────────────────────────────────
-
-  private defaultSearch(searchTerm: string, itemsToSearch: unknown[]): unknown[] {
-    if (!searchTerm) return itemsToSearch;
-
-    const lower = searchTerm.toLowerCase();
-    const scored = itemsToSearch
-      .map((item) => ({ item, text: this.getItemText(item).toLowerCase() }))
-      .filter(({ text }) => text.includes(lower));
-
-    scored.sort((a, b) => {
-      const aStarts = a.text.startsWith(lower);
-      const bStarts = b.text.startsWith(lower);
-      if (aStarts !== bStarts) return aStarts ? -1 : 1;
-      return a.text.localeCompare(b.text);
-    });
-
-    return scored.map(({ item }) => item);
+  private setInputDisplayValue(value: string): void {
+    // We intentionally update the DOM input imperatively ("hard way")
+    // to ensure the visible value is cleared/updated immediately.
+    if (this.interactiveElement) {
+      this.renderer.setProperty(this.interactiveElement, 'value', value);
+    }
   }
 
-  // ─── Scroll ───────────────────────────────────────────────────────────────
-
   private scrollFocusedItemIntoViewWhileNavigating(): void {
-    if (!this.focusedItem) return;
-
-    const id = this.getItemId(this.focusedItem);
-    if (!id) return;
-
-    const kirbyItems = this.getKirbyItems();
-    if (!kirbyItems?.length) return;
-
-    const match = kirbyItems.toArray().find((el) => {
-      if (el.nativeElement.id === undefined) {
-        console.error(
-          'Each item must have an id attribute for scroll to work. ' +
-            "Ensure that the '[attr.id]' binding is set correctly."
-        );
-      }
-      return el.nativeElement.id === id;
-    });
-
-    if (!match) {
-      this.scrollToIndexIntoViewWhenOpeningPopup();
+    if (!this.focusedItem || !this._virtualScrollViewport) {
       return;
     }
 
-    match.nativeElement.scrollIntoView?.({ block: 'nearest' });
+    const focusedIndex = this.searchItems.indexOf(this.focusedItem);
+    if (focusedIndex === -1) return;
+
+    const itemTop = focusedIndex * this.itemHeight;
+    const itemBottom = itemTop + this.itemHeight;
+    const scrollOffset = this._virtualScrollViewport.measureScrollOffset();
+    const viewportSize = this._virtualScrollViewport.getViewportSize();
+
+    if (itemTop < scrollOffset) {
+      // Item is above the visible area — scroll up so item appears at the top.
+      this._virtualScrollViewport.scrollToOffset(itemTop);
+    } else if (itemBottom > scrollOffset + viewportSize) {
+      // Item is below the visible area — scroll down so item appears at the bottom.
+      this._virtualScrollViewport.scrollToOffset(itemBottom - viewportSize);
+    }
+
+    this._virtualScrollViewport.checkViewportSize();
+  }
+
+  private getKirbyItems(): QueryList<ElementRef<HTMLElement>> | undefined {
+    return this.kirbyItemsSlotted && this.kirbyItemsSlotted.length
+      ? this.kirbyItemsSlotted
+      : this.kirbyItemsDefault;
   }
 
   private scrollToIndexIntoViewWhenOpeningPopup(): void {
     const focusedIndex = this.searchItems.indexOf(this.focusedItem);
-    if (focusedIndex < 0) return;
 
-    if (focusedIndex === 0) {
-      this.virtualScrollViewport?.setRenderedRange({ start: 0, end: 20 });
-      this.virtualScrollViewport?.checkViewportSize();
-    } else {
-      this.virtualScrollViewport?.scrollToIndex(focusedIndex);
-    }
-  }
+    this._virtualScrollViewport?.setRenderedRange({ start: 0, end: 20 });
+    this._virtualScrollViewport?.checkViewportSize();
 
-  // ─── Aria helpers ─────────────────────────────────────────────────────────
-
-  private setAriaPosinsetOnElement(item: unknown): void {
-    const element = this.getKirbyElement(item);
-    if (!element) return;
-
-    const index = this.searchItems.indexOf(item);
-    const setsize = this.searchItems.length;
-    this.renderer.setAttribute(element.nativeElement, 'aria-setsize', setsize.toString());
-    this.renderer.setAttribute(element.nativeElement, 'aria-posinset', `${index + 1}`);
-  }
-
-  private getKirbyElement(item: unknown): ElementRef<HTMLElement> | undefined {
-    const kirbyItems = this.getKirbyItems();
-    if (!kirbyItems || !item) return undefined;
-
-    const itemId = this.getItemId(item);
-    return kirbyItems.find((el) => el.nativeElement.id === itemId);
-  }
-
-  private getKirbyItems(): QueryList<ElementRef<HTMLElement>> | undefined {
-    return this.kirbyItemsSlotted?.length ? this.kirbyItemsSlotted : this.kirbyItemsDefault;
-  }
-
-  // ─── Popover card styles ──────────────────────────────────────────────────
-
-  private setPopoverCardStyle(style: string, value: string): void {
-    this.renderer.setStyle(
-      this.cardElement?.nativeElement,
-      style,
-      value,
-      RendererStyleFlags2.DashCase
-    );
-  }
-
-  private forwardAriaLabelToCombobox(): void {
-    forwardAttributes(
-      this.elementRef.nativeElement,
-      this._attributesToForward,
-      this.renderer,
-      this.rootElement.nativeElement
-    );
-  }
-
-  private setInputDisplayValue(value: string): void {
-    // Update the DOM input directly to ensure the visible value is cleared/updated immediately,
-    // bypassing Angular's change detection cycle.
-    if (this.textInput?.nativeElement) {
-      this.renderer.setProperty(this.textInput.nativeElement, 'value', value);
-    }
-  }
-
-  // ─── Cleanup ──────────────────────────────────────────────────────────────
-
-  private unlistenAllSlottedItems(): void {
-    let dispose: EventListenerDisposeFn | undefined;
-    while ((dispose = this.disposeItemClickListeners.pop()) !== undefined) {
-      dispose();
-    }
+    this._virtualScrollViewport?.scrollToIndex(focusedIndex);
   }
 }

@@ -1,0 +1,15 @@
+<div class="sidebar-header" [class.bottom-border]="vm.showHeaderBottomBorder()">
+  <ng-content select="[slot='header']"></ng-content>
+</div>
+<div
+  kirbyXHeightObserver
+  class="sidebar-content"
+  cdkScrollable
+  (scroll)="vm.setScroll($event)"
+  (heightChange)="vm.setContainerHeight($event)"
+>
+  <ng-content select="[slot='content']"></ng-content>
+</div>
+<div class="sidebar-footer" [class.top-border]="vm.showFooterTopBorder()">
+  <ng-content select="[slot='footer']"></ng-content>
+</div>

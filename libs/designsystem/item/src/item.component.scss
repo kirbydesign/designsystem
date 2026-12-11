@@ -3,6 +3,9 @@
 @use '@kirbydesign/core/src/scss/utils';
 @use 'item.utils';
 
+$fixed-badge-font-size: 10px;
+$outside-slot-width: var(--kirby-relative-size-s);
+
 :host {
   display: block;
   position: relative;
@@ -18,29 +21,33 @@
     --min-height: #{map.get(utils.$item-heights, 'xs')};
 
     &:not(:has(kirby-checkbox, kirby-radio)) {
-      --inner-padding-top: #{utils.size('xxxs')};
-      --inner-padding-bottom: #{utils.size('xxxs')};
+      --inner-padding-top: var(--kirby-spacing-xxxs);
+      --inner-padding-bottom: var(--kirby-spacing-xxxs);
     }
   }
 
   .outside {
-    left: utils.size('xxxs');
+    --kirby-badge-font-size: #{$fixed-badge-font-size}; // do not scale badge with font-size in outside slot
+
+    display: flex;
+    width: $outside-slot-width;
     margin: 0;
     position: absolute;
-    width: utils.size('s');
+    left: var(--kirby-spacing-xxxs);
     z-index: 1;
   }
 }
 
 ion-item {
-  &::part(native):focus-visible {
-    box-shadow:
-      0 0 0 2px utils.$focus-ring-color inset,
-      0 0 0 4px utils.get-color('white') inset;
-  }
+  &::part(native) {
+    border-radius: var(--kirby-content-border-top-radius, 0)
+      var(--kirby-content-border-top-radius, 0) var(--kirby-content-border-bottom-radius, 0)
+      var(--kirby-content-border-bottom-radius, 0);
 
-  @include interaction-state.apply-hover-ionic('xxxs');
-  @include interaction-state.apply-active-ionic('xxs');
+    &:focus-visible {
+      box-shadow: var(--kirby-focus-ring-md-inset);
+    }
+  }
 
   // Wrap declarations to avoid mixing with nested rules.
   // See: https://sass-lang.com/documentation/breaking-changes/mixed-decls/
@@ -49,23 +56,31 @@ ion-item {
     --padding-top: var(--item-padding-top, 0px);
     --padding-bottom: var(--item-padding-bottom, 0px);
     --min-height: #{map.get(utils.$item-heights, 'm')};
-    --padding-start: #{utils.size('s')};
-    --inner-padding-top: #{utils.size('xxs')};
-    --inner-padding-bottom: #{utils.size('xxs')};
-    --inner-padding-end: #{utils.size('s')};
-    --background: var(--kirby-item-background, #{utils.get-color('white')});
-
-    // WORKAROUND: Needed to fix ignored click on scrollend
-    // https://github.com/ionic-team/ionic-framework/issues/21871
-    --background-activated-opacity: 0.99;
-    --background-focused: var(
-      --kirby-item-background-focused,
-      #{utils.get-color('background-color')}
-    );
+    --padding-start: var(--kirby-spacing-s);
+    --inner-padding-top: var(--kirby-spacing-xxs);
+    --inner-padding-bottom: var(--kirby-spacing-xxs);
+    --inner-padding-end: var(--kirby-spacing-s);
+    --color: var(--kirby-color-content-base);
+    --color-hover: var(--kirby-color-content-base-hover);
+    --background: var(--kirby-item-background, var(--kirby-color-fill-base));
+    --background-hover: var(--kirby-color-fill-base-hover);
+    --background-hover-opacity: 1;
+    --background-activated: var(--kirby-color-fill-base-active);
+    --background-activated-opacity: 1;
+    --color-activated: var(--kirby-color-content-base-active);
+    --background-focused: var(--kirby-item-background-focused, var(--kirby-color-fill-base));
     --background-focused-opacity: 1;
 
-    font-size: utils.font-size('n');
+    font-size: var(--kirby-font-size-n);
+
+    &:active,
+    &.ion-activated {
+      // Workaround for devices with hover support, as Ionic's hover styles override the activated styles.
+      --background-hover: var(--kirby-color-fill-base-active);
+      --color-hover: var(--kirby-color-content-base-active);
+    }
   }
+
   /* stylelint-enable no-duplicate-selectors */
 
   // Prevent additional padding in iOS Safari on devices with "screen notch"
@@ -85,21 +100,22 @@ ion-item {
   }
 
   @include utils.slotted('time[slot="end"]') {
-    margin-inline-start: utils.size('xs');
+    margin-inline-start: var(--kirby-spacing-xs);
   }
 
   @include utils.slotted('data[slot="end"]', '[detail][slot="end"], ion-reorder[slot="end"]') {
-    margin-inline-start: utils.size('s');
+    margin-inline-start: var(--kirby-spacing-s);
   }
 
   @include item.item-typography;
+  @include item.handle-text-resize;
 
   @include utils.slotted(':not([slot])') {
     width: 100%;
   }
 
   @include utils.slotted('input[slot="end"], kirby-form-field[slot="end"] input') {
-    margin-inline-start: utils.size('s');
+    margin-inline-start: var(--kirby-spacing-s);
     width: auto;
     text-align: end;
   }
@@ -129,8 +145,10 @@ ion-item {
 }
 
 .disclosure {
-  padding-left: #{utils.size('xxxs')};
-  color: #{utils.get-color('semi-dark')};
+  --kirby-icon-font-size: var(--kirby-spacing-m); // do not scale disclosure with font-size
+
+  padding-left: var(--kirby-spacing-xxxs);
+  color: var(--kirby-color-content-base-quiet);
 
   /*
     display: inline-flex; is used to make sure the span.disclosure element
@@ -141,7 +159,7 @@ ion-item {
   align-items: center;
 
   & kirby-icon {
-    transition: transform utils.get-transition-duration('quick');
+    transition: transform var(--kirby-transition-duration-quick);
 
     &.rotate {
       transform: rotate(180deg);
@@ -156,58 +174,41 @@ ion-item {
 }
 
 // Intented for use with keyboard navigation in <kirby-dropdown> & <kirby-popover>
-:host-context(kirby-dropdown .focused) ion-item,
-:host-context(kirby-popover .focused) ion-item {
-  --background: #{interaction-state.get-state-color('white', 'xxxs')};
+:host(.keyboard-focused) ion-item,
+:host-context(kirby-popover .keyboard-focused) ion-item {
+  &::part(native) {
+    transition: interaction-state.transition();
+    box-shadow: var(--kirby-focus-ring-md-inset);
+  }
 }
 
 // Prevents the item from being clicked when disabled
 :host(.disabled),
 :host([disabled]) {
   pointer-events: none;
+
+  ion-item {
+    opacity: var(--kirby-opacity-40);
+  }
 }
 
 :host(.selected),
 :host-context(kirby-list .selected) {
   ion-item {
     @include utils.slotted(h1, h2, h3, h4, h5, h6, p, data) {
-      font-weight: utils.font-weight('bold');
+      font-weight: var(--kirby-font-weight-bold);
     }
   }
 }
 
 :host(.disclosure) {
   ion-item {
-    --inner-padding-end: #{utils.size('xxs')};
+    --inner-padding-end: var(--kirby-spacing-xxs);
   }
 }
 
-:host-context(kirby-list-item:first-of-type),
-:host-context(kirby-card):first-child {
-  ion-item::part(native) {
-    border-top-left-radius: utils.border-radius('n');
-    border-top-right-radius: utils.border-radius('n');
-  }
-}
-
-:host-context(kirby-list-item:last-of-type),
-:host-context(kirby-card):last-child {
-  ion-item::part(native) {
-    border-bottom-left-radius: utils.border-radius('n');
-    border-bottom-right-radius: utils.border-radius('n');
-  }
-}
-
-:host-context(.has-header kirby-list-item:first-of-type) {
-  ion-item::part(native) {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-  }
-}
-
-:host-context(.has-footer kirby-list-item:last-of-type) {
-  ion-item::part(native) {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+:host-context(kirby-card-header) {
+  ion-item {
+    --background: transparent;
   }
 }

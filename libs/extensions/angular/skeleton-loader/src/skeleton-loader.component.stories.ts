@@ -5,6 +5,8 @@ import { CardComponent } from '@kirbydesign/designsystem/card';
 import { ItemComponent } from '@kirbydesign/designsystem/item';
 import { ThemeColorDirective } from '@kirbydesign/designsystem/shared';
 
+import { renderOnSurfaces } from 'tools/storybook-config/story-helpers';
+
 /**
  * A skeleton loader is a visual indicator that is used to render placeholder content and mimic the full content shown when loaded.
  *
@@ -22,16 +24,11 @@ const meta: Meta<SkeletonLoaderComponent> = {
     }),
   ],
   args: {
-    theme: 'light',
     shape: 'rectangle',
   },
   argTypes: {
-    theme: {
-      control: {
-        type: 'select',
-        options: ['light', 'dark'],
-      },
-    },
+    // Deprecated, and no longer has any effect
+    theme: { table: { disable: true } },
   },
 };
 export default meta;
@@ -65,13 +62,12 @@ export const Shape: Story = {
     </div>`,
   }),
   argTypes: {
-    theme: { control: { disable: true } },
     shape: { control: { disable: true } },
   },
 };
 
 /**
- * A skeleton loader on a dark background. In this case theme selection happens automatically based on `themeColor` on kirby-card.
+ * A skeleton loader on a dark background. The dark card is a brand surface, which the skeleton loader follows automatically.
  */
 export const DarkCard: Story = {
   render: (args) => ({
@@ -98,7 +94,6 @@ export const DarkCard: Story = {
     </kirby-card>`,
   }),
   argTypes: {
-    theme: { control: { disable: true } },
     shape: { control: { disable: true } },
   },
 };
@@ -131,7 +126,25 @@ export const LightCard: Story = {
     </kirby-card>`,
   }),
   argTypes: {
-    theme: { control: { disable: true } },
+    shape: { control: { disable: true } },
+  },
+};
+
+export const Surfaces: Story = {
+  // Visual regression story, so it's left out of the docs page
+  tags: ['!autodocs', 'dev'],
+  render: renderOnSurfaces(
+    `
+    <p class="kirby-text-normal-bold">{{ surface }}</p>
+    <div class="row">
+      <kirby-x-skeleton-loader style="width: 100px;" shape="rectangle"></kirby-x-skeleton-loader>
+      <kirby-x-skeleton-loader style="width: 100px; height: var(--kirby-spacing-l);" shape="pill"></kirby-x-skeleton-loader>
+      <kirby-x-skeleton-loader style="height: var(--kirby-spacing-xxxl); width: var(--kirby-spacing-xxxl);" shape="circle"></kirby-x-skeleton-loader>
+    </div>
+  `,
+    '360px'
+  ),
+  argTypes: {
     shape: { control: { disable: true } },
   },
 };

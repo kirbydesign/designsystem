@@ -1,6 +1,6 @@
 {
   "name": "@kirbydesign/core",
-  "version": "0.0.89",
+  "version": "0.0.100",
   "description": "Core styles and helpers for the Kirby Design System.",
   "author": "kirby@bankdata.dk",
   "repository": {
@@ -22,7 +22,7 @@
     "@repo/eslint-config": "*"
   },
   "dependencies": {
-    "lit": "^3.1.4"
+    "lit": "^3.3.3"
   },
   "exports": {
     ".": {
@@ -41,6 +41,7 @@
     "./src/scss/global-styles": "./src/scss/_global-styles.scss",
     "./src/scss/interaction-state": "./src/scss/interaction-state/_index.scss",
     "./src/scss/themes": "./src/scss/themes/_index.scss",
+    "./src/scss/themes/item-sliding": "./src/scss/themes/_item-sliding.scss",
     "./src/scss/utils": "./src/scss/_utils.scss",
     "./src/scss/print": "./src/scss/print/_index.scss",
     "./src/scss/opt-out": "./src/scss/opt-out/_index.scss",

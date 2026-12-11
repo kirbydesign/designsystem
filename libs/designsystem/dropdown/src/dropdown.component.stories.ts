@@ -10,7 +10,14 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { DropdownComponent } from '@kirbydesign/designsystem/dropdown';
 import { ButtonComponent } from '@kirbydesign/designsystem/button';
+import { CardComponent } from '@kirbydesign/designsystem/card';
 import { responsiveModes } from 'tools/storybook-config/shared-config';
+import {
+  idsOnSurfaces,
+  interactionStates,
+  pseudoStatesFor,
+  renderOnSurfaces,
+} from 'tools/storybook-config/story-helpers';
 import { DropdownExampleComponent } from '~/app/examples/dropdown-example/dropdown-example.component';
 
 const items = ['Item 1', 'Item 2', 'Item 3', 'Item 4', 'Item 5'];
@@ -76,6 +83,7 @@ const meta: Meta<DropdownComponent> = {
         ButtonComponent,
         DropdownExampleComponent,
         AsyncItemsWrapperComponent,
+        CardComponent,
       ],
     }),
   ],
@@ -107,6 +115,7 @@ export const Dropdown: Story = {
     placeholder: 'Please select:',
     itemTextProperty: 'text',
     attentionLevel: '3',
+    noDecoration: false,
     disabled: false,
     hasError: false,
     size: 'md',
@@ -242,6 +251,25 @@ export const CookbookExample: Story = {
   }),
 };
 
+export const DropdownFocused: Story = {
+  args: {
+    items: items,
+    selectedIndex: 0,
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <kirby-dropdown aria-label="Choose your favorite item" ${argsToTemplate(args)}></kirby-dropdown>
+    `,
+    styles: [':host { padding: 8px; }'],
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dropdown = canvas.getByRole('combobox');
+    dropdown.focus();
+  },
+};
+
 export const DropdownOpenedPopoutTopStartWithAsyncItems: Story = {
   decorators: [withPosition('top-start')],
   render: () => ({
@@ -255,4 +283,86 @@ export const DropdownOpenedPopoutBottomStartWithAsyncItems: Story = {
     template: `<kirby-dropdown-async-items-wrapper></kirby-dropdown-async-items-wrapper>`,
   }),
   play: openDropdown,
+};
+
+// On small screens the opened list must stay within the
+// viewport and scroll internally instead of growing outside it.
+export const DropdownOpenedWithScrollableList: Story = {
+  parameters: {
+    layout: 'fullscreen',
+    chromatic: {
+      modes: {
+        'small-height': { viewport: { width: 375, height: 480 } },
+      },
+    },
+  },
+  args: {
+    items: Array.from({ length: 30 }, (_, i) => `Item ${i + 1}`),
+    selectedIndex: 0,
+  },
+  decorators: [
+    componentWrapperDecorator(
+      (story) =>
+        `<div style="position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;">${story}</div>`
+    ),
+  ],
+  render: (args) => ({
+    props: args,
+    template: `<kirby-dropdown aria-label="Choose your favorite item" ${argsToTemplate(args)}></kirby-dropdown>`,
+  }),
+  play: openDropdown,
+};
+
+const dropdownVariants: {
+  id: string;
+  label: string;
+  attentionLevel?: '1' | '2' | '3';
+  noDecoration?: boolean;
+  hasError?: boolean;
+}[] = [
+  { id: 'level-1', label: 'Attention level 1', attentionLevel: '1' },
+  { id: 'level-2', label: 'Attention level 2', attentionLevel: '2' },
+  { id: 'level-3', label: 'Attention level 3', attentionLevel: '3' },
+  { id: 'no-decoration', label: 'No decoration', noDecoration: true },
+  { id: 'error', label: 'Error', hasError: true },
+];
+
+// Disabled dropdowns can't be interacted with, so disabled is shown as a state of its own
+const dropdownStates = [...interactionStates, 'disabled'] as const;
+
+export const InteractionStates: Story = {
+  parameters: {
+    pseudo: pseudoStatesFor(
+      idsOnSurfaces(
+        'dropdown',
+        dropdownVariants.map((variant) => variant.id)
+      ),
+      '> button'
+    ),
+  },
+  render: renderOnSurfaces(
+    `
+    <p class="kirby-text-normal-bold">{{ surface }}</p>
+    @for (variant of variants; track variant.id) {
+      <p class="kirby-text-small-light">{{ variant.label }}</p>
+      <div class="row">
+        @for (state of states; track state) {
+          <kirby-dropdown
+            [attr.id]="'dropdown-' + surface + '-' + variant.id + '-' + state"
+            [attr.aria-label]="variant.label + ' ' + state"
+            [items]="[state]"
+            [placeholder]="state"
+            [attentionLevel]="variant.attentionLevel ?? '3'"
+            [noDecoration]="!!variant.noDecoration"
+            [hasError]="!!variant.hasError"
+            [disabled]="state === 'disabled'"
+          ></kirby-dropdown>
+        }
+      </div>
+    }
+  `,
+    'max-content',
+    { variants: dropdownVariants, states: dropdownStates },
+    { stacked: true }
+  ),
 };

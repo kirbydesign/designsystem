@@ -1,5 +1,4 @@
 @use '@kirbydesign/core/src/scss/utils';
-@use '@kirbydesign/core/src/scss/interaction-state';
 
 $dropdown-max-height: 8 * utils.$dropdown-item-height;
 $min-screen-width: 240px;
@@ -14,9 +13,13 @@ $max-screen-width-small: 460px;
 }
 
 kirby-card {
-  max-height: $dropdown-max-height;
+  max-height: min(
+    #{$dropdown-max-height},
+    var(--kirby-floating-available-height, #{$dropdown-max-height})
+  );
+  min-height: utils.$dropdown-item-height;
   overflow-y: auto;
-  box-shadow: utils.get-elevation(4);
+  box-shadow: var(--kirby-elevation-4);
   min-width: $min-screen-width;
   max-width: $max-screen-width-small;
 }

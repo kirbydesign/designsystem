@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # 0 disables version updates; security updates have their own limit and are unaffected.
+    open-pull-requests-limit: 0
+    groups:
+      angular-security:
+        applies-to: security-updates
+        patterns:
+          - '@angular*'
+          - '@typescript-eslint/*'
+          - typescript
+          - '@nx/*'
+          - nx

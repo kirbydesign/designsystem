@@ -1,13 +1,15 @@
 @use '../design-token-table';
 @use '../showcase.shared';
 
-@include design-token-table.copy-token-cell;
-
-.font-size-sample {
+.sample.font-size {
   line-height: 1;
 }
 
-.line-height-sample {
+.sample.line-height {
   font-size: var(--kirby-font-size-n);
-  background-color: var(--kirby-semi-light);
+  background-color: var(--kirby-medium);
+}
+
+h3 {
+  margin-top: var(--kirby-spacing-m);
 }

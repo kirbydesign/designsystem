@@ -11,6 +11,7 @@
     [size]="size"
     [disabled]="disabled"
     [placeholder]="placeholder"
+    (change)="$event.stopPropagation()"
     [attr.id]="_comboboxId"
     [attr.aria-controls]="_listboxId"
     [attr.aria-expanded]="isOpen"
@@ -24,6 +25,7 @@
   [target]="rootElement"
   [popout]="popout"
   (click)="onPopoverClick()"
+  (mousedown)="$event.preventDefault()"
   (willHide)="onPopoverWillHide()"
 >
   <kirby-card [attr.id]="_listboxId" [attr.aria-labelledby]="_comboboxId">
@@ -35,8 +37,6 @@
       <cdk-virtual-scroll-viewport
         class="combobox-viewport"
         role="listbox"
-        minBufferPx="1240"
-        maxBufferPx="1620"
         [itemSize]="itemHeight"
         [style.height.px]="viewportHeight"
       >
@@ -62,7 +62,7 @@
     role="option"
     [selectable]="true"
     [selected]="selected"
-    [class.focused]="focused"
+    [class.keyboard-focused]="focused"
     [attr.id]="getItemId(item)"
     [attr.aria-selected]="selected"
     (click)="onItemSelect(item)"

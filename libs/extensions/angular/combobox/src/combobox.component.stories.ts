@@ -1,8 +1,7 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { ComboboxComponent } from '@kirbydesign/extensions-angular/combobox';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { ListModule } from '@kirbydesign/designsystem/list';
 import { ItemModule } from '@kirbydesign/designsystem/item';
 import {
   FormFieldComponent,
@@ -10,6 +9,14 @@ import {
   InputSize,
 } from '@kirbydesign/designsystem/form-field';
 import { HorizontalDirection } from '@kirbydesign/designsystem/popover';
+import { CardComponent } from '@kirbydesign/designsystem/card';
+
+import {
+  idsOnSurfaces,
+  interactionStates,
+  pseudoStatesFor,
+  renderOnSurfaces,
+} from 'tools/storybook-config/story-helpers';
 
 type CurrencyItem = { code: string; name: string };
 
@@ -81,12 +88,12 @@ const meta: Meta<ComboboxComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
-        ListModule,
         ItemModule,
         InputComponent,
         ComboboxComponent,
         FormFieldComponent,
         ReactiveFormsModule,
+        CardComponent,
       ],
     }),
   ],
@@ -115,7 +122,7 @@ const meta: Meta<ComboboxComponent> = {
   },
   argTypes: {
     items: { control: false },
-    selectedItem: { control: false },
+    selectedItem: { control: 'object' },
     searchFunction: { control: false },
     hasErrorChange: { control: false },
     change: { control: false },
@@ -165,20 +172,7 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <kirby-x-combobox
-        [items]="items"
-        [placeholder]="placeholder"
-        [disabled]="disabled"
-        [hasError]="hasError"
-        [itemHeight]="itemHeight"
-        [itemTextProperty]="itemTextProperty"
-        [itemIdProperty]="itemIdProperty"
-        [noSearchResultsText]="noSearchResultsText"
-        [size]="size"
-        [expand]="expand"
-        [popout]="popout"
-      >
-      </kirby-x-combobox>
+      <kirby-x-combobox ${argsToTemplate(args)} />
     `,
   }),
 };
@@ -196,19 +190,14 @@ export const WithTextProperty: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <kirby-x-combobox
-        [items]="items" 
-        [itemTextProperty]="itemTextProperty"
-        [itemIdProperty]="itemIdProperty"
-        [placeholder]="placeholder"
-      >
-      </kirby-x-combobox>
+      <kirby-x-combobox ${argsToTemplate(args)} />
     `,
   }),
 };
 
 /**
  * This example demonstrates how to use a custom template for items shown in the dropdown.
+ * The `*kirbyXComboboxItemTemplate` directive must be applied to the `kirby-item` element to enable custom item templating.
  * Since the combobox no longer controls the visual appearance of the items, `itemHeight` should be supplied to ensure correct dropdown height and scroll-into-view functionality.
  * Additionally, `itemIdProperty` should be set to match `[attr.id]` of the item template, as the id is used to manage selection and focus.
  */
@@ -225,21 +214,13 @@ export const WithTemplate: Story = {
       ...args,
     },
     template: `
-      <kirby-x-combobox
-        [items]="items"
-        [itemIdProperty]="itemIdProperty"
-        [itemTextProperty]="itemTextProperty"
-        [itemHeight]="itemHeight"
-        [placeholder]="placeholder"
-        [disabled]="disabled"
-        [hasError]="hasError"
-      >
+      <kirby-x-combobox ${argsToTemplate(args)} >
         <kirby-item
-          *kirbyListItemTemplate="let item; let selected = selected; let focused = focused;"
+          *kirbyXComboboxItemTemplate="let item; let selected = selected; let focused = focused;"
           role="option"
           [selectable]="true"
           [selected]="selected"
-          [class.focused]="focused"
+          [class.keyboard-focused]="focused"
           [attr.aria-selected]="selected"
           [attr.id]="item.code"
         >
@@ -274,20 +255,13 @@ export const CustomSearchFunction: Story = {
       },
     },
     template: `
-      <kirby-x-combobox
-        [items]="items"
-        [itemIdProperty]="itemIdProperty"
-        [itemTextProperty]="itemTextProperty"
-        [itemHeight]="itemHeight"
-        [placeholder]="placeholder"
-        [searchFunction]="searchFunction"
-      >
+      <kirby-x-combobox ${argsToTemplate(args)} >
         <kirby-item
-          *kirbyListItemTemplate="let item; let selected = selected; let focused = focused;"
+          *kirbyXComboboxItemTemplate="let item; let selected = selected; let focused = focused;"
           [size]="'sm'"
           [selectable]="true"
           [selected]="selected"
-          [class.focused]="focused"
+          [class.keyboard-focused]="focused"
           role="option"
           [attr.aria-selected]="selected"
           [attr.id]="item.code"
@@ -318,19 +292,13 @@ export const LargeList: Story = {
       ...args,
     },
     template: `
-      <kirby-x-combobox
-        [items]="items"
-        [itemIdProperty]="itemIdProperty"
-        [itemTextProperty]="itemTextProperty"
-        [itemHeight]="itemHeight"
-        [placeholder]="placeholder"
-      >
+      <kirby-x-combobox ${argsToTemplate(args)} >
         <kirby-item
-          *kirbyListItemTemplate="let item; let selected = selected; let focused = focused;"
+          *kirbyXComboboxItemTemplate="let item; let selected = selected; let focused = focused;"
           [size]="'sm'"
           [selectable]="true"
           [selected]="selected"
-          [class.focused]="focused"
+          [class.keyboard-focused]="focused"
           role="option"
           [attr.aria-selected]="selected"
           [attr.id]="item.code"
@@ -358,11 +326,7 @@ export const Disabled: Story = {
       ...args,
     },
     template: `
-      <kirby-x-combobox
-        [placeholder]="placeholder"
-        [disabled]="disabled"
-      >
-      </kirby-x-combobox>
+      <kirby-x-combobox ${argsToTemplate(args)} />
     `,
   }),
 };
@@ -381,11 +345,7 @@ export const HasError: Story = {
       ...args,
     },
     template: `
-      <kirby-x-combobox
-        [placeholder]="placeholder"
-        [hasError]="hasError"
-      >
-      </kirby-x-combobox>
+      <kirby-x-combobox ${argsToTemplate(args)} />
     `,
   }),
 };
@@ -393,31 +353,18 @@ export const HasError: Story = {
  * The `size` property defaults to `md`, and can be set to `lg` to display a larger input field.
  * While the sizes are generally interchangeable, it is important to use them consistently for elements in the same form.
  */
-export const Sizes: Story = {
+export const LargeSize: Story = {
   args: {
     items: simpleCurrencyItems,
     placeholder: 'Select currency',
+    size: InputSize.large,
   },
   render: (args) => ({
     props: {
       ...args,
     },
     template: `
-      <div>
-        <kirby-x-combobox
-          [placeholder]="placeholder"
-          [items]="items"
-          [size]="'md'"
-        >
-        </kirby-x-combobox>
-        <p><br></p>
-        <kirby-x-combobox
-          [placeholder]="placeholder"
-          [items]="items"
-          [size]="'lg'"
-        >
-        </kirby-x-combobox>
-      </div>
+      <kirby-x-combobox ${argsToTemplate(args)} />
     `,
   }),
 };
@@ -436,14 +383,28 @@ export const ExpandBlock: Story = {
       ...args,
     },
     template: `
-      <kirby-x-combobox
-        [placeholder]="placeholder"
-        [items]="items"
-        [expand]="expand"
-      >
-      </kirby-x-combobox>
+      <kirby-x-combobox ${argsToTemplate(args)} />
     `,
   }),
+};
+
+export const Focused: Story = {
+  args: {
+    items: simpleCurrencyItems,
+    placeholder: 'Select currency',
+  },
+  render: (args) => ({
+    props: { ...args },
+    template: `
+      <kirby-x-combobox [placeholder]="placeholder" [items]="items"></kirby-x-combobox>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const input = canvasElement.querySelector('kirby-x-combobox input');
+    if (input) {
+      (input as HTMLElement).focus();
+    }
+  },
 };
 
 /**
@@ -472,6 +433,7 @@ export const FormField: Story = {
           [message]="currencyControl.touched && currencyControl.invalid ? 'Please select a currency' : 'Pick your preferred currency'"
         >
           <kirby-x-combobox
+            ${argsToTemplate(args, { exclude: ['items', 'placeholder', 'hasError'] })}
             [items]="items"
             [placeholder]="placeholder"
             [formControl]="currencyControl"
@@ -488,4 +450,52 @@ export const FormField: Story = {
       </form>
     `,
   }),
+};
+
+const comboboxVariants: { id: string; label: string; hasError?: boolean }[] = [
+  { id: 'default', label: 'Default' },
+  // Error is a variant rather than a state, so it's shown in every interaction state.
+  // This guards the rule order that keeps the error border over hover and active,
+  // and the focus ring over the error.
+  { id: 'error', label: 'Error', hasError: true },
+];
+
+// Disabled comboboxes can't be interacted with, so disabled is shown as a state of its own
+const comboboxStates = [...interactionStates, 'disabled'] as const;
+
+export const InteractionStates: Story = {
+  // Visual regression story, so it's left out of the docs page
+  tags: ['!autodocs', 'dev'],
+  parameters: {
+    pseudo: pseudoStatesFor(
+      idsOnSurfaces(
+        'combobox',
+        comboboxVariants.map((variant) => variant.id)
+      ),
+      'input'
+    ),
+  },
+  render: renderOnSurfaces(
+    `
+    <p class="kirby-text-normal-bold">{{ surface }}</p>
+    @for (variant of variants; track variant.id) {
+      <p class="kirby-text-small-light">{{ variant.label }}</p>
+      <div class="row">
+        @for (state of states; track state) {
+          <kirby-x-combobox
+            [attr.id]="'combobox-' + surface + '-' + variant.id + '-' + state"
+            [items]="items"
+            [placeholder]="state"
+            [hasError]="!!variant.hasError"
+            [disabled]="state === 'disabled'"
+            style="width: 180px"
+          ></kirby-x-combobox>
+        }
+      </div>
+    }
+  `,
+    'max-content',
+    { variants: comboboxVariants, states: comboboxStates, items: simpleCurrencyItems },
+    { stacked: true }
+  ),
 };

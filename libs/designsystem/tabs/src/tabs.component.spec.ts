@@ -2,7 +2,7 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator';
 
 import { DesignTokenHelper } from '@kirbydesign/designsystem/helpers';
 import { ScreenSize, TestHelper } from '@kirbydesign/designsystem/testing';
-import { IonTabs } from '@ionic/angular/standalone';
+import { IonTabs } from '@ionic/angular';
 import { provideRouter } from '@angular/router';
 import { TabsComponent } from './tabs.component';
 
@@ -20,6 +20,35 @@ describe('TabsComponent', () => {
 
   beforeEach(() => {
     spectator = createHost({});
+  });
+
+  describe('tab bar positioning', () => {
+    afterAll(() => {
+      TestHelper.resetTestWindow();
+    });
+
+    it('should keep tabs at the bottom below the large breakpoint', async () => {
+      await TestHelper.resizeTestWindow({ width: '991px' });
+
+      expect(getComputedStyle(spectator.query('ion-tabs')).flexDirection).not.toBe(
+        'column-reverse'
+      );
+    });
+
+    it('should move tabs to the top only for a fine pointer with hover', async () => {
+      await TestHelper.resizeTestWindow({ width: '992px' });
+
+      expect(getComputedStyle(spectator.query('ion-tabs')).flexDirection === 'column-reverse').toBe(
+        isNonTouchDevice
+      );
+
+      spectator.component.tabBarBottomHidden = true;
+      spectator.detectChanges();
+
+      expect(getComputedStyle(spectator.query('ion-tab-bar')).display === 'none').toBe(
+        !isNonTouchDevice
+      );
+    });
   });
 
   describe('tabBarBottomHidden', () => {

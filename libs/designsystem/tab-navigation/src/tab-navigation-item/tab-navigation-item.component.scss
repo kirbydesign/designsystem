@@ -1,8 +1,9 @@
+@use '@kirbydesign/core/src/scss/interaction-state';
 @use '@kirbydesign/core/src/scss/utils';
 
 $tab-item-text-max-width: 100px;
-$bottom-border-height: 1px;
-$border-color-selected: utils.get-color('dark');
+$border-color-selected: var(--kirby-color-border-base-loud);
+$maximum-font-size: calc(var(--kirby-spacing-s) * #{utils.$text-resize-threshold});
 
 @mixin button-reset {
   background: transparent;
@@ -26,25 +27,32 @@ $border-color-selected: utils.get-color('dark');
 
 :host {
   position: relative;
-  padding-bottom: $bottom-border-height * 2;
+  padding-bottom: calc(var(--kirby-stroke-xs) * 2);
 
   button[role='tab'] {
     @include button-reset;
 
-    color: utils.get-color('black');
+    color: var(--kirby-color-content-base);
     box-sizing: border-box; // Ensure border is not added to button height
-    padding: utils.size('s');
-    font-size: utils.font-size('n');
-    line-height: utils.line-height('m');
-    gap: utils.size('xxxs');
+    padding: var(--kirby-spacing-s);
+    font-size: min(var(--kirby-font-size-n), $maximum-font-size);
+    line-height: var(--kirby-line-height-m);
+    gap: var(--kirby-spacing-xxxs);
 
     &:focus,
     &:hover {
-      font-weight: utils.font-weight('bold');
+      font-weight: var(--kirby-font-weight-bold);
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-radius: var(--kirby-spacing-xxxs);
+      transition: box-shadow #{interaction-state.$default-transition-duration} linear;
+      box-shadow: var(--kirby-focus-ring-sm-inset);
     }
 
     &[aria-selected='true'] {
-      font-weight: utils.font-weight('bold');
+      font-weight: var(--kirby-font-weight-bold);
 
       // Selected divider
       &::before {
@@ -53,7 +61,7 @@ $border-color-selected: utils.get-color('dark');
         background-color: $border-color-selected;
         position: absolute;
         border-radius: 1px;
-        height: $bottom-border-height * 2;
+        height: calc(var(--kirby-stroke-xs) * 2);
         bottom: 0;
         z-index: 2;
       }
@@ -73,7 +81,7 @@ span[data-text] {
   &::before {
     display: block;
     content: attr(data-text);
-    font-weight: utils.font-weight('bold');
+    font-weight: var(--kirby-font-weight-bold);
     height: 0;
     overflow: hidden;
     visibility: hidden;

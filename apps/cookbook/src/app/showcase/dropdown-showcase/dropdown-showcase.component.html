@@ -85,7 +85,7 @@
 </cookbook-example-viewer>
 
 <h3>Scroll</h3>
-<p>The dropdown becomes scrollable if it contains more than 8 items.</p>
+<p>The dropdown becomes scrollable if it extends beyond the available height.</p>
 <cookbook-example-viewer [html]="scrollExample.template">
   <div class="example-frame">
     <cookbook-dropdown-example-scroll #scrollExample></cookbook-dropdown-example-scroll>
@@ -134,6 +134,27 @@
     <cookbook-dropdown-example-attention-level
       #attentionLevelExample
     ></cookbook-dropdown-example-attention-level>
+  </div>
+</cookbook-example-viewer>
+
+<h3>Undecorated</h3>
+<p>
+  To render the dropdown without a background set
+  <code>[noDecoration]="true"</code>
+</p>
+<p class="comment">
+  <em>
+    <strong>Please note:</strong>
+    The undecorated dropdown should be used with caution, since it is less recognizable as an
+    interactive element. Best suited for condensed UI - like toolbars, table cells, sentences, or
+    headers.
+  </em>
+</p>
+<cookbook-example-viewer [html]="undecoratedExample.template">
+  <div class="example-frame">
+    <cookbook-dropdown-example-undecorated
+      #undecoratedExample
+    ></cookbook-dropdown-example-undecorated>
   </div>
 </cookbook-example-viewer>
 
@@ -209,6 +230,16 @@
   or
   <code>aria-labelledby</code>
   attribute is needed to ensure screen readers announce the dropdown correctly.
+</p>
+<p>
+  Additional help text can be associated with the dropdown by setting the
+  <code>aria-describedby</code>
+  attribute on the dropdown.
+</p>
+<p>
+  The dropdown can be marked as required for assistive technologies by setting the
+  <code>aria-required</code>
+  attribute on the dropdown.
 </p>
 
 <h3>Keyboard support</h3>

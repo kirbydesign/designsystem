@@ -1,9 +1,8 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "allowSyntheticDefaultImports": true,
-    "module": "esnext",
-    "moduleResolution": "bundler"
+    "rootDir": "../../../..",
+    "allowSyntheticDefaultImports": true
   },
   "exclude": ["../**/*.spec.ts"],
   "include": ["../**/*.stories.ts", "../**/*.mdx", "*.js", "*.ts"]

@@ -21,6 +21,10 @@ export class ListHelper {
         complete: (disableLoadOnDemand: boolean) => {
           component.isLoadOnDemandEnabled = !disableLoadOnDemand;
           component._isLoading = false;
+          component._changeDetectorRef.markForCheck();
+          if (component.isLoadOnDemandEnabled) {
+            component.scrollDirective?.checkScrollPosition();
+          }
         },
       });
     }
@@ -48,6 +52,10 @@ export class ListHelper {
   }
 
   public groupStandAloneItems<T>(items: T[], standAloneProperty: string): { items: T[] }[] {
+    if (!items.length) {
+      return [];
+    }
+
     const list = items.reduce(
       (accumulator, item) => {
         const lastList = accumulator[accumulator.length - 1];

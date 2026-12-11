@@ -1,6 +1,6 @@
 import { fakeAsync, tick } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent } from '@ionic/angular';
 import { Subject } from 'rxjs';
 import { WindowRef } from '@kirbydesign/designsystem/types';
 import { createComponentFactory, Spectator } from '@ngneat/spectator';
@@ -15,7 +15,8 @@ import {
   PageProgressComponent,
   PageTitleComponent,
 } from '@kirbydesign/designsystem/page';
-import { CanDismissHelper, ModalWrapperComponent } from '@kirbydesign/designsystem/modal';
+import { CanDismissHelper } from '../modal/services/can-dismiss.helper';
+import { ModalWrapperComponent } from './modal-wrapper.component';
 import {
   DummyContentEmbeddedComponent,
   DynamicFooterEmbeddedComponent,
@@ -26,8 +27,6 @@ import {
   StaticPageProgressEmbeddedComponent,
   TitleEmbeddedComponent,
 } from './modal-wrapper.testbuilder';
-
-const { getColor } = DesignTokenHelper;
 
 describe('ModalWrapperComponent', () => {
   const createComponent = createComponentFactory({
@@ -107,10 +106,11 @@ describe('ModalWrapperComponent', () => {
         TestHelper.resetTestWindow();
       });
 
-      it('should have correct padding between content & toolbar', () => {
+      it('should have correct padding between content & toolbar', async () => {
         const ionContentToolbarElement: HTMLIonToolbarElement =
           ionContentElement.querySelector('ion-toolbar');
         expect(ionContentToolbarElement).not.toBeUndefined();
+        await TestHelper.whenReady([ionContentElement, ionContentToolbarElement]);
 
         expect(ionContentToolbarElement).toHaveComputedStyle({
           'padding-top': '0px',
@@ -147,11 +147,12 @@ describe('ModalWrapperComponent', () => {
       expect(rootElement.classList).toContain('drawer');
     });
 
-    it('should have correct font size when drawer flavor is used', () => {
+    it('should have correct font size when drawer flavor is used', async () => {
       spectator.component.config.flavor = 'drawer';
       spectator.detectChanges();
       const rootElement: HTMLElement = spectator.element;
       const title = rootElement.querySelector('ion-title');
+      await TestHelper.whenReady(title);
       expect(window.getComputedStyle(title).fontSize).toEqual(DesignTokenHelper.fontSize('n'));
     });
 
@@ -540,6 +541,63 @@ describe('ModalWrapperComponent', () => {
     });
   });
 
+  describe(`getKeyboardOverlap`, () => {
+    const elementWithDistanceFromTopOfViewport = (bottom: number): Element =>
+      ({ getBoundingClientRect: () => ({ bottom }) as DOMRect }) as Element;
+    const viewportHeight = 800;
+    const keyboardHeight = 300;
+    beforeEach(() => {
+      spectator = modalWrapperTestBuilder.build();
+      spectator.component['initialViewportHeight'] = viewportHeight;
+    });
+
+    afterEach(() => {
+      spectator.fixture.destroy();
+    });
+
+    it('should return 0 when the keyboard height is negative', () => {
+      expect(
+        spectator.component['getKeyboardOverlap'](
+          -1,
+          elementWithDistanceFromTopOfViewport(viewportHeight)
+        )
+      ).toBe(0);
+    });
+
+    it('should return the height of the keyboard when the element sits at the bottom of the viewport', () => {
+      expect(
+        spectator.component['getKeyboardOverlap'](
+          keyboardHeight,
+          elementWithDistanceFromTopOfViewport(viewportHeight)
+        )
+      ).toBe(keyboardHeight);
+    });
+
+    it('should return the residual overlap when the element is only partially covered', () => {
+      expect(
+        spectator.component['getKeyboardOverlap'](
+          keyboardHeight,
+          elementWithDistanceFromTopOfViewport(700)
+        )
+      ).toBe(200);
+    });
+
+    it('should return 0 when the element is already lifted above the keyboard by the viewport resize', () => {
+      expect(
+        spectator.component['getKeyboardOverlap'](
+          keyboardHeight,
+          elementWithDistanceFromTopOfViewport(viewportHeight - keyboardHeight - 100)
+        )
+      ).toBe(0);
+    });
+
+    it('should register the viewport height for a modal opened while another modal is open', () => {
+      const nestedSpectator = modalWrapperTestBuilder.build();
+      expect(nestedSpectator.component['initialViewportHeight']).toBe(window.innerHeight);
+      nestedSpectator.fixture.destroy();
+    });
+  });
+
   describe(`onHeaderTouchStart`, () => {
     let ionContent: HTMLIonContentElement;
     let input: HTMLInputElement;
@@ -773,9 +831,12 @@ describe('ModalWrapperComponent', () => {
         'ion-header.content-scrolled ion-toolbar'
       ) as HTMLElement;
       ionToolbarInScrolled.style.transition = 'none';
+      const borderBaseSilent = getComputedStyle(ionToolbarInScrolled)
+        .getPropertyValue('--kirby-color-border-base-silent')
+        .trim();
 
       expect(ionToolbarInScrolled).toHaveComputedStyle({
-        'border-bottom-color': getColor('medium'),
+        'border-bottom-color': borderBaseSilent,
       });
     });
   });
