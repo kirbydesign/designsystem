@@ -46,14 +46,28 @@ describe('Rich text smiley formatting', () => {
   }
 
   it.each([
-    { text: ':)', expected: '😊' },
-    { text: 'Hi :-)', expected: 'Hi 😊' },
-    { text: 'Love you <3', expected: 'Love you ❤️' },
+    { text: ':) ', expected: '😊 ' },
+    { text: 'Hi :-) there', expected: 'Hi 😊 there' },
+    { text: 'Love you <3!', expected: 'Love you ❤️!' },
+    { text: 'Hi :p ', expected: 'Hi 😛 ' },
+    { text: 'Hi :-p.', expected: 'Hi 😛.' },
+    { text: 'Hi :d,', expected: 'Hi 😃,' },
+    { text: 'Hi :-o?', expected: 'Hi 😮?' },
   ])('replaces a standalone smiley when typing "$text"', ({ text, expected }) => {
     expect(type(text)).toBe(expected);
   });
 
-  it.each(['Status:D', 'Mode:P', 'x<3'])('keeps smiley-like text when typing "%s"', (text) => {
+  it.each([
+    'Status:D ',
+    'Mode:P ',
+    'mode:p ',
+    'status:d ',
+    'x<3 ',
+    'Hi :)',
+    'Hi :drink',
+    'Hi :pris',
+    'Hi :ok',
+  ])('keeps smiley-like text when typing "%s"', (text) => {
     expect(type(text)).toBe(text);
   });
 
@@ -61,14 +75,21 @@ describe('Rich text smiley formatting', () => {
     { text: 'Great :) see you ;-)', expected: 'Great 😊 see you 😉' },
     { text: ':) :D', expected: '😊 😃' },
     { text: 'Nice :).', expected: 'Nice 😊.' },
+    { text: 'Ha :p! :d :o', expected: 'Ha 😛! 😃 😮' },
   ])('replaces standalone smileys in pasted "$text"', ({ text, expected }) => {
     expect(paste(text)).toBe(expected);
   });
 
-  it.each(['Mode:Production', 'NOTE:OK', 'x<3', 'ID:Doc', 'path a:/b', ':)x'])(
-    'keeps smiley-like text inside words in pasted "%s"',
-    (text) => {
-      expect(paste(text)).toBe(text);
-    }
-  );
+  it.each([
+    'Mode:Production',
+    'NOTE:OK',
+    'x<3',
+    'ID:Doc',
+    'path a:/b',
+    ':)x',
+    'Note:private',
+    'note:ok',
+  ])('keeps smiley-like text inside words in pasted "%s"', (text) => {
+    expect(paste(text)).toBe(text);
+  });
 });

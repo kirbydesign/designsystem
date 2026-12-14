@@ -25,18 +25,23 @@ const smileyPatterns = Object.entries(smileys).map(([shortcut, replace]) => ({
 }));
 
 const smileyStart = '(?:^|\\s)';
-const smileyEnd = '(?=[\\s.,!?]|$)';
+const smileyBoundary = '[\\s.,!?]';
+const smileyEnd = `(?=${smileyBoundary}|$)`;
 
 export const smileyFormatting = Extension.create({
   name: 'smileys',
   addInputRules() {
+    // Wait for a following space or punctuation, so typing e.g. ":drink" is left unchanged.
     return smileyPatterns.map(({ pattern, replace }) =>
-      textInputRule({ find: new RegExp(`${smileyStart}(${pattern})$`), replace })
+      textInputRule({
+        find: new RegExp(`${smileyStart}(${pattern})${smileyBoundary}$`, 'i'),
+        replace,
+      })
     );
   },
   addPasteRules() {
     return smileyPatterns.map(({ pattern, replace }) =>
-      textPasteRule({ find: new RegExp(`${smileyStart}(${pattern})${smileyEnd}`, 'g'), replace })
+      textPasteRule({ find: new RegExp(`${smileyStart}(${pattern})${smileyEnd}`, 'gi'), replace })
     );
   },
 });
