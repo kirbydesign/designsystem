@@ -28,6 +28,7 @@ export class MockDataGridPanelComponent {
   @Output() openChange = new EventEmitter<boolean>();
   @Input() showCloseButton: boolean;
   @Input() animated: boolean;
+  @Input() sticky: boolean;
 
   show() {
     // NOOP

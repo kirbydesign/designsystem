@@ -1,15 +1,17 @@
 <div class="panel">
-  @if (showCloseButton) {
-    <button
-      kirby-button
-      class="close-button"
-      attentionLevel="3"
-      size="sm"
-      [attr.aria-label]="translations.get('close')"
-      (click)="hide()"
-    >
-      <kirby-icon name="close"></kirby-icon>
-    </button>
-  }
-  <ng-content />
+  <div class="content">
+    @if (showCloseButton) {
+      <button
+        kirby-button
+        class="close-button"
+        attentionLevel="3"
+        size="sm"
+        [attr.aria-label]="translations.get('close')"
+        (click)="hide()"
+      >
+        <kirby-icon name="close"></kirby-icon>
+      </button>
+    }
+    <ng-content />
+  </div>
 </div>

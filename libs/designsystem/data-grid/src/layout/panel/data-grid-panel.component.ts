@@ -53,6 +53,14 @@ export class DataGridPanelComponent {
   @Input()
   animated = true;
 
+  /**
+   * Keeps the content in view while the page scrolls past a long grid.
+   * Experimental, to compare with the default; may become the default or be removed.
+   */
+  @HostBinding('class.sticky')
+  @Input()
+  sticky = false;
+
   @HostBinding('attr.role') readonly role = 'region';
 
   // Focusable from code only, for focus().

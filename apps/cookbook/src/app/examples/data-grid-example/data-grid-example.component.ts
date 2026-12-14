@@ -4,7 +4,9 @@ import { DataGridSortingExampleComponent } from './examples/sorting';
 import { DataGridSelectionExampleComponent } from './examples/selection';
 import { DataGridFilteringExampleComponent } from './examples/filtering';
 import { DataGridPanelExampleComponent } from './examples/panel';
+import { DataGridPanelHeightExampleComponent } from './examples/panel-height';
 import { DataGridColumnPriorityExampleComponent } from './examples/column-priority';
+import { DataGridColumnMenuExampleComponent } from './examples/column-menu';
 
 @Component({
   selector: 'cookbook-data-grid-example',
@@ -16,7 +18,9 @@ import { DataGridColumnPriorityExampleComponent } from './examples/column-priori
     DataGridSelectionExampleComponent,
     DataGridFilteringExampleComponent,
     DataGridPanelExampleComponent,
+    DataGridPanelHeightExampleComponent,
     DataGridColumnPriorityExampleComponent,
+    DataGridColumnMenuExampleComponent,
   ],
 })
 export class DataGridExampleComponent {}
