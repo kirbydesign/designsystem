@@ -32,8 +32,11 @@ kirby-x-rich-text-editor-document {
       var(--kirby-content-border-top-radius, 0) var(--kirby-content-border-bottom-radius, 0)
       var(--kirby-content-border-bottom-radius, 0);
 
-    p {
-      margin: 0 0 var(--kirby-spacing-s);
+    p,
+    h1,
+    h2,
+    h3 {
+      margin: 0;
     }
 
     li > p {
