@@ -1,1 +1,0 @@
-import{ic as at,rc as J}from"./main-NPMLGXPO.js";export{at as createGesture};
