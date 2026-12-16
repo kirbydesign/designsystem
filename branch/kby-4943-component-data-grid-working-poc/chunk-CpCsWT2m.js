@@ -1,1 +1,0 @@
-import{cc as J,lc as at}from"./main-CR4PPWTP.js";export{at as createGesture};

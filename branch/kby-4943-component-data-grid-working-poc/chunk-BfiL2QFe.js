@@ -1,0 +1,1 @@
+import{Ac as f}from"./main-GX2ETNG2.js";var n=()=>{if(f!==void 0)return f.Capacitor};export{n as t};
