@@ -7,6 +7,8 @@ export * from '@kirbydesign/designsystem/calendar';
 export * from '@kirbydesign/designsystem/card';
 export * from '@kirbydesign/designsystem/checkbox';
 export * from '@kirbydesign/designsystem/config';
+// Avoid exposing TanStack's entire API from Kirby's primary entry point.
+export { DataGridComponent } from '@kirbydesign/designsystem/data-grid';
 export * from '@kirbydesign/designsystem/data-table';
 export * from '@kirbydesign/designsystem/divider';
 export * from '@kirbydesign/designsystem/dropdown';
