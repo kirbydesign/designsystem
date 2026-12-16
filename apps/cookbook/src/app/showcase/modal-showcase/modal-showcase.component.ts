@@ -148,7 +148,7 @@ const config: ModalConfig = {
     },
     {
       name: 'cssClass',
-      description: `(Optional) Adds custom css classes to the modal. This allows for custom styling of the modal (see 'CSS Custom Properties' section).`,
+      description: `(Optional) Adds custom css classes to the modal. This allows for custom styling of the modal (see 'CSS Custom Properties' section), or placing it on a different surface, e.g. 'kirby-surface-brand' (see 'Surface' section).`,
       defaultValue: '',
       type: ['string | string[]'],
     },

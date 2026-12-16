@@ -424,6 +424,30 @@
 </p>
 <cookbook-example-viewer [ts]="advancedConfigExample.drawerCodeSnippet"></cookbook-example-viewer>
 
+<h3>Surface</h3>
+<p>
+  To render a modal on a different surface, add the surface class through
+  <code>cssClass</code>
+  in the
+  <code>ModalConfig</code>
+  , e.g.
+  <code>kirby-surface-brand</code>
+  . The modal background, text and the components inside it will follow the colors of that surface.
+  Toggle "Add custom CSS class" in the example above to see it in action.
+</p>
+<cookbook-example-viewer [ts]="advancedConfigExample.surfaceCodeSnippet"></cookbook-example-viewer>
+<p>
+  Note that a fixed
+  <code>kirby-modal-footer</code>
+  sets its own surface (raised, or base when
+  <code>themeColor</code>
+  is
+  <code>light</code>
+  ), so it will not follow the modal surface. Use
+  <code>type="inline"</code>
+  if the footer should blend in with the modal.
+</p>
+
 <h2 #alertBeforeClose>
   Show an alert before dismissing the modal
   <em>(optional)</em>

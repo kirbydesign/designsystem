@@ -25,7 +25,7 @@ const config = {
 @Component({
   selector: config.selector,
   template: config.template,
-  styleUrls: ['./badge-example-shared.scss'],
+  styleUrl: './badge-examples.shared.scss',
   imports: [ThemeColorDirective, BadgeComponent, IconComponent],
 })
 export class BadgeExampleIconComponent {

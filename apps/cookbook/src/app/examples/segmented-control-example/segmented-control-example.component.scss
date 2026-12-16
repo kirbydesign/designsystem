@@ -1,18 +1,9 @@
-@use '@kirbydesign/core/src/scss/utils';
+@use '../examples.shared';
 
 :host {
-  display: block;
-  min-height: 100%;
-  background: var(--kirby-background-color);
-  padding: var(--kirby-spacing-s);
-
-  @include utils.media('>=medium') {
-    padding: var(--kirby-spacing-l);
-  }
-
   h3 {
     font-size: var(--kirby-font-size-xs);
-    color: var(--kirby-semi-dark);
+    color: var(--kirby-color-content-base-quiet);
     text-transform: uppercase;
     margin-top: var(--kirby-spacing-xs);
     margin-bottom: var(--kirby-spacing-xxxs);

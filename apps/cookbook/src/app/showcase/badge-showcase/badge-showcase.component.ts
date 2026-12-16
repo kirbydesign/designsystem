@@ -1,14 +1,9 @@
 import { Component } from '@angular/core';
-import { DividerComponent } from '@kirbydesign/designsystem/divider';
-import { CardModule } from '@kirbydesign/designsystem/card';
-import exampleHtml from '../../examples/badge-example/badge-example.component.html' with {
-  loader: 'text',
-};
-import { BadgeExampleNumberComponent } from '../../examples/badge-example/examples/badge-example-number.component';
 import { ExampleViewerComponent } from '../../shared/example-viewer/example-viewer.component';
-import { BadgeExampleTextComponent } from '../../examples/badge-example/examples/badge-example-text.component';
-import { BadgeExampleIconComponent } from '../../examples/badge-example/examples/badge-example-icon.component';
-import { BadgeExampleSmallComponent } from '../../examples/badge-example/examples/badge-example-small.component';
+import { BadgeExampleNumberComponent } from '../../examples/badge-example/examples/number';
+import { BadgeExampleTextComponent } from '../../examples/badge-example/examples/text';
+import { BadgeExampleIconComponent } from '../../examples/badge-example/examples/icon';
+import { BadgeExampleSmallComponent } from '../../examples/badge-example/examples/small';
 import { ApiDescriptionPropertiesComponent } from '../../shared/api-description/api-description-properties/api-description-properties.component';
 import {
   ApiDescriptionProperty,
@@ -19,12 +14,11 @@ import { ImportViewerComponent } from '~/app/shared/import-code-viewer/import-co
 @Component({
   selector: 'cookbook-badge-showcase',
   templateUrl: './badge-showcase.component.html',
+  styleUrls: ['./badge-showcase.component.scss'],
   imports: [
-    DividerComponent,
-    CardModule,
-    BadgeExampleNumberComponent,
     ExampleViewerComponent,
     ImportViewerComponent,
+    BadgeExampleNumberComponent,
     BadgeExampleTextComponent,
     BadgeExampleIconComponent,
     BadgeExampleSmallComponent,
@@ -32,9 +26,6 @@ import { ImportViewerComponent } from '~/app/shared/import-code-viewer/import-co
   ],
 })
 export class BadgeShowcaseComponent {
-  exampleHtml = exampleHtml;
-  _cardHasPadding = true;
-
   _properties: ApiDescriptionProperty[] = [
     {
       name: 'themeColor',

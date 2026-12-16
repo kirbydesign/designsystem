@@ -1,9 +1,6 @@
 @use '../examples.shared';
 
 :host {
-  display: block;
-  height: 100%;
-  background: var(--kirby-background-color);
   padding: var(--kirby-spacing-m);
 
   h2 {
@@ -11,6 +8,6 @@
       margin-top: var(--kirby-spacing-l);
     }
 
-    border-bottom: 1px dotted var(--kirby-medium);
+    border-bottom: var(--kirby-stroke-xs) dotted var(--kirby-color-border-base-quiet);
   }
 }

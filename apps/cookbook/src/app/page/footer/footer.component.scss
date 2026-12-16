@@ -1,6 +1,7 @@
 :host {
   grid-area: footer;
-  background-color: var(--kirby-white);
+  background-color: var(--kirby-color-fill-raised);
+  color: var(--kirby-color-content-raised);
   text-align: center;
   padding: var(--kirby-spacing-xl) 0;
 
