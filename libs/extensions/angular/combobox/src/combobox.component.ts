@@ -17,8 +17,8 @@ import {
   Renderer2,
   RendererStyleFlags2,
   signal,
-  untracked,
   TemplateRef,
+  untracked,
   ViewChild,
   ViewChildren,
 } from '@angular/core';
@@ -577,7 +577,7 @@ export class ComboboxComponent
   }
 
   public ngOnDestroy(): void {
-    cancelAnimationFrame(this.searchResultsRafId);
+    this.cancelPendingSearchResultsFrame();
     clearTimeout(this._announceTimeout);
     this.unlistenAllSlottedItems();
     this.unobserveResize();
@@ -745,6 +745,13 @@ export class ComboboxComponent
   private searchResultsAreEmpty = true;
   private searchResultsRafId: number | undefined;
 
+  private cancelPendingSearchResultsFrame(): void {
+    if (this.searchResultsRafId !== undefined) {
+      cancelAnimationFrame(this.searchResultsRafId);
+      this.searchResultsRafId = undefined;
+    }
+  }
+
   // Input setters run in the parent's reactive context, so signal reads are untracked.
   private handleSearchResultsChanged(): void {
     untracked(() => {
@@ -763,7 +770,7 @@ export class ComboboxComponent
       }
 
       if (searchResultsWereEmpty && searchItems.length > 0 && this.isOpen) {
-        cancelAnimationFrame(this.searchResultsRafId);
+        this.cancelPendingSearchResultsFrame();
         this.searchResultsRafId = requestAnimationFrame(() => {
           this._virtualScrollViewport?.checkViewportSize();
           this._virtualScrollViewport?.scrollToIndex(0);
