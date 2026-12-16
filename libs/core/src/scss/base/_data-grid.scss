@@ -10,6 +10,12 @@ kirby-data-grid {
     max-width: 100%;
   }
 
+  // .kirby-table leaves it out, because a table usually ends at an edge. The grid's extra height
+  // can leave empty space below the rows; data-grid.component.scss handles the edge case.
+  table.kirby-table tbody tr:last-child {
+    border-bottom: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
+  }
+
   // Temporary until the design for selected rows is ready.
   tr.selected {
     background-color: var(--kirby-color-fill-base-active);

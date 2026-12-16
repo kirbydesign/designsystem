@@ -1,4 +1,4 @@
-import { Component, computed, Input, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { ColumnDef, FlexRender, injectTable, tableFeatures } from '@tanstack/angular-table';
 
 import { ButtonComponent } from '@kirbydesign/designsystem/button';
@@ -54,7 +54,7 @@ const activityLog = Array.from({ length: 25 }, (_, index) => ({
 
 const config = {
   selector: 'cookbook-data-grid-panel-height-example',
-  template: `<kirby-card [class.sticky-panel]="sticky">
+  template: `<kirby-card>
   <kirby-data-grid [table]="table" label="Payments">
     <kirby-data-grid-toolbar>
       <kirby-segmented-control
@@ -92,12 +92,7 @@ const config = {
         }
       </tbody>
     </table>
-    <kirby-data-grid-panel
-      #panel
-      label="Activity log"
-      [showCloseButton]="true"
-      [sticky]="sticky"
-    >
+    <kirby-data-grid-panel #panel label="Activity log" [showCloseButton]="true">
       <h3>Activity log</h3>
       <ol>
         @for (entry of activityLog; track entry.id) {
@@ -112,16 +107,10 @@ const config = {
 @Component({
   selector: config.selector,
   template: config.template,
-  // The minimum height keeps room for the panel when a filter leaves few rows. The card clips
-  // with \`hidden\`, which makes sticky content stick to the card instead of the page; \`clip\`
-  // clips the same way without that.
+  // The minimum height keeps room for the panel when a filter leaves few rows.
   styles: `
     kirby-data-grid {
       --kirby-data-grid-min-height: 400px;
-    }
-
-    kirby-card.sticky-panel {
-      overflow: clip;
     }
   `,
   imports: [
@@ -144,8 +133,6 @@ export class DataGridPanelHeightExampleComponent {
   readonly statusItems = statusItems;
   readonly activityLog = activityLog;
 
-  @Input() sticky = false;
-
   readonly status = signal<string>(ALL);
 
   readonly payments = computed(() =>
@@ -163,11 +150,5 @@ export class DataGridPanelHeightExampleComponent {
 
   dataSnippet = `kirby-data-grid {
   --kirby-data-grid-min-height: 400px;
-}
-
-// Only with [sticky]="true": the card's overflow: hidden would make the content
-// stick to the card instead of the page.
-kirby-card {
-  overflow: clip;
 }`;
 }

@@ -163,40 +163,12 @@
     custom property, so the grid and the panel keep their height when a filter leaves few rows. The
     extra height goes to the table area, and the footer stays at the bottom.
   </p>
-  <p>
-    The two examples below are for comparison. Open the activity log with "All" selected, scroll the
-    page down past the grid, then filter to "Rejected".
-  </p>
-  <h3>Default</h3>
-  <p>The panel's content starts at the top of the grid and scrolls inside the panel.</p>
   <cookbook-example-viewer
     [html]="dataGridPanelHeightExample.template"
     [ts]="dataGridPanelHeightExample.dataSnippet"
   >
     <cookbook-data-grid-panel-height-example
       #dataGridPanelHeightExample
-    ></cookbook-data-grid-panel-height-example>
-  </cookbook-example-viewer>
-
-  <h3>Sticky content (experimental)</h3>
-  <p>
-    With
-    <code>[sticky]="true"</code>
-    the panel's content sticks to the top of the page while the page scrolls past a long grid, and
-    is at most one screen tall. Sticky content can't stick to the page inside a card, because the
-    card clips with
-    <code>overflow: hidden</code>
-    ; the example sets
-    <code>overflow: clip</code>
-    on the card.
-  </p>
-  <cookbook-example-viewer
-    [html]="dataGridPanelHeightStickyExample.template"
-    [ts]="dataGridPanelHeightStickyExample.dataSnippet"
-  >
-    <cookbook-data-grid-panel-height-example
-      #dataGridPanelHeightStickyExample
-      [sticky]="true"
     ></cookbook-data-grid-panel-height-example>
   </cookbook-example-viewer>
 

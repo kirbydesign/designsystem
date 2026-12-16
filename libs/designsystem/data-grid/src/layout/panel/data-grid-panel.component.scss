@@ -7,10 +7,7 @@
   position: relative;
   flex: 0 0 auto;
   width: 0;
-
-  // `clip` rather than `hidden`, so the panel isn't a scroll container that sticky content
-  // would stick to instead of the page.
-  overflow: clip;
+  overflow: hidden;
   visibility: hidden;
   outline: none;
 
@@ -51,31 +48,12 @@
   width: var(--kirby-data-grid-panel-width);
   box-sizing: border-box;
   overflow: auto;
+  padding: var(--kirby-spacing-s);
   border-inline-start: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
   transform: translateX(100%);
 
   :host(.open) & {
     transform: none;
-  }
-}
-
-.content {
-  padding: var(--kirby-spacing-s);
-}
-
-// The content sticks to the top of the page's scroll area and is at most one screen tall, so on
-// a long grid it stays in view instead of starting at the grid's top.
-:host(.sticky) {
-  .panel {
-    overflow: visible;
-  }
-
-  .content {
-    position: sticky;
-    inset-block-start: 0;
-    box-sizing: border-box;
-    max-height: min(100%, 100dvh);
-    overflow: auto;
   }
 }
 

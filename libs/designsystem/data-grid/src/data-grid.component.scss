@@ -18,9 +18,13 @@
 }
 
 // Only the table scrolls, so the toolbar and footer stay in place.
+// The last row has a bottom border, so it is closed off above any extra height. Overlapping what
+// follows by that border keeps it from doubling up when there is no extra height: the footer's
+// top border covers it, and a card's edge clips it.
 .table-scroll {
   flex: 1 1 auto;
   overflow: auto;
+  margin-block-end: calc(-1 * var(--kirby-stroke-xs));
 }
 
 // 1rem wide, so the grid can convert column widths in rem to pixels.
