@@ -54,7 +54,6 @@ button {
   border: none;
   border-radius: var(--kirby-border-radius-circle);
   margin: 0;
-  color: var(--kirby-black);
   cursor: pointer;
 
   @each $color in $_icon-color-examples {

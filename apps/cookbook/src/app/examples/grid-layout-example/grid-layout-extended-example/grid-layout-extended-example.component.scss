@@ -92,8 +92,8 @@ main {
 /* Extra Color Bonanza */
 .debug {
   kirby-card {
-    --kirby-card-main-background-color: var(--kirby-white-contrast);
-    --kirby-card-main-color: var(--kirby-white);
+    --kirby-card-main-background-color: var(--kirby-color-fill-brand-loud);
+    --kirby-card-main-color: var(--kirby-color-content-brand-loud);
   }
 
   h1,
