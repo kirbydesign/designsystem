@@ -17,6 +17,7 @@ import {
   Renderer2,
   RendererStyleFlags2,
   signal,
+  untracked,
   TemplateRef,
   ViewChild,
   ViewChildren,
@@ -148,16 +149,15 @@ export class ComboboxComponent
 
   public readonly _liveRegionText = signal('');
 
+  private readonly itemTextPropertyState = signal('text');
+
   /**
    * The name of the property to use as the display text for each item.
    */
-  private readonly itemTextPropertyState = signal('text');
-
   @Input()
   public set itemTextProperty(value: string) {
-    const searchResultsWereEmpty = this.searchItems().length === 0;
     this.itemTextPropertyState.set(value);
-    this.handleSearchResultsChanged(searchResultsWereEmpty);
+    this.handleSearchResultsChanged();
   }
 
   public get itemTextProperty(): string {
@@ -248,9 +248,8 @@ export class ComboboxComponent
    */
   @Input()
   public set searchFunction(value: SearchFunction) {
-    const searchResultsWereEmpty = this.searchItems().length === 0;
     this.searchFunctionState.set(value);
-    this.handleSearchResultsChanged(searchResultsWereEmpty);
+    this.handleSearchResultsChanged();
   }
 
   public get searchFunction(): SearchFunction {
@@ -264,22 +263,21 @@ export class ComboboxComponent
   protected readonly searchItems = computed(() => {
     const searchTerm = this.searchTerm();
     const items = this.itemsState();
-    return searchTerm ? this.searchFunctionState()(searchTerm, items) : items;
+    const searchFunction = this.searchFunctionState();
+    return searchTerm ? untracked(() => searchFunction(searchTerm, items)) : items;
   });
-
-  @Input()
-  get items(): unknown[] {
-    return this.itemsState();
-  }
 
   /**
    * The list of items to display in the dropdown.
-   * @param value
    */
+  @Input()
   public set items(value: unknown[]) {
-    const searchResultsWereEmpty = this.searchItems().length === 0;
     this.itemsState.set(value ?? []);
-    this.handleSearchResultsChanged(searchResultsWereEmpty);
+    this.handleSearchResultsChanged();
+  }
+
+  public get items(): unknown[] {
+    return this.itemsState();
   }
 
   private readonly selectedItemState = signal<unknown>(undefined);
@@ -579,6 +577,8 @@ export class ComboboxComponent
   }
 
   public ngOnDestroy(): void {
+    cancelAnimationFrame(this.searchResultsRafId);
+    clearTimeout(this._announceTimeout);
     this.unlistenAllSlottedItems();
     this.unobserveResize();
   }
@@ -729,9 +729,8 @@ export class ComboboxComponent
   }
 
   private updateSearchResults(inputValue: string): void {
-    const searchResultsWereEmpty = this.searchItems().length === 0;
     this.searchTerm.set(inputValue);
-    this.handleSearchResultsChanged(searchResultsWereEmpty);
+    this.handleSearchResultsChanged();
   }
 
   private resetSearchTerm(): void {
@@ -739,30 +738,38 @@ export class ComboboxComponent
       return;
     }
 
-    const searchResultsWereEmpty = this.searchItems().length === 0;
     this.searchTerm.set('');
-    this.handleSearchResultsChanged(searchResultsWereEmpty);
+    this.handleSearchResultsChanged();
   }
 
-  private handleSearchResultsChanged(searchResultsWereEmpty: boolean): void {
-    const searchItems = this.searchItems();
-    const searchTerm = this.searchTerm();
+  private searchResultsAreEmpty = true;
+  private searchResultsRafId: number | undefined;
 
-    if (searchTerm && searchItems.length > 0) {
-      this.focusedItem = searchItems[0];
-      this._virtualScrollViewport?.scrollToIndex(0);
-    }
+  // Input setters run in the parent's reactive context, so signal reads are untracked.
+  private handleSearchResultsChanged(): void {
+    untracked(() => {
+      const searchItems = this.searchItems();
+      const searchTerm = this.searchTerm();
+      const searchResultsWereEmpty = this.searchResultsAreEmpty;
+      this.searchResultsAreEmpty = searchItems.length === 0;
 
-    if (searchTerm && searchItems.length === 0) {
-      this.announce(this.noSearchResultsText);
-    }
-
-    if (searchResultsWereEmpty && searchItems.length > 0 && this.isOpen) {
-      requestAnimationFrame(() => {
-        this._virtualScrollViewport?.checkViewportSize();
+      if (searchTerm && searchItems.length > 0) {
+        this.focusedItem = searchItems[0];
         this._virtualScrollViewport?.scrollToIndex(0);
-      });
-    }
+      }
+
+      if (searchTerm && searchItems.length === 0) {
+        this.announce(this.noSearchResultsText);
+      }
+
+      if (searchResultsWereEmpty && searchItems.length > 0 && this.isOpen) {
+        cancelAnimationFrame(this.searchResultsRafId);
+        this.searchResultsRafId = requestAnimationFrame(() => {
+          this._virtualScrollViewport?.checkViewportSize();
+          this._virtualScrollViewport?.scrollToIndex(0);
+        });
+      }
+    });
   }
 
   protected onPopoverWillHide() {

@@ -689,6 +689,17 @@ describe('Combobox', () => {
       const kirbyItems = document.querySelectorAll('kirby-item');
       expect(kirbyItems.length).toBe(1);
     }));
+
+    it('re-filters when searchFunction changes while a search term is active', fakeAsync(() => {
+      inputElement.click();
+      spectator.typeInElement('Item 5', inputElement);
+      spectator.detectChanges();
+
+      spectator.component.searchFunction = () => [items20[0]];
+      spectator.detectChanges();
+
+      expect(document.querySelectorAll('kirby-item').length).toBe(1);
+    }));
   });
 
   describe('aria attributes', () => {
