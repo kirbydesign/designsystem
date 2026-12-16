@@ -1,1 +1,0 @@
-import{dc as J,fc as at}from"./main-GX2ETNG2.js";export{at as createGesture};

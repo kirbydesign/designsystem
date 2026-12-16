@@ -1,1 +1,0 @@
-import{t as b}from"./main-GX2ETNG2.js";export{b as mdTransitionAnimation};

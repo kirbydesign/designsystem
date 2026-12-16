@@ -1,1 +1,0 @@
-import{Q as u,c as I}from"./main-GX2ETNG2.js";export{I as createGesture};

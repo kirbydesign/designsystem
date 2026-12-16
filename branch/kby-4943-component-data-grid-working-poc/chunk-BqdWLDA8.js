@@ -1,0 +1,1 @@
+import{dc as J,fc as at}from"./main-X44UA7FB.js";export{at as createGesture};
