@@ -85,6 +85,14 @@ showModal() {
 private onSupplementaryActionSelect() {
   console.log('Supplementary action selected');
 }`,
+  surfaceCodeSnippet: `showModal() {
+  const config: ModalConfig = {
+    flavor: 'modal',
+    component: YourEmbeddedModalComponent,
+    cssClass: 'kirby-surface-brand',
+  };
+  this.modalController.showModal(config);
+}`,
   showCompactCodeSnippet: `showCompact() {
   const config: ModalConfig = {
     flavor: 'compact',
@@ -202,6 +210,7 @@ export class ModalExampleAdvancedComponent {
   ].join('\n\n');
   static readonly showModalCodeSnippet = config.showModalCodeSnippet;
   static readonly drawerCodeSnippet = config.drawerCodeSnippet;
+  static readonly surfaceCodeSnippet = config.surfaceCodeSnippet;
   static readonly callbackCodeSnippet = config.callbackCodeSnippet;
   static readonly callbackWithDataCodeSnippet = config.callbackWithDataCodeSnippet;
   static readonly didPresentCodeSnippet = config.didPresentCodeSnippet;
@@ -252,7 +261,7 @@ export class ModalExampleAdvancedComponent {
       collapseTitle: this.collapseTitle,
       component: EmbeddedModalExampleComponent,
       interactWithBackground: this.interactWithBackground,
-      cssClass: this.customCssClass ? ['my-custom-modal-class', 'kirby-surface-brand'] : [],
+      cssClass: this.customCssClass ? ['kirby-surface-brand'] : [],
       componentProps: {
         title,
         subtitle: 'Hello from the first embedded example component!',

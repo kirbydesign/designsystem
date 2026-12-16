@@ -30,13 +30,6 @@ code:not([class*='language-']) {
   padding: var(--kirby-spacing-xxxxs) var(--kirby-spacing-xxxs);
 }
 
-.my-custom-modal-class {
-  --kirby-modal-background: var(--kirby-black);
-  --kirby-modal-color: var(--kirby-black-contrast);
-  --kirby-modal-footer-background: var(--kirby-dark);
-  --kirby-modal-footer-color: var(--kirby-dark-contrast);
-}
-
 .comment {
   font-style: italic;
   color: var(--kirby-color-content-base-quiet);
