@@ -1,0 +1,7 @@
+<kirby-checkbox
+  size="xs"
+  [attr.aria-label]="accessibleName"
+  [checked]="row.getIsSelected()"
+  [disabled]="!row.getCanSelect()"
+  (checkedChange)="row.toggleSelected($event)"
+></kirby-checkbox>

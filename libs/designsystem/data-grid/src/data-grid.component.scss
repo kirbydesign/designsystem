@@ -1,0 +1,37 @@
+// The toolbar, table and footer share the width with an optional side panel.
+// The minimum height keeps the grid, and the panel, from shrinking when a filter leaves few rows.
+:host {
+  display: flex;
+  min-height: var(--kirby-data-grid-min-height, auto);
+}
+
+// A column, so the table area takes the extra height and the footer stays at the bottom.
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+
+  // Content that still can't shrink is cut off at the panel instead of showing under it.
+  // `clip` rather than `hidden`, so .main doesn't become a scroll container.
+  overflow-x: clip;
+}
+
+// Only the table scrolls, so the toolbar and footer stay in place.
+// The last row has a bottom border, so it is closed off above any extra height. Overlapping what
+// follows by that border keeps it from doubling up when there is no extra height: the footer's
+// top border covers it, and a card's edge clips it.
+.table-scroll {
+  flex: 1 1 auto;
+  overflow: auto;
+  margin-block-end: calc(-1 * var(--kirby-stroke-xs));
+}
+
+// 1rem wide, so the grid can convert column widths in rem to pixels.
+.rem-probe {
+  position: absolute;
+  width: 1rem;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

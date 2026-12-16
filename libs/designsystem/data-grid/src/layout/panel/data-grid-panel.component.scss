@@ -1,0 +1,64 @@
+// The grid narrows in one step, so the table is laid out once instead of every frame; only the
+// panel slides, with a transform. Opening takes the full width at once and slides in; closing
+// slides out and gives the width back when the slide has finished.
+:host {
+  --kirby-data-grid-panel-width: 360px;
+
+  position: relative;
+  flex: 0 0 auto;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+  outline: none;
+
+  &.open {
+    width: var(--kirby-data-grid-panel-width);
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(.animated) {
+    transition:
+      width 0s linear var(--kirby-transition-duration-quick),
+      visibility 0s linear var(--kirby-transition-duration-quick);
+
+    .panel {
+      transition: transform var(--kirby-transition-duration-quick)
+        var(--kirby-transition-easing-exit);
+    }
+  }
+
+  :host(.animated.open) {
+    transition: none;
+
+    .panel {
+      transition: transform var(--kirby-transition-duration-quick)
+        var(--kirby-transition-easing-enter);
+    }
+  }
+}
+
+// Absolutely positioned, so the panel follows the grid's height and scrolls its own content
+// instead of making the grid taller.
+.panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--kirby-data-grid-panel-width);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: var(--kirby-spacing-s);
+  border-inline-start: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-quiet);
+  transform: translateX(100%);
+
+  :host(.open) & {
+    transform: none;
+  }
+}
+
+// Floated, so the content's first lines flow around it instead of under it.
+.close-button {
+  float: inline-end;
+  margin: 0;
+}

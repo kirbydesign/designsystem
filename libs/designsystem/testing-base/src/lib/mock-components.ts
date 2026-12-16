@@ -13,6 +13,11 @@ import { MockChartComponent } from './components/mock.chart.component';
 import { MockBaseChartComponent } from './components/mock.base-chart.component';
 import { MockStockChartComponent } from './components/mock.stock-chart.component';
 import { MockCheckboxComponent } from './components/mock.checkbox.component';
+import { MockDataGridComponent } from './components/mock.data-grid.component';
+import { MockDataGridFooterComponent } from './components/mock.data-grid-footer.component';
+import { MockDataGridToolbarComponent } from './components/mock.data-grid-toolbar.component';
+import { MockDataGridPanelComponent } from './components/mock.data-grid-panel.component';
+import { MockDataGridHeaderCellComponent } from './components/mock.data-grid-header-cell.component';
 import { MockTableSortableComponent } from './components/mock.sortable.component';
 import { MockDividerComponent } from './components/mock.divider.component';
 import { MockDropdownComponent } from './components/mock.dropdown.component';
@@ -98,6 +103,11 @@ export const MOCK_COMPONENTS = [
   MockBaseChartComponent,
   MockStockChartComponent,
   MockCheckboxComponent,
+  MockDataGridComponent,
+  MockDataGridFooterComponent,
+  MockDataGridToolbarComponent,
+  MockDataGridPanelComponent,
+  MockDataGridHeaderCellComponent,
   MockTableSortableComponent,
   MockDividerComponent,
   MockDropdownComponent,

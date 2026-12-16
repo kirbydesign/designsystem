@@ -1,0 +1,11 @@
+// The host covers the whole selection cell, so a click anywhere in the cell can toggle the
+// checkbox. kirby-checkbox's invisible label is positioned over the box and still catches
+// clicks; in this narrow cell its text wraps, so it is clipped to the cell.
+:host {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
