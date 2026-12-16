@@ -1,0 +1,1 @@
+import{Sc as f}from"./main-Z3QO6E3E.js";var n=()=>{if(f!==void 0)return f.Capacitor};export{n as t};

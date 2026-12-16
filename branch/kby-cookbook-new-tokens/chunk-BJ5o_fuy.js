@@ -1,1 +1,0 @@
-import{ic as at,rc as J}from"./main-SBS46T5E.js";export{at as createGesture};
