@@ -44,6 +44,52 @@ Use `inputFormatting: ['markdown', 'smileys']` and `pasteFormatting: ['markdown'
 
 Place the editor in a `kirby-card` for background, rounded corners and elevation. Use the card's `variant` to choose a surface. Without a card, the editor is transparent and inherits the surrounding surface.
 
+### Send button
+
+To add a Send button, place it in a `kirby-card-footer` after the editor. Import `ButtonComponent` and `CardFooterComponent` in your component:
+
+```ts
+import { ButtonComponent } from '@kirbydesign/designsystem/button';
+import { CardFooterComponent } from '@kirbydesign/designsystem/card';
+```
+
+```html
+<kirby-card>
+  <kirby-x-rich-text-editor [(value)]="message" [config]="config" />
+  <kirby-card-footer>
+    <button kirby-button (click)="send()">Send</button>
+  </kirby-card-footer>
+</kirby-card>
+```
+
+### Attach button
+
+To add an attach button, place it in a `kirby-card-footer` after the editor. Import `ButtonComponent`, `CardFooterComponent` and `IconComponent` in your component:
+
+```ts
+import { ButtonComponent } from '@kirbydesign/designsystem/button';
+import { CardFooterComponent } from '@kirbydesign/designsystem/card';
+import { IconComponent } from '@kirbydesign/designsystem/icon';
+```
+
+```html
+<kirby-card>
+  <kirby-x-rich-text-editor [(value)]="message" [config]="config" />
+  <kirby-card-footer>
+    <button
+      kirby-button
+      size="sm"
+      [noDecoration]="true"
+      aria-label="Attach file"
+      title="Attach file"
+      (click)="openFilePicker()"
+    >
+      <kirby-icon name="attach" size="sm" />
+    </button>
+  </kirby-card-footer>
+</kirby-card>
+```
+
 For installation and setup, see [Using Kirby Extensions](../README.md#using-kirby-extensions).
 
 ## Documentation

@@ -8,7 +8,8 @@ import {
 } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ButtonComponent } from '@kirbydesign/designsystem/button';
-import { CardComponent } from '@kirbydesign/designsystem/card';
+import { CardComponent, CardFooterComponent } from '@kirbydesign/designsystem/card';
+import { IconComponent } from '@kirbydesign/designsystem/icon';
 import {
   RichTextEditorComponent,
   RichTextEditorConfig,
@@ -100,7 +101,13 @@ const meta: Meta<EditorStoryArgs> = {
   component: RichTextEditorComponent,
   decorators: [
     moduleMetadata({
-      imports: [ButtonComponent, CardComponent, FocusOnEntryExampleComponent],
+      imports: [
+        ButtonComponent,
+        CardComponent,
+        CardFooterComponent,
+        IconComponent,
+        FocusOnEntryExampleComponent,
+      ],
     }),
   ],
   parameters: {
@@ -169,6 +176,52 @@ Omit either property or use [] to disable its rules; toolbar controls and keyboa
 | \`smileys\` | Converts \`:-)\` \`:)\`, \`:-(\` \`:(\`, \`:-D\` \`:D\`, \`;-)\` \`;)\`, \`:-P\` \`:P\`, \`:-O\` \`:O\`, \`<3\`, \`:-/\` and \`>:\\|\` into emoji when typed at the start of a line or after a space, once followed by a space or punctuation. Letters are case-insensitive, so \`:p\` also works. | The same shortcuts become emoji when they stand alone; text such as \`Mode:Production\` is left unchanged. |
 
 Paste rules do not control preservation of formatting from copied HTML.
+
+## Send button
+
+To add a Send button, place it in a kirby-card-footer after the editor. Import ButtonComponent and CardFooterComponent in your component:
+
+\`\`\`ts
+import { ButtonComponent } from '@kirbydesign/designsystem/button';
+import { CardFooterComponent } from '@kirbydesign/designsystem/card';
+\`\`\`
+
+\`\`\`html
+<kirby-card>
+  <kirby-x-rich-text-editor [(value)]="message" [config]="config" />
+  <kirby-card-footer>
+    <button kirby-button (click)="send()">Send</button>
+  </kirby-card-footer>
+</kirby-card>
+\`\`\`
+
+## Attach button
+
+To add an attach button, place it in a kirby-card-footer after the editor. Import ButtonComponent, CardFooterComponent and IconComponent in your component:
+
+\`\`\`ts
+import { ButtonComponent } from '@kirbydesign/designsystem/button';
+import { CardFooterComponent } from '@kirbydesign/designsystem/card';
+import { IconComponent } from '@kirbydesign/designsystem/icon';
+\`\`\`
+
+\`\`\`html
+<kirby-card>
+  <kirby-x-rich-text-editor [(value)]="message" [config]="config" />
+  <kirby-card-footer>
+    <button
+      kirby-button
+      size="sm"
+      [noDecoration]="true"
+      aria-label="Attach file"
+      title="Attach file"
+      (click)="openFilePicker()"
+    >
+      <kirby-icon name="attach" size="sm" />
+    </button>
+  </kirby-card-footer>
+</kirby-card>
+\`\`\`
 
 ## CSS custom properties
 
@@ -397,6 +450,221 @@ export const CustomHeight: Story = {
   }),
 };
 
+export const WithSendButton: Story = {
+  args: { value: '', labels: { editor: 'Message', placeholder: 'Write a message...' } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Place a send button in a kirby-card-footer after the editor. The card owns the layout; the editor needs no extra API.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      ...args,
+      sent: '',
+      hint: '',
+      send(this: { value: string; sent: string; hint: string }, editor: RichTextEditorComponent) {
+        if (editor.state()?.empty) {
+          this.sent = '';
+          this.hint = 'Write a message before sending.';
+          return;
+        }
+        this.sent = this.value;
+        this.hint = '';
+        this.value = '';
+      },
+    },
+    template: `
+      <kirby-card>
+        <kirby-x-rich-text-editor
+          #editor
+          ${argsToTemplate(args, { exclude: ['value', 'valueChange'] })}
+          [(value)]="value"
+          (valueChange)="hint = ''"
+        />
+        <kirby-card-footer>
+          <div style="display: flex; align-items: center; gap: var(--kirby-spacing-xs)">
+            <span role="status" style="flex: 1">{{ hint }}</span>
+            <button kirby-button size="sm" (click)="send(editor)">Send</button>
+          </div>
+        </kirby-card-footer>
+      </kirby-card>
+      @if (sent) {
+        <h3>Sent HTML</h3>
+        <pre style="white-space: pre-wrap; overflow-wrap: anywhere">{{ sent }}</pre>
+      }
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const textbox = await canvas.findByRole('textbox', { name: 'Message' });
+    const send = canvas.getByRole('button', { name: 'Send' });
+    const status = canvas.getByRole('status');
+    await userEvent.type(textbox, 'Oops');
+    await userEvent.keyboard('{Backspace>4/}');
+    await userEvent.click(send);
+    await waitFor(() => expect(status).toHaveTextContent('Write a message before sending.'));
+    await expect(canvasElement.querySelector('pre')).toBeNull();
+    await userEvent.type(textbox, 'Hello');
+    await userEvent.tab();
+    await expect(send).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(textbox.textContent).toBe(''));
+    await expect(canvasElement.querySelector('pre')).toHaveTextContent('<p>Hello</p>');
+    await expect(status.textContent).toBe('');
+    send.blur();
+  },
+};
+
+export const WithAttachButton: Story = {
+  args: { value: '', labels: { editor: 'Message', placeholder: 'Write a message...' } },
+  parameters: {
+    docs: {
+      description: {
+        story: `Place an attach button in a kirby-card-footer after the editor, so the toolbar stays for text formatting.
+Your application handles the click; this example opens a file picker and lists the selected files.`,
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      ...args,
+      files: [] as string[],
+      attach(this: { files: string[] }, input: HTMLInputElement) {
+        this.files = Array.from(input.files ?? [], (file) => file.name);
+      },
+    },
+    template: `
+      <kirby-card>
+        <kirby-x-rich-text-editor
+          ${argsToTemplate(args, { exclude: ['value', 'valueChange'] })}
+          [(value)]="value"
+        />
+        <kirby-card-footer>
+          <div style="display: flex; align-items: center; gap: var(--kirby-spacing-xs)">
+            <span style="flex: 1">{{ files.join(', ') }}</span>
+            <button
+              kirby-button
+              size="sm"
+              [noDecoration]="true"
+              aria-label="Attach file"
+              title="Attach file"
+              (click)="fileInput.click()"
+            >
+              <kirby-icon name="attach" size="sm" />
+            </button>
+          </div>
+        </kirby-card-footer>
+      </kirby-card>
+      <input #fileInput type="file" multiple hidden (change)="attach(fileInput)" />
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const footer = canvas.getByRole('contentinfo');
+    const attach = within(footer).getByRole('button', { name: 'Attach file' });
+    const toolbar = canvas.getByRole('group', { name: 'Text formatting' });
+    await expect(within(toolbar).queryByRole('button', { name: 'Attach file' })).toBeNull();
+    const textbox = await canvas.findByRole('textbox', { name: 'Message' });
+    await userEvent.click(textbox);
+    await userEvent.tab();
+    await expect(attach).toHaveFocus();
+    attach.blur();
+  },
+};
+
+export const WithAttachAndSendButtons: Story = {
+  args: { value: '', labels: { editor: 'Message', placeholder: 'Write a message...' } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Combine attach and send buttons in the same kirby-card-footer. Attached files are sent together with the message.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      ...args,
+      files: [] as string[],
+      sent: '',
+      sentFiles: [] as string[],
+      hint: '',
+      attach(this: { files: string[]; hint: string }, input: HTMLInputElement) {
+        this.files = Array.from(input.files ?? [], (file) => file.name);
+        this.hint = '';
+        input.value = '';
+      },
+      send(
+        this: { value: string; files: string[]; sent: string; sentFiles: string[]; hint: string },
+        editor: RichTextEditorComponent
+      ) {
+        if (editor.state()?.empty) {
+          this.sent = '';
+          this.sentFiles = [];
+          this.hint = 'Write a message before sending.';
+          return;
+        }
+        this.sent = this.value;
+        this.sentFiles = this.files;
+        this.hint = '';
+        this.value = '';
+        this.files = [];
+      },
+    },
+    template: `
+      <kirby-card>
+        <kirby-x-rich-text-editor
+          #editor
+          ${argsToTemplate(args, { exclude: ['value', 'valueChange'] })}
+          [(value)]="value"
+          (valueChange)="hint = ''"
+        />
+        <kirby-card-footer>
+          <div style="display: flex; align-items: center; gap: var(--kirby-spacing-xs)">
+            <span role="status" style="flex: 1">{{ hint || files.join(', ') }}</span>
+            <button
+              kirby-button
+              size="sm"
+              [noDecoration]="true"
+              aria-label="Attach file"
+              title="Attach file"
+              (click)="fileInput.click()"
+            >
+              <kirby-icon name="attach" size="sm" />
+            </button>
+            <button kirby-button size="sm" (click)="send(editor)">Send</button>
+          </div>
+        </kirby-card-footer>
+      </kirby-card>
+      <input #fileInput type="file" multiple hidden (change)="attach(fileInput)" />
+      @if (sent) {
+        <h3>Sent HTML</h3>
+        <pre style="white-space: pre-wrap; overflow-wrap: anywhere">{{ sent }}</pre>
+        @if (sentFiles.length) {
+          <h3>Sent files</h3>
+          <p>{{ sentFiles.join(', ') }}</p>
+        }
+      }
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const footer = canvas.getByRole('contentinfo');
+    const attach = within(footer).getByRole('button', { name: 'Attach file' });
+    const send = within(footer).getByRole('button', { name: 'Send' });
+    const textbox = await canvas.findByRole('textbox', { name: 'Message' });
+    await userEvent.click(textbox);
+    await userEvent.tab();
+    await expect(attach).toHaveFocus();
+    await userEvent.tab();
+    await expect(send).toHaveFocus();
+    send.blur();
+  },
+};
+
 export const CustomLabels: Story = {
   args: { labels: danishLabels, config: { toolbarItems: danishToolbarItems } },
   parameters: {
@@ -436,7 +704,7 @@ export const CustomInputRules: Story = {
   },
   play: async ({ canvasElement }) => {
     const editor = within(canvasElement).getByRole('textbox');
-    await userEvent.type(editor, '**bold** :)');
+    await userEvent.type(editor, '**bold** :) ');
     await expect(editor.querySelector('strong')).toHaveTextContent('bold');
     await expect(editor).toHaveTextContent('😊');
   },
