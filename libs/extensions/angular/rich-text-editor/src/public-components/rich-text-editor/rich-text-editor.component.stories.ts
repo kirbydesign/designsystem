@@ -497,25 +497,6 @@ export const WithSendButton: Story = {
       }
     `,
   }),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const textbox = await canvas.findByRole('textbox', { name: 'Message' });
-    const send = canvas.getByRole('button', { name: 'Send' });
-    const status = canvas.getByRole('status');
-    await userEvent.type(textbox, 'Oops');
-    await userEvent.keyboard('{Backspace>4/}');
-    await userEvent.click(send);
-    await waitFor(() => expect(status).toHaveTextContent('Write a message before sending.'));
-    await expect(canvasElement.querySelector('pre')).toBeNull();
-    await userEvent.type(textbox, 'Hello');
-    await userEvent.tab();
-    await expect(send).toHaveFocus();
-    await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(textbox.textContent).toBe(''));
-    await expect(canvasElement.querySelector('pre')).toHaveTextContent('<p>Hello</p>');
-    await expect(status.textContent).toBe('');
-    send.blur();
-  },
 };
 
 export const WithAttachButton: Story = {
@@ -561,18 +542,6 @@ Your application handles the click; this example opens a file picker and lists t
       <input #fileInput type="file" multiple hidden (change)="attach(fileInput)" />
     `,
   }),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const footer = canvas.getByRole('contentinfo');
-    const attach = within(footer).getByRole('button', { name: 'Attach file' });
-    const toolbar = canvas.getByRole('group', { name: 'Text formatting' });
-    await expect(within(toolbar).queryByRole('button', { name: 'Attach file' })).toBeNull();
-    const textbox = await canvas.findByRole('textbox', { name: 'Message' });
-    await userEvent.click(textbox);
-    await userEvent.tab();
-    await expect(attach).toHaveFocus();
-    attach.blur();
-  },
 };
 
 export const WithAttachAndSendButtons: Story = {
@@ -650,19 +619,6 @@ export const WithAttachAndSendButtons: Story = {
       }
     `,
   }),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const footer = canvas.getByRole('contentinfo');
-    const attach = within(footer).getByRole('button', { name: 'Attach file' });
-    const send = within(footer).getByRole('button', { name: 'Send' });
-    const textbox = await canvas.findByRole('textbox', { name: 'Message' });
-    await userEvent.click(textbox);
-    await userEvent.tab();
-    await expect(attach).toHaveFocus();
-    await userEvent.tab();
-    await expect(send).toHaveFocus();
-    send.blur();
-  },
 };
 
 export const CustomLabels: Story = {

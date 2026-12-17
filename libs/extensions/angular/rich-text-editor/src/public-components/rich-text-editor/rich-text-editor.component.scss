@@ -8,4 +8,23 @@ kirby-x-rich-text-editor {
     outline: var(--kirby-stroke-xs) solid transparent;
     box-shadow: var(--kirby-focus-ring-md-inset);
   }
+
+  // Inside a card, the ring is drawn on the card instead, so it also covers e.g. a card footer.
+  kirby-card &:has(.kirby-rich-text-document:focus-visible) {
+    box-shadow: none;
+  }
+}
+
+kirby-card:has(kirby-x-rich-text-editor .kirby-rich-text-document:focus-visible) {
+  outline: var(--kirby-stroke-xs) solid transparent;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    box-shadow: var(--kirby-focus-ring-md-inset);
+    pointer-events: none;
+  }
 }
