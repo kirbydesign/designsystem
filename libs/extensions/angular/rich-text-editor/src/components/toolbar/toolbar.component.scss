@@ -1,0 +1,34 @@
+@use '@kirbydesign/core/src/scss/utils';
+
+kirby-x-rich-text-editor-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--kirby-spacing-xxxs);
+  padding: var(--kirby-spacing-xxs);
+  border-bottom: var(
+    --kirby-x-rich-text-editor-toolbar-border,
+    var(--kirby-stroke-xs) solid var(--kirby-color-border-base-silent)
+  );
+
+  &.editor-empty-toolbar {
+    display: none;
+  }
+
+  > button[kirby-button].icon-only {
+    margin: 0;
+  }
+
+  > button[kirby-button].no-decoration[aria-pressed='true'] {
+    --kirby-button-border-color: var(--kirby-color-border-raised);
+  }
+
+  @include utils.media('<=small') {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+
+    > * {
+      flex-shrink: 0;
+    }
+  }
+}
