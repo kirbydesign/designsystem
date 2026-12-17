@@ -158,7 +158,11 @@ export class DesignTokenHelper {
 }
 
 export type ThemeColorExtended =
-  ThemeColor | 'black' | 'semi-light' | 'semi-dark' | 'background-color';
+  | ThemeColor
+  | 'black'
+  | 'semi-light'
+  | 'semi-dark'
+  | 'background-color';
 
 export type ThemeColorVariant = 'tint' | 'shade' | 'contrast';
 

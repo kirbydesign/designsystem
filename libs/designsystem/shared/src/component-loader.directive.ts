@@ -8,6 +8,7 @@ import { DynamicComponent } from './dynamic-component';
   standalone: true,
 })
 export class ComponentLoaderDirective implements OnInit {
+  // eslint-disable-next-line @angular-eslint/no-input-rename
   @Input('kirbyLoadComponent') configuration!: ComponentConfiguration;
   @Input() cssClass = '';
 
