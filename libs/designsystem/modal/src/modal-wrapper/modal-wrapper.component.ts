@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   ContentChild,
@@ -65,6 +66,7 @@ const contentScrolledOffsetInPixels = 4;
   selector: 'kirby-modal-wrapper',
   templateUrl: './modal-wrapper.component.html',
   styleUrls: ['./modal-wrapper.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     { provide: Modal, useExisting: ModalWrapperComponent },
     { provide: ModalElementsAdvertiser, useExisting: ModalWrapperComponent },
@@ -178,7 +180,7 @@ export class ModalWrapperComponent
     public translations: TranslationService
   ) {
     this.setViewportHeight();
-    this.observeViewportResize();
+    this.initialViewportHeight = this.windowRef.nativeWindow.innerHeight;
     this.modalElementsMoverDelegate = new ModalElementsMoverDelegate(renderer, elementRef);
   }
 
@@ -196,7 +198,6 @@ export class ModalWrapperComponent
       providers: [{ provide: COMPONENT_PROPS, useValue: this.config.componentProps }],
       parent: this.injector,
     });
-
     this.modalWrapperInjector = Injector.create({
       providers: [{ provide: ModalElementsAdvertiser, useExisting: ModalWrapperComponent }],
       parent: this.injector,
@@ -218,7 +219,10 @@ export class ModalWrapperComponent
       this.resizeObserverService.unobserve(this._currentFooter);
     }
     this._currentFooter = footer;
-    if (footer !== null) {
+    if (footer === null) {
+      // Reset, otherwise a stale height shrinks ion-content on later footer-less pages
+      this.setCssVar(this.elementRef.nativeElement, '--footer-height', '0px');
+    } else {
       this.resizeObserverService.observe(footer, (entry) => {
         const [property, pixelValue] = [
           '--footer-height',
@@ -530,16 +534,10 @@ export class ModalWrapperComponent
     this.setKeyboardOverlap(keyboardHeight);
   }
 
-  // Fall back to the live viewport height: initialViewportHeight (from a body ResizeObserver) is 0 in Ionic apps.
-  private getViewportHeight(): number {
-    return this.initialViewportHeight || this.windowRef.nativeWindow.innerHeight;
-  }
-
   private getKeyboardOverlap(keyboardHeight: number, element: Element) {
-    const viewportHeight = this.getViewportHeight();
-    if (keyboardHeight <= 0 || !element || !viewportHeight) return 0;
+    if (keyboardHeight <= 0 || !element) return 0;
     const elementDistanceAboveBottomOfScreen = Math.floor(
-      viewportHeight - element.getBoundingClientRect().bottom
+      this.initialViewportHeight - element.getBoundingClientRect().bottom
     );
     return Math.max(keyboardHeight - elementDistanceAboveBottomOfScreen, 0);
   }
@@ -557,20 +555,31 @@ export class ModalWrapperComponent
   }
 
   private setKeyboardOverlap(keyboardHeight: number) {
-    this.toggleCssClass(this.elementRef.nativeElement, 'keyboard-visible', keyboardHeight > 0);
-    const keyboardOverlap = this.getKeyboardOverlap(keyboardHeight, this.elementRef.nativeElement);
-    let snapFooterToKeyboard = false;
-    const embeddedFooterElement = this.currentFooter;
-    if (embeddedFooterElement) {
-      this.setCssVar(embeddedFooterElement, '--keyboard-offset', `${keyboardOverlap}px`);
-      snapFooterToKeyboard = embeddedFooterElement.classList.contains('snap-to-keyboard');
-    }
+    this.toggleCssClass(this.elementRef.nativeElement, 'keyboard-visible', this.keyboardVisible);
+    this.liftFooterAboveKeyboard(keyboardHeight);
+    this.reserveContentScrollRoom(keyboardHeight);
+  }
 
-    const contentElement = this.ionContentElement.nativeElement;
-    const contentKeyboardOffset = snapFooterToKeyboard
-      ? keyboardOverlap
-      : this.getKeyboardOverlap(keyboardHeight, contentElement);
-    this.setCssVar(contentElement, '--keyboard-offset', `${contentKeyboardOffset}px`);
+  private liftFooterAboveKeyboard(keyboardHeight: number) {
+    const footer = this.currentFooter;
+    if (!footer) return;
+    const keyboardOverlap = this.getKeyboardOverlap(keyboardHeight, this.elementRef.nativeElement);
+    this.setCssVar(footer, '--keyboard-offset', `${keyboardOverlap}px`);
+  }
+
+  private reserveContentScrollRoom(keyboardHeight: number) {
+    const snapFooterToKeyboard =
+      this.currentFooter?.classList.contains('snap-to-keyboard') ?? false;
+
+    const contentKeyboardOverlap = snapFooterToKeyboard
+      ? this.getKeyboardOverlap(keyboardHeight, this.elementRef.nativeElement)
+      : this.getKeyboardOverlap(keyboardHeight, this.ionContentElement.nativeElement);
+
+    this.setCssVar(
+      this.elementRef.nativeElement,
+      '--kirby-keyboard-content-overlap',
+      `${contentKeyboardOverlap}px`
+    );
   }
 
   onHeaderTouchStart(event: TouchEvent) {
@@ -592,6 +601,7 @@ export class ModalWrapperComponent
   @HostListener('window:resize')
   _onWindowResize() {
     this.setViewportHeight();
+    this.onViewportResize();
   }
 
   private setViewportHeight() {
@@ -599,19 +609,8 @@ export class ModalWrapperComponent
     this.setCssVar(this.elementRef.nativeElement, '--vh', `${vh}px`);
   }
 
-  private observeViewportResize() {
-    this.resizeObserverService.observe(this.windowRef.nativeWindow.document.body, (entry) =>
-      this.onViewportResize(entry)
-    );
-  }
-
-  private onViewportResize(entry: ResizeObserverEntry) {
-    if (!this.initialViewportHeight) {
-      // Initial observe callback, register initial height:
-      this.initialViewportHeight = entry.contentRect.height;
-      return;
-    }
-    this.viewportResized = entry.contentRect.height !== this.initialViewportHeight;
+  private onViewportResize() {
+    this.viewportResized = this.windowRef.nativeWindow.innerHeight !== this.initialViewportHeight;
     if (!this.viewportResized) {
       // We are back to initial view port height, check for pending close func:
       if (this.delayedCloseTimeoutId) {
@@ -666,7 +665,6 @@ export class ModalWrapperComponent
     this.intersectionObserver.disconnect();
     delete this._intersectionObserver;
     if (this.resizeObserverService) {
-      this.resizeObserverService.unobserve(this.windowRef.nativeWindow.document.body);
       this.resizeObserverService.unobserve(this.ionHeaderElement.nativeElement);
       this.resizeObserverService.unobserve(this.currentFooter);
     }

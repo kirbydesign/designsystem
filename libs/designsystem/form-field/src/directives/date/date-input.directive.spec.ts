@@ -129,6 +129,19 @@ describe('DateInputDirective', () => {
         expect(datemaskFontSize).toEqual(inputFontSize);
       });
 
+      it('should have the same letter-spacing as input when set by an ancestor', () => {
+        const hostElement = spectator.element.parentElement;
+        const datemask = hostElement.querySelector('.date-mask');
+
+        hostElement.parentElement.style.letterSpacing = '2px';
+
+        const inputLetterSpacing = TestHelper.getCssProperty(spectator.element, 'letter-spacing');
+        const datemaskLetterSpacing = TestHelper.getCssProperty(datemask, 'letter-spacing');
+
+        expect(inputLetterSpacing).toEqual('2px');
+        expect(datemaskLetterSpacing).toEqual(inputLetterSpacing);
+      });
+
       it('should have the same line-height as input', () => {
         const datemask = spectator.element.parentNode.querySelector('.date-mask');
 
@@ -138,13 +151,15 @@ describe('DateInputDirective', () => {
         expect(datemaskLineHeight).toEqual(inputLineHeight);
       });
 
-      it('should have same padding as input padding', () => {
+      it('should align its text with the input text', () => {
         const datemask = spectator.element.parentNode.querySelector('.date-mask');
 
-        const inputPadding = TestHelper.getCssProperty(spectator.element, 'padding');
-        const datemaskPadding = TestHelper.getCssProperty(datemask, 'padding');
+        const inputTextOffset =
+          parseFloat(TestHelper.getCssProperty(spectator.element, 'padding-top')) +
+          parseFloat(TestHelper.getCssProperty(spectator.element, 'border-top-width'));
+        const datemaskTextOffset = parseFloat(TestHelper.getCssProperty(datemask, 'padding-top'));
 
-        expect(datemaskPadding).toEqual(inputPadding);
+        expect(datemaskTextOffset).toEqual(inputTextOffset);
       });
     });
   });

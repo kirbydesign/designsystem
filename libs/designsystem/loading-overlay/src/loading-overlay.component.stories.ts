@@ -1,10 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
 import { expect, waitFor, within } from 'storybook/test';
 import { LoadingOverlayComponent } from '@kirbydesign/designsystem/loading-overlay';
+import { CardComponent } from '@kirbydesign/designsystem/card';
+import { renderOnSurfaces } from 'tools/storybook-config/story-helpers';
 
 const meta: Meta<LoadingOverlayComponent> = {
   component: LoadingOverlayComponent,
   title: 'Components / Loading Overlay',
+  decorators: [
+    moduleMetadata({
+      imports: [CardComponent],
+    }),
+  ],
 };
 export default meta;
 type Story = StoryObj<LoadingOverlayComponent>;
@@ -69,4 +76,29 @@ export const ScrollableContent: Story = {
       expect(loaded.scrollTop).toBeGreaterThan(0);
     });
   },
+};
+
+export const Surfaces: Story = {
+  render: renderOnSurfaces(
+    `
+    @for (variant of variants; track variant.label) {
+      <kirby-loading-overlay
+        [isLoading]="true"
+        [showBackdrop]="variant.showBackdrop"
+        [hideContent]="variant.hideContent"
+      >
+        <p class="kirby-text-normal">{{ variant.label }}, {{ surface }}</p>
+        <p class="kirby-text-small">Content behind the overlay</p>
+      </kirby-loading-overlay>
+    }
+  `,
+    '320px',
+    {
+      variants: [
+        { label: 'backdrop', showBackdrop: true, hideContent: false },
+        { label: 'hide content', showBackdrop: true, hideContent: true },
+        { label: 'no backdrop', showBackdrop: false, hideContent: false },
+      ],
+    }
+  ),
 };

@@ -33,17 +33,18 @@ describe('RangeComponent', () => {
       expect(spectator.component.pinFormatter).toBeDefined();
     });
 
-    it('should apply the hover state to the knob when it is hovered', async () => {
+    it('should have a knob touch target of at least the fat finger size', async () => {
       const ionRange = spectator.query('ion-range');
       await TestHelper.whenReady(ionRange);
-      const handle = ionRange.shadowRoot.querySelector('.range-knob-handle-a');
-      const knob = handle.querySelector('.range-knob');
-      const idleKnobBackground = TestHelper.getCssProperty(knob, '--knob-background');
+      const knobHandle = ionRange.shadowRoot.querySelector<HTMLElement>('[part~="knob-handle"]');
+      const fatFingerSize = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--kirby-size-fat-finger')
+      );
 
-      handle.dispatchEvent(new MouseEvent('mouseenter'));
-      await TestHelper.whenTrue(() => knob.getAttribute('part').includes('hover'));
+      const { width, height } = knobHandle.getBoundingClientRect();
 
-      expect(TestHelper.getCssProperty(knob, '--knob-background')).not.toEqual(idleKnobBackground);
+      expect(width).toBeGreaterThanOrEqual(fatFingerSize);
+      expect(height).toBeGreaterThanOrEqual(fatFingerSize);
     });
   });
 

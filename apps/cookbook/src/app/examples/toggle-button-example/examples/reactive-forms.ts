@@ -20,17 +20,17 @@ const config = {
   template: `<form [formGroup]="form">
     <div class="toggle-buttons">
       <kirby-toggle-button formControlName="notifications" [disabled]="!isEnabled">
-        <button kirby-button unchecked attentionLevel="3" aria-label="Notifications disabled">
+        <button kirby-button unchecked aria-label="Notifications disabled">
           <kirby-icon name="notification"></kirby-icon>
         </button>
-        <button kirby-button checked attentionLevel="3" aria-label="Notifications enabled">
+        <button kirby-button checked aria-label="Notifications enabled">
           <kirby-icon name="notification-fill"></kirby-icon>
         </button>
       </kirby-toggle-button>
 
       <kirby-toggle-button formControlName="status" [disabled]="!isEnabled">
-        <button kirby-button unchecked attentionLevel="3">Deactivated</button>
-        <button kirby-button checked attentionLevel="2">Activated</button>
+        <button kirby-button unchecked>Deactivated</button>
+        <button kirby-button checked>Activated</button>
       </kirby-toggle-button>
     </div>
   </form>

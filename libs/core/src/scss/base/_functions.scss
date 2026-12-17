@@ -144,9 +144,9 @@
 
 /// Only apply the :hover selector and styles if pointer device can hover
 /// (effectively desktop/mouse devices):
-@mixin hover() {
+@mixin hover($selector: '&:hover') {
   @media (hover: hover) {
-    &:hover {
+    #{$selector} {
       @content;
     }
   }
@@ -173,7 +173,9 @@
 // Only apply the styles on non touch devices
 // (fine pointer and hover):
 @mixin not-touch() {
-  @content;
+  @media (hover: hover) and (pointer: fine) {
+    @content;
+  }
 }
 
 // Ensure minimum click area (default 44 x 44 px)

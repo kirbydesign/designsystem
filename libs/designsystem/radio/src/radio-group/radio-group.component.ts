@@ -138,7 +138,12 @@ export class RadioGroupComponent
   private _onTouched = () => {};
   private _selectedIndex: number = -1;
   private _value?: string | any = null;
-  private _attributesToForward = ['aria-label', 'aria-labelledby'];
+  private _attributesToForward = [
+    'aria-label',
+    'aria-labelledby',
+    'aria-describedby',
+    'aria-required',
+  ];
 
   @ViewChildren(RadioComponent)
   private radioButtons: QueryList<RadioComponent>;
@@ -207,10 +212,6 @@ export class RadioGroupComponent
   _getDisabledStateFromItem(item: string | any): boolean {
     if (!item) return undefined;
     return typeof item === 'string' ? undefined : item[this.itemDisabledProperty];
-  }
-
-  get _hasItems(): boolean {
-    return this.items.length > 0 || this.hasItemsFromContentProjection;
   }
 
   _onChange(value: string | any) {

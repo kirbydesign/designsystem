@@ -1,10 +1,18 @@
-import { Component, EventEmitter, forwardRef, Input, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  forwardRef,
+  Input,
+  Output,
+} from '@angular/core';
 
-import { RangeComponent } from '@kirbydesign/designsystem';
+import { RangeComponent, RangeValue } from '@kirbydesign/designsystem/range';
 
 // #region AUTO-GENERATED - PLEASE DON'T EDIT CONTENT WITHIN!
 @Component({
   selector: 'kirby-range',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<ng-content></ng-content>',
   host: { mock: 'mock' },
   providers: [
@@ -24,8 +32,11 @@ export class MockRangeComponent {
   @Input() step: number;
   @Input() ticks: boolean;
   @Input() disabled: boolean;
-  @Input() value: number;
-  @Output() change = new EventEmitter<number>();
+  @Input() pinFormatter: (value: number) => string | number;
+  @Input() dualKnobs: boolean;
+  @Input() value: RangeValue;
+  @Output() change = new EventEmitter<RangeValue>();
+  @Output() move = new EventEmitter<RangeValue>();
 
   setDisabledState() {
     // NOOP

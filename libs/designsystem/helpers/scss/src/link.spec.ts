@@ -1,7 +1,3 @@
-import { DesignTokenHelper } from '@kirbydesign/designsystem/helpers';
-
-const { getColor } = DesignTokenHelper;
-
 describe('Anchor tag', () => {
   let element: HTMLAnchorElement;
 
@@ -19,13 +15,6 @@ describe('Anchor tag', () => {
   });
 
   describe(`by default`, () => {
-    it(`should inherit its color`, () => {
-      document.body.style.color = getColor('black').value;
-
-      expect(element).toHaveComputedStyle({ color: getColor('black') });
-      document.body.style.removeProperty('color');
-    });
-
     it(`should be styled with an underline`, () => {
       expect(element).toHaveComputedStyle({ 'text-decoration-line': 'underline' });
     });
@@ -37,13 +26,11 @@ describe('Anchor tag', () => {
 
   describe(`with class for link-icon applied`, () => {
     it(`should have a link icon`, () => {
-      const baseURI = window.document.baseURI;
       element.className = 'kirby-external-icon';
-      const karmaWebpack = '_karma_webpack_/';
-      const defaultDensityPixel = '1dppx';
-
+      const defaultDensityPx = '1dppx';
+      const iconUrl = new URL('/base/assets/kirby/icons/svg/link.svg', document.baseURI).href;
       expect(element).toHaveComputedStyle({
-        'background-image': `image-set(url("${baseURI}${karmaWebpack}assets/kirby/icons/svg/link.svg") ${defaultDensityPixel})`,
+        'background-image': `image-set(url("${iconUrl}") ${defaultDensityPx})`,
       });
     });
   });

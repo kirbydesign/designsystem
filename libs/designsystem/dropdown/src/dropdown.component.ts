@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   ContentChild,
@@ -58,6 +59,7 @@ import { KeyboardHandlerService } from './keyboard-handler.service';
     ItemComponent,
     IconComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class DropdownComponent
   implements AfterViewInit, OnDestroy, ControlValueAccessor, FormFieldControl
@@ -65,7 +67,12 @@ export class DropdownComponent
   static readonly OPEN_DELAY_IN_MS = 100;
   private state = OpenState.closed;
   private _popout: HorizontalDirection | `${HorizontalDirection}` = HorizontalDirection.right;
-  private _attributesToForward = ['aria-label', 'aria-labelledby'];
+  private _attributesToForward = [
+    'aria-label',
+    'aria-labelledby',
+    'aria-describedby',
+    'aria-required',
+  ];
 
   _listboxId = UniqueIdGenerator.scopedTo('kirby-dropdown').next();
   _comboboxId = UniqueIdGenerator.scopedTo('kirby-button').next();
@@ -124,6 +131,9 @@ export class DropdownComponent
 
   @Input()
   attentionLevel: '1' | '2' | '3' = '3';
+
+  @Input()
+  noDecoration = false;
 
   @Input()
   expand?: 'block';

@@ -38,6 +38,7 @@ const items20 = [
   { text: 'Item 19', value: 19 },
   { text: 'Item 20', value: 20 },
 ];
+const REQUEST_ANIMATION_FRAME_DELAY_MS = 16;
 
 describe('Combobox', () => {
   let spectator: SpectatorHost<ComboboxComponent>;
@@ -182,6 +183,49 @@ describe('Combobox', () => {
       const kirbyItems = document.querySelectorAll('kirby-item');
       expect(kirbyItems.item(0)).toHaveText('Item 1');
     }));
+
+    it('remeasures the recreated viewport after clearing a search with no results', fakeAsync(() => {
+      // Arrange
+      inputElement.click();
+      tick(REQUEST_ANIMATION_FRAME_DELAY_MS);
+      spectator.detectChanges();
+      const originalViewport = spectator.component._virtualScrollViewport;
+
+      // Act
+      inputElement.value = 'No match';
+      inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+      spectator.detectChanges();
+
+      expect(spectator.component._virtualScrollViewport).toBeUndefined();
+
+      inputElement.value = '';
+      inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+      spectator.detectChanges();
+
+      const recreatedViewport = spectator.component._virtualScrollViewport;
+      if (!recreatedViewport) throw new Error('Virtual scroll viewport not found');
+      expect(recreatedViewport).not.toBe(originalViewport);
+
+      const checkViewportSizeSpy = jest.spyOn(recreatedViewport, 'checkViewportSize');
+      tick(REQUEST_ANIMATION_FRAME_DELAY_MS);
+
+      // Assert
+      expect(checkViewportSizeSpy).toHaveBeenCalled();
+    }));
+
+    it('keeps the active search filter applied when the items input is reassigned a new reference', fakeAsync(() => {
+      // Arrange
+      inputElement?.click();
+      spectator.component._virtualScrollViewport?.setRenderedRange({ start: 0, end: 20 });
+      spectator.typeInElement('Item 12', inputElement);
+
+      // Act
+      spectator.setHostInput('items', [...items20]);
+      spectator.detectChanges();
+
+      // Assert
+      expect((spectator.component as any).searchItems).toEqual([items20[11]]);
+    }));
   });
 
   describe('keyboard navigation', () => {
@@ -196,7 +240,7 @@ describe('Combobox', () => {
         expect(spectator.component.isOpen).toBeTruthy();
         const kirbyItems = document.querySelectorAll('kirby-item');
         const firstItemIndex = 0;
-        expect(kirbyItems.item(firstItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(firstItemIndex)).toHaveClass('keyboard-focused');
       }));
 
       it('arrow down twice highlights the second item', fakeAsync(() => {
@@ -209,7 +253,7 @@ describe('Combobox', () => {
         // Assert
         const kirbyItems = document.querySelectorAll('kirby-item');
         const secondItemIndex = 1;
-        expect(kirbyItems.item(secondItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(secondItemIndex)).toHaveClass('keyboard-focused');
       }));
 
       it('arrow down twice and press enter key selects the highlighted item and closes the popover', fakeAsync(() => {
@@ -254,7 +298,7 @@ describe('Combobox', () => {
         // Assert
         const kirbyItems = document.querySelectorAll('kirby-item');
         const selectedItemIndex = 1;
-        expect(kirbyItems.item(selectedItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(selectedItemIndex)).toHaveClass('keyboard-focused');
       }));
     });
 
@@ -268,7 +312,7 @@ describe('Combobox', () => {
         // Assert
         const kirbyItems = document.querySelectorAll('kirby-item');
         const lastItemIndex = kirbyItems.length - 1;
-        expect(kirbyItems.item(lastItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(lastItemIndex)).toHaveClass('keyboard-focused');
       }));
 
       it('arrow up twice highlights the second last item', fakeAsync(() => {
@@ -281,7 +325,7 @@ describe('Combobox', () => {
         // Assert
         const kirbyItems = document.querySelectorAll('kirby-item');
         const secondLastItemIndex = kirbyItems.length - 2;
-        expect(kirbyItems.item(secondLastItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(secondLastItemIndex)).toHaveClass('keyboard-focused');
       }));
 
       it('arrow up after an item was selected opens the popover and highlights the selected item', fakeAsync(() => {
@@ -296,7 +340,7 @@ describe('Combobox', () => {
         // Assert
         const kirbyItems = document.querySelectorAll('kirby-item');
         const selectedItemIndex = kirbyItems.length - 2;
-        expect(kirbyItems.item(selectedItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(selectedItemIndex)).toHaveClass('keyboard-focused');
       }));
     });
 
@@ -311,7 +355,7 @@ describe('Combobox', () => {
         expect(spectator.component.isOpen).toBeTruthy();
         const kirbyItems = document.querySelectorAll('kirby-item');
         const firstItemIndex = 0;
-        expect(kirbyItems.item(firstItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(firstItemIndex)).toHaveClass('keyboard-focused');
       }));
 
       it('skips 10 items and highlights the 10th plus item', fakeAsync(() => {
@@ -324,7 +368,7 @@ describe('Combobox', () => {
         // Assert
         const kirbyItems = document.querySelectorAll('kirby-item');
         const tenthPlusItemIndex = 9;
-        expect(kirbyItems.item(tenthPlusItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(tenthPlusItemIndex)).toHaveClass('keyboard-focused');
       }));
 
       it('there are less than 10 items left, highlights the last item', fakeAsync(() => {
@@ -339,7 +383,7 @@ describe('Combobox', () => {
         // Assert
         const kirbyItems = document.querySelectorAll('kirby-item');
         const lastItemIndex = kirbyItems.length - 1;
-        expect(kirbyItems.item(lastItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(lastItemIndex)).toHaveClass('keyboard-focused');
       }));
     });
 
@@ -354,7 +398,7 @@ describe('Combobox', () => {
         expect(spectator.component.isOpen).toBeTruthy();
         const kirbyItems = document.querySelectorAll('kirby-item');
         const lastItemIndex = items20.length - 1;
-        expect(kirbyItems.item(lastItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(lastItemIndex)).toHaveClass('keyboard-focused');
       }));
 
       it('skips 10 items and highlights the 10th minus item', fakeAsync(() => {
@@ -368,7 +412,7 @@ describe('Combobox', () => {
         const kirbyItems = document.querySelectorAll('kirby-item');
         const tenthMinusItemIndex = kirbyItems.length - 1 - 10;
 
-        expect(kirbyItems.item(tenthMinusItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(tenthMinusItemIndex)).toHaveClass('keyboard-focused');
       }));
 
       it('there are less than 10 items left, highlights the first item', fakeAsync(() => {
@@ -383,7 +427,7 @@ describe('Combobox', () => {
         // Assert
         const kirbyItems = document.querySelectorAll('kirby-item');
         const firstItemIndex = 0;
-        expect(kirbyItems.item(firstItemIndex)).toHaveClass('focused');
+        expect(kirbyItems.item(firstItemIndex)).toHaveClass('keyboard-focused');
       }));
     });
 
@@ -393,7 +437,7 @@ describe('Combobox', () => {
 
         expect(spectator.component.isOpen).toBeTruthy();
         const kirbyItems = document.querySelectorAll('kirby-item');
-        expect(kirbyItems.item(0)).toHaveClass('focused');
+        expect(kirbyItems.item(0)).toHaveClass('keyboard-focused');
       }));
 
       it('when open, moves focus to the first item', fakeAsync(() => {
@@ -404,7 +448,7 @@ describe('Combobox', () => {
         spectator.dispatchKeyboardEvent(inputElement, 'keydown', 'Home');
 
         const kirbyItems = document.querySelectorAll('kirby-item');
-        expect(kirbyItems.item(0)).toHaveClass('focused');
+        expect(kirbyItems.item(0)).toHaveClass('keyboard-focused');
       }));
     });
 
@@ -414,7 +458,7 @@ describe('Combobox', () => {
 
         expect(spectator.component.isOpen).toBeTruthy();
         const kirbyItems = document.querySelectorAll('kirby-item');
-        expect(kirbyItems.item(items20.length - 1)).toHaveClass('focused');
+        expect(kirbyItems.item(items20.length - 1)).toHaveClass('keyboard-focused');
       }));
 
       it('when open, moves focus to the last item', fakeAsync(() => {
@@ -423,7 +467,7 @@ describe('Combobox', () => {
         spectator.dispatchKeyboardEvent(inputElement, 'keydown', 'End');
 
         const kirbyItems = document.querySelectorAll('kirby-item');
-        expect(kirbyItems.item(items20.length - 1)).toHaveClass('focused');
+        expect(kirbyItems.item(items20.length - 1)).toHaveClass('keyboard-focused');
       }));
     });
 

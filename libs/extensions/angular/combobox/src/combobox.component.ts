@@ -24,7 +24,6 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CardComponent } from '@kirbydesign/designsystem/card';
 import { UniqueIdGenerator } from '@kirbydesign/designsystem/helpers';
 import { ItemComponent } from '@kirbydesign/designsystem/item';
-import { ListItemTemplateDirective } from '@kirbydesign/designsystem/list';
 import { HorizontalDirection, PopoverComponent } from '@kirbydesign/designsystem/popover';
 import { AffixDirective, InputSize } from '@kirbydesign/designsystem/form-field';
 import {
@@ -41,6 +40,7 @@ import {
   CdkVirtualForOf,
   CdkVirtualScrollViewport,
 } from '@angular/cdk/scrolling';
+import { ComboboxItemTemplateDirective } from './combobox-item-template.directive';
 import { OpenState } from './combobox.types';
 
 @Component({
@@ -262,7 +262,7 @@ export class ComboboxComponent
   @Input()
   public set items(value: unknown[]) {
     this._items = value;
-    this.searchItems = this._items;
+    this.updateSearchResults(this.textInput.nativeElement.value ?? '');
   }
 
   private _selectedItem: unknown = undefined;
@@ -429,10 +429,10 @@ export class ComboboxComponent
     return this.selectedItem != null;
   }
 
-  @ContentChild(ListItemTemplateDirective, { read: TemplateRef })
+  @ContentChild(ComboboxItemTemplateDirective, { read: TemplateRef })
   public itemTemplate?: TemplateRef<unknown>;
 
-  @ContentChildren(ListItemTemplateDirective, { read: ElementRef })
+  @ContentChildren(ComboboxItemTemplateDirective, { read: ElementRef })
   public slottedItems?: QueryList<ElementRef<HTMLElement>>;
 
   @ViewChild(CardComponent, { read: ElementRef })
@@ -705,10 +705,18 @@ export class ComboboxComponent
   }
 
   private updateSearchResults(inputValue: string): void {
+    const searchResultsWereEmpty = this.searchItems.length === 0;
     this.searchItems = inputValue ? this.searchFunction(inputValue, this.items) : this.items;
 
     if (inputValue && this.searchItems.length === 0) {
       this.announce(this.noSearchResultsText);
+    }
+
+    if (searchResultsWereEmpty && this.searchItems.length > 0 && this.isOpen) {
+      requestAnimationFrame(() => {
+        this._virtualScrollViewport?.checkViewportSize();
+        this._virtualScrollViewport?.scrollToIndex(0);
+      });
     }
   }
 
