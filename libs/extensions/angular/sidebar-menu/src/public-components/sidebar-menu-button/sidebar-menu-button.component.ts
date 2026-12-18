@@ -2,6 +2,7 @@ import {
   booleanAttribute,
   Component,
   computed,
+  contentChild,
   ElementRef,
   inject,
   input,
@@ -10,6 +11,8 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLinkActive } from '@angular/router';
+import { BadgeComponent } from '@kirbydesign/designsystem/badge';
+import { ThemeColorDirective } from '@kirbydesign/designsystem/shared';
 import { SidebarComponent } from '../sidebar';
 
 /**
@@ -24,7 +27,9 @@ import { SidebarComponent } from '../sidebar';
  *
  * - `kirby-icon` (without a `slot`) and `slot="start"` content go before the text, in a room the size
  *   of an icon (see `--kirby-x-sidebar-menu-button-icon-size`). Without any, the text starts there.
- * - `slot="end"` content, e.g. a badge, goes after it.
+ * - `slot="end"` content goes after it, as does a `kirby-badge` (without a `slot`), e.g. a count. As
+ *   it's inside the button, the badge is part of its accessible name, e.g. "Inbox 3", so add any
+ *   context it needs.
  *
  * The text stays on one line, and is cut off with an ellipsis if it doesn't fit, so it doesn't wrap
  * while the sidebar collapses or expands.
@@ -36,6 +41,7 @@ import { SidebarComponent } from '../sidebar';
  *
  * In a `kirby-x-sidebar` collapsed to icons, it shrinks around its icon, which stays in place. The
  * text fades out, but stays its accessible name. Set `tooltip` to show the text another way there.
+ * A badge is shown as a dot on the icon there instead, in its theme color.
  * The icon rail fits buttons inset by `--kirby-spacing-xxs` exactly, with their icons in the middle.
  * In a sidebar that's open as an overlay on mobile, following a link closes the sidebar, so the page
  * can be seen.
@@ -54,6 +60,7 @@ import { SidebarComponent } from '../sidebar';
   selector: 'a[kirby-x-sidebar-menu-button], button[kirby-x-sidebar-menu-button]',
   templateUrl: './sidebar-menu-button.component.html',
   styleUrl: './sidebar-menu-button.component.scss',
+  imports: [BadgeComponent],
   host: {
     '[class.rail]': 'rail()',
     '[attr.data-active]': 'active() ? "" : null',
@@ -81,6 +88,7 @@ export class SidebarMenuButtonComponent {
 
   protected readonly active = computed(() => this.isActive() || this.routerLinkActive());
   protected readonly rail = computed(() => this.sidebar?.state() === 'icon');
+  protected readonly badge = contentChild(BadgeComponent, { read: ThemeColorDirective });
 
   // A native tooltip for now, meant to be replaced by Kirby's tooltip once it's available.
   protected readonly titleFallback = computed(() =>
@@ -93,6 +101,14 @@ export class SidebarMenuButtonComponent {
 
   protected onClick(): void {
     if (this.element.tagName === 'A' && this.sidebar?.modal()) this.sidebar.close();
+  }
+
+  // The badge's own theme colors, which other theme colors look like the default of.
+  protected dotColor(badge: ThemeColorDirective): 'danger' | 'warning' | 'success' | undefined {
+    if (badge.isDanger) return 'danger';
+    if (badge.isWarning) return 'warning';
+    if (badge.isSuccess) return 'success';
+    return undefined;
   }
 
   private injectRouterLinkActive(): Signal<boolean> {

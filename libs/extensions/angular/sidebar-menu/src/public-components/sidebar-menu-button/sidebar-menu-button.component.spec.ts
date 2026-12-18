@@ -2,6 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { createHostFactory, SpectatorHost } from '@ngneat/spectator/jest';
+import { BadgeComponent } from '@kirbydesign/designsystem/badge';
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 import { of } from 'rxjs';
 import { SidebarComponent } from '../sidebar';
@@ -27,6 +28,7 @@ describe('SidebarMenuButtonComponent', () => {
     imports: [
       SidebarComponent,
       SidebarContainerComponent,
+      BadgeComponent,
       IconComponent,
       RouterLink,
       RouterLinkActive,
@@ -64,6 +66,31 @@ describe('SidebarMenuButtonComponent', () => {
     expect(spectator.query('.start kirby-icon')).toExist();
     expect(spectator.query('.label')).toHaveExactTrimmedText('Inbox');
     expect(spectator.query('.end')).toHaveExactTrimmedText('3');
+  });
+
+  it('puts a badge after the text, without a slot, and no dot on its icon', () => {
+    spectator = create(`
+      <a kirby-x-sidebar-menu-button href="#">
+        <kirby-icon name="inbox"></kirby-icon>
+        Inbox
+        <kirby-badge themeColor="danger">3</kirby-badge>
+      </a>
+    `);
+
+    expect(spectator.query('.end kirby-badge')).toHaveExactTrimmedText('3');
+    expect(spectator.query('.rail-dot')).not.toExist();
+  });
+
+  it('leaves a badge with a slot where the slot puts it', () => {
+    spectator = create(`
+      <a kirby-x-sidebar-menu-button href="#">
+        <kirby-badge slot="start" themeColor="danger">3</kirby-badge>
+        Inbox
+      </a>
+    `);
+
+    expect(spectator.query('.start kirby-badge')).toExist();
+    expect(spectator.query('.end kirby-badge')).not.toExist();
   });
 
   describe('as the current page', () => {
@@ -110,6 +137,31 @@ describe('SidebarMenuButtonComponent', () => {
 
       expect(element()).toHaveClass('rail');
       expect(element()).toHaveAttribute('title', 'Inbox');
+    });
+
+    it('shows its badge as a dot on its icon, in the same theme color, until it expands', async () => {
+      spectator = create(
+        template(`
+          <a kirby-x-sidebar-menu-button href="#">
+            <kirby-icon name="inbox"></kirby-icon>
+            Inbox
+            <kirby-badge themeColor="danger">3</kirby-badge>
+          </a>
+        `),
+        { open: false }
+      );
+
+      const dot = spectator.query('.start .rail-dot');
+      expect(dot).toHaveClass('sm');
+      expect(dot).toHaveClass('danger');
+      expect(dot).toHaveAttribute('aria-hidden', 'true');
+      // The badge itself is kept for assistive technology.
+      expect(spectator.query('.end kirby-badge')).toHaveExactTrimmedText('3');
+
+      sidebar().open.set(true);
+      await spectator.fixture.whenStable();
+
+      expect(spectator.query('.rail-dot')).not.toExist();
     });
 
     it('shows no tooltip without one, e.g. for a button with a menu of its own', () => {

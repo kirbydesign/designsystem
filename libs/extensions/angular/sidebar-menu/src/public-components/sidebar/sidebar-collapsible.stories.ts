@@ -1,4 +1,5 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { BadgeComponent } from '@kirbydesign/designsystem/badge';
 import { ButtonComponent } from '@kirbydesign/designsystem/button';
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 import {
@@ -11,11 +12,12 @@ import {
   SidebarTriggerDirective,
 } from '@kirbydesign/extensions-angular/sidebar-menu';
 
-const navItems = [
+const navItems: { label: string; icon: string; badge?: string }[] = [
   { label: 'Overview', icon: 'overview' },
   { label: 'Accounts', icon: 'accounts' },
   { label: 'Payments', icon: 'payment' },
-  { label: 'Inbox', icon: 'inbox' },
+  // Shown as a dot on the icon in the rail.
+  { label: 'Inbox', icon: 'inbox', badge: '3' },
   { label: 'Investments', icon: 'investment' },
   { label: 'Pension', icon: 'pension' },
   // Long enough to be cut off with an ellipsis, as menu buttons keep their text on one line.
@@ -54,9 +56,9 @@ const paragraphs = Array.from(
  * ## Icon rail
  * When collapsed to icons, the content narrows to the icon rail. The rail still scrolls, but hides
  * its scrollbar, which would take room from the icons. `kirby-x-sidebar-menu-button` adapts to the
- * rail by itself: it shrinks around its icon, and shows its `tooltip` instead of its text, as in
- * these examples. Submenus collapse in the rail; clicking their trigger there opens the sidebar and
- * the submenu, as Cards does here. Adapt other content to the rail with
+ * rail by itself: it shrinks around its icon, shows its `tooltip` instead of its text, and its badge
+ * as a dot on the icon, as in these examples. Submenus collapse in the rail; clicking their trigger
+ * there opens the sidebar and the submenu, as Cards does here. Adapt other content to the rail with
  * `kirby-x-sidebar[data-state='icon']`, e.g. by fading out the name next to the logo.
  *
  * ## Mobile
@@ -76,6 +78,7 @@ const meta: Meta<SidebarComponent> = {
         SidebarMenuSubComponent,
         SidebarMenuSubTriggerDirective,
         SidebarTriggerDirective,
+        BadgeComponent,
         ButtonComponent,
         IconComponent,
       ],
@@ -136,6 +139,9 @@ const meta: Meta<SidebarComponent> = {
                   >
                     <kirby-icon [name]="item.icon"></kirby-icon>
                     {{ item.label }}
+                    @if (item.badge) {
+                      <kirby-badge themeColor="danger">{{ item.badge }}</kirby-badge>
+                    }
                   </a>
                 </li>
               }
