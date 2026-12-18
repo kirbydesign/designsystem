@@ -1,0 +1,86 @@
+<span class="kirby-visually-hidden" aria-live="polite" aria-atomic="true">
+  {{ liveRegionText }}
+</span>
+<div
+  class="input-wrapper"
+  [class.has-clear-button]="clearable && hasText && !disabled"
+  #rootElement
+>
+  <input
+    kirby-input
+    type="text"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    [attr.aria-controls]="listboxId"
+    [attr.aria-expanded]="isOpen"
+    [attr.aria-activedescendant]="isOpen && focusedIndex >= 0 ? getItemId(focusedIndex) : null"
+    [hasError]="hasError"
+    [size]="size"
+    [disabled]="disabled"
+    [placeholder]="placeholder"
+    (input)="onInput()"
+    (keydown)="onKeydown($event)"
+    (change)="$event.stopPropagation()"
+  />
+  @if (clearable && hasText && !disabled) {
+    <span class="suffix">
+      <button
+        kirby-button
+        type="button"
+        class="clear-button"
+        tabindex="-1"
+        size="sm"
+        [noDecoration]="true"
+        [attr.aria-label]="clearButtonLabel"
+        (mousedown)="$event.preventDefault()"
+        (click)="clear()"
+      >
+        <kirby-icon name="close"></kirby-icon>
+      </button>
+    </span>
+  }
+</div>
+
+<kirby-popover
+  [target]="rootElement"
+  (mousedown)="$event.preventDefault()"
+  (willHide)="onPopoverWillHide()"
+>
+  <kirby-card>
+    @if (loading) {
+      <div class="loading">
+        <kirby-spinner></kirby-spinner>
+      </div>
+    } @else if (results.length === 0) {
+      <kirby-item>
+        <p class="kirby-item-title no-results">{{ noSearchResultsText }}</p>
+      </kirby-item>
+    }
+    <div role="listbox" [attr.id]="listboxId" [hidden]="loading || results.length === 0">
+      @if (!loading) {
+        @for (item of results; track $index) {
+          <div
+            role="option"
+            [attr.id]="getItemId($index)"
+            [attr.aria-selected]="$index === focusedIndex"
+            (click)="onItemSelect(item)"
+          >
+            <ng-container
+              *ngTemplateOutlet="
+                itemTemplate || defaultItemTemplate;
+                context: { $implicit: item, focused: $index === focusedIndex }
+              "
+            ></ng-container>
+          </div>
+        }
+      }
+    </div>
+  </kirby-card>
+</kirby-popover>
+
+<ng-template #defaultItemTemplate let-item let-focused="focused">
+  <kirby-item [selectable]="true" [class.keyboard-focused]="focused">
+    <p class="kirby-item-title">{{ getItemText(item) }}</p>
+  </kirby-item>
+</ng-template>

@@ -1,0 +1,56 @@
+$margin-horizontal-total: calc(2 * var(--kirby-spacing-s));
+
+:host {
+  display: block;
+  max-width: calc(100vw - #{$margin-horizontal-total});
+}
+
+.input-wrapper {
+  position: relative;
+
+  &.has-clear-button input {
+    padding-right: var(--kirby-spacing-xxl);
+  }
+
+  // The popover disables pointer events on its target when opening upwards
+  > * {
+    pointer-events: auto;
+  }
+}
+
+// Vertically centered like the suffix in kirby-form-field, regardless of the button margin
+.suffix {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--kirby-spacing-xxs);
+}
+
+kirby-popover {
+  // Let the page receive pointer events outside the results, like a native autocomplete
+  pointer-events: none;
+}
+
+kirby-card {
+  pointer-events: auto;
+  max-width: initial;
+  min-width: initial;
+  max-height: min(
+    var(--kirby-x-autocomplete-max-height, none),
+    var(--kirby-popover-available-max-height, none)
+  );
+  overflow-y: auto;
+  box-shadow: var(--kirby-elevation-4);
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--kirby-spacing-s);
+}
+
+.no-results {
+  color: var(--kirby-color-content-base-quiet);
+}
