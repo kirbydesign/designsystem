@@ -17,7 +17,15 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IonRange } from '@ionic/angular';
 import { forwardAttributes } from '@kirbydesign/designsystem/shared';
 
-export type RangeValue = number | { lower: number; upper: number };
+export type RangeLowerUpper = { lower: number; upper: number };
+export type RangeValue = number | RangeLowerUpper;
+
+function isSameValue(a: RangeValue | undefined, b: RangeValue | undefined): boolean {
+  if (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null) {
+    return a.lower === b.lower && a.upper === b.upper;
+  }
+  return a === b;
+}
 
 @Component({
   imports: [IonRange],
@@ -33,7 +41,9 @@ export type RangeValue = number | { lower: number; upper: number };
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RangeComponent implements OnChanges, OnInit, ControlValueAccessor, AfterViewInit {
+export class RangeComponent<TValue extends RangeValue = number>
+  implements OnChanges, OnInit, ControlValueAccessor, AfterViewInit
+{
   @Input() minLabel: string;
   @Input() maxLabel: string;
   @Input() debounce: number;
@@ -46,23 +56,23 @@ export class RangeComponent implements OnChanges, OnInit, ControlValueAccessor, 
   @Input() pinFormatter: (value: number) => string | number = this.defaultPinFormatter;
   @Input() dualKnobs = false;
   @Input()
-  set value(value: RangeValue) {
-    if (value !== this.currentValue) {
+  set value(value: TValue) {
+    if (!isSameValue(value, this.currentValue)) {
       this.currentValue = value;
       this.propagateChange(this.currentValue);
     }
   }
 
-  get value(): RangeValue {
+  get value(): TValue {
     return this.currentValue;
   }
 
-  @Output() change: EventEmitter<RangeValue> = new EventEmitter<RangeValue>();
-  @Output() move: EventEmitter<RangeValue> = new EventEmitter<RangeValue>();
+  @Output() change = new EventEmitter<TValue>();
+  @Output() move = new EventEmitter<TValue>();
 
   @ViewChild(IonRange, { static: true }) private ionRange: IonRange;
 
-  private currentValue: RangeValue;
+  private currentValue: TValue;
   private _attributesToForward = ['aria-label', 'aria-labelledby'];
 
   constructor(
@@ -93,18 +103,22 @@ export class RangeComponent implements OnChanges, OnInit, ControlValueAccessor, 
     /*
      * Set value to the nearest tick (supports both single and dual knob modes)
      */
+    let snappedValue: RangeValue;
     if (this.dualKnobs) {
-      const current = (this.currentValue as { lower: number; upper: number }) ?? {
+      const current = (this.currentValue as RangeLowerUpper) ?? {
         lower: this.min,
         upper: this.max,
       };
-      this.value = {
+      snappedValue = {
         lower: snapToNearestTick(current.lower),
         upper: snapToNearestTick(current.upper),
       };
     } else {
-      this.value = snapToNearestTick(this.currentValue as number);
+      snappedValue = snapToNearestTick(this.currentValue as number);
     }
+
+    // The value setter compares by content, so an unchanged value is not propagated to forms
+    this.value = snappedValue as TValue;
   }
 
   ngAfterViewInit(): void {

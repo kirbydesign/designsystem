@@ -2,7 +2,7 @@ import { createHostFactory, SpectatorHost } from '@ngneat/spectator';
 import { TestHelper } from '@kirbydesign/designsystem/testing';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { RangeComponent } from './range.component';
+import { RangeComponent, RangeValue } from './range.component';
 
 @Component({
   template: '<ng-content></ng-content>',
@@ -12,7 +12,7 @@ import { RangeComponent } from './range.component';
 class OnPushHostComponent {}
 
 describe('RangeComponent', () => {
-  let spectator: SpectatorHost<RangeComponent>;
+  let spectator: SpectatorHost<RangeComponent<RangeValue>>;
 
   const createHost = createHostFactory({
     component: RangeComponent,
@@ -65,7 +65,7 @@ describe('RangeComponent', () => {
   });
 
   describe('when inside host component with ChangeDetectionStrategy.OnPush', () => {
-    let spectator: SpectatorHost<RangeComponent, OnPushHostComponent>;
+    let spectator: SpectatorHost<RangeComponent<RangeValue>, OnPushHostComponent>;
     let formControl: FormControl;
     let ionRange: HTMLIonRangeElement;
 
@@ -153,7 +153,7 @@ describe('RangeComponent', () => {
   });
 
   describe('dual knobs', () => {
-    let spectator: SpectatorHost<RangeComponent, OnPushHostComponent>;
+    let spectator: SpectatorHost<RangeComponent<RangeValue>, OnPushHostComponent>;
     let formControl: FormControl;
     let ionRange: HTMLIonRangeElement;
 
@@ -213,6 +213,32 @@ describe('RangeComponent', () => {
       spectator.component.writeValue({ lower: 5, upper: 95 });
 
       expect(cdr.markForCheck).toHaveBeenCalledTimes(1);
+    });
+
+    describe('with ticks', () => {
+      beforeEach(() => {
+        spectator.component.ticks = true;
+        spectator.component.step = 20;
+        spectator.component.value = { lower: 20, upper: 80 };
+      });
+
+      it('should not propagate a value change when the value is already on a tick', () => {
+        const propagateSpy = spyOn(spectator.component, 'propagateChange');
+
+        spectator.component.ngOnChanges();
+
+        expect(propagateSpy).not.toHaveBeenCalled();
+      });
+
+      it('should snap and propagate when the value is not on a tick', () => {
+        const propagateSpy = spyOn(spectator.component, 'propagateChange');
+        spectator.component.value = { lower: 24, upper: 76 };
+        propagateSpy.calls.reset();
+
+        spectator.component.ngOnChanges();
+
+        expect(propagateSpy).toHaveBeenCalledOnceWith({ lower: 20, upper: 80 });
+      });
     });
 
     it('should only apply the hover state to the hovered knob', async () => {

@@ -1,6 +1,6 @@
 import { argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
 
-import { RangeComponent } from '@kirbydesign/designsystem/range';
+import { RangeComponent, RangeValue } from '@kirbydesign/designsystem/range';
 import { TestHelper } from '@kirbydesign/designsystem/testing';
 import { CardComponent } from '@kirbydesign/designsystem/card';
 
@@ -11,7 +11,7 @@ import {
   renderOnSurfaces,
 } from 'tools/storybook-config/story-helpers';
 
-const meta: Meta<RangeComponent> = {
+const meta: Meta<RangeComponent<RangeValue>> = {
   component: RangeComponent,
   title: 'Components / Range',
   decorators: [
@@ -21,7 +21,7 @@ const meta: Meta<RangeComponent> = {
   ],
 };
 export default meta;
-type Story = StoryObj<RangeComponent>;
+type Story = StoryObj<RangeComponent<RangeValue>>;
 
 export const Range: Story = {
   args: {
@@ -166,60 +166,5 @@ export const DualKnobs: Story = {
   argTypes: {
     min: { type: 'number' },
     max: { type: 'number' },
-  },
-};
-
-export const DualKnobsPin: Story = {
-  args: {
-    dualKnobs: true,
-    pin: true,
-    value: { lower: 20, upper: 80 },
-    min: 0,
-    max: 100,
-  },
-  render: (args) => ({
-    props: args,
-    styles: [
-      `
-      kirby-range {
-        margin-top: var(--kirby-spacing-l);
-      }
-
-      ::ng-deep ion-range::part(pin) {
-        transform: scale(1);
-      }
-
-      ::ng-deep ion-range::part(knob-a),
-      ::ng-deep ion-range::part(knob-b) {
-        visibility: hidden;
-      }
-      `,
-    ],
-    template: `<kirby-range ${argsToTemplate(args)}></kirby-range>`,
-  }),
-};
-
-export const DualKnobsTicks: Story = {
-  args: {
-    dualKnobs: true,
-    ticks: true,
-    value: { lower: 2, upper: 7 },
-    step: 1,
-    min: 0,
-    max: 9,
-    minLabel: '0',
-    maxLabel: '9',
-  },
-};
-
-export const DualKnobsDisabled: Story = {
-  args: {
-    dualKnobs: true,
-    disabled: true,
-    value: { lower: 30, upper: 70 },
-    min: 0,
-    max: 100,
-    minLabel: 'Min',
-    maxLabel: 'Max',
   },
 };

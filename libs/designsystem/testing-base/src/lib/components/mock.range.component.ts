@@ -22,7 +22,7 @@ import { RangeComponent, RangeValue } from '@kirbydesign/designsystem/range';
     },
   ],
 })
-export class MockRangeComponent {
+export class MockRangeComponent<TValue extends RangeValue = number> {
   @Input() minLabel: string;
   @Input() maxLabel: string;
   @Input() debounce: number;
@@ -34,9 +34,9 @@ export class MockRangeComponent {
   @Input() disabled: boolean;
   @Input() pinFormatter: (value: number) => string | number;
   @Input() dualKnobs: boolean;
-  @Input() value: RangeValue;
-  @Output() change = new EventEmitter<RangeValue>();
-  @Output() move = new EventEmitter<RangeValue>();
+  @Input() value: TValue;
+  @Output() change = new EventEmitter<TValue>();
+  @Output() move = new EventEmitter<TValue>();
 
   setDisabledState() {
     // NOOP
