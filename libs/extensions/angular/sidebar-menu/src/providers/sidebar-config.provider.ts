@@ -1,19 +1,27 @@
 import { inject, InjectionToken, Provider } from '@angular/core';
-import { SidebarConfig, SidebarMenuSubConfig } from '../models';
-import { DEFAULT_SIDEBAR_CONFIG, DEFAULT_SIDEBAR_MENU_SUB_CONFIG } from '../constants';
-import { SIDEBAR_CONFIG, SIDEBAR_MENU_SUB_CONFIG } from '../tokens';
+import { SidebarConfig, SidebarMenuItemConfig, SidebarMenuSubConfig } from '../models';
+import {
+  DEFAULT_SIDEBAR_CONFIG,
+  DEFAULT_SIDEBAR_MENU_ITEM_CONFIG,
+  DEFAULT_SIDEBAR_MENU_SUB_CONFIG,
+} from '../constants';
+import { SIDEBAR_CONFIG, SIDEBAR_MENU_ITEM_CONFIG, SIDEBAR_MENU_SUB_CONFIG } from '../tokens';
 
 /**
  * Configures the sidebars in the app, or in a part of it when provided by a component or route, and
- * the components in them, e.g. `menuSub` for `kirby-x-sidebar-menu-sub`. Options left out keep
- * what's provided higher up, or their defaults.
+ * the components in them: `menuItem` for `kirby-x-sidebar-menu-item`, and `menuSub` for
+ * `kirby-x-sidebar-menu-sub`. Options left out keep what's provided higher up, or their defaults.
  */
 export function provideSidebarConfig(
-  config: Partial<SidebarConfig> & { menuSub?: Partial<SidebarMenuSubConfig> }
+  config: Partial<SidebarConfig> & {
+    menuItem?: Partial<SidebarMenuItemConfig>;
+    menuSub?: Partial<SidebarMenuSubConfig>;
+  }
 ): Provider[] {
-  const { menuSub, ...sidebar } = config;
+  const { menuItem, menuSub, ...sidebar } = config;
   return [
     provideMerged(SIDEBAR_CONFIG, DEFAULT_SIDEBAR_CONFIG, sidebar),
+    provideMerged(SIDEBAR_MENU_ITEM_CONFIG, DEFAULT_SIDEBAR_MENU_ITEM_CONFIG, menuItem),
     provideMerged(SIDEBAR_MENU_SUB_CONFIG, DEFAULT_SIDEBAR_MENU_SUB_CONFIG, menuSub),
   ];
 }
