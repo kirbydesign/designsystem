@@ -49,7 +49,7 @@ export class MenuContainerComponent {
   }
 
   #scrollSelectedItemIntoView() {
-    const selectedItem = this.#element.querySelector('li.selected');
+    const selectedItem = this.#element.querySelector('kirby-x-menu-anchor-item.selected');
     const scrollContainer = this.#element.closest('.sidebar-content');
     if (selectedItem && scrollContainer) {
       scrollIntoViewIfNecessary(scrollContainer, selectedItem);

@@ -66,6 +66,14 @@ describe('SidebarMenuComponent', () => {
       expect(home.querySelector('.label')).toHaveExactTrimmedText('Home');
     });
 
+    it('puts each menu button in a sidebar menu item', () => {
+      spectator.click(button('accounts'));
+
+      for (const id of ['home', 'docs', 'accounts', 'savings']) {
+        expect(button(id).closest('li')).toHaveAttribute('kirby-x-sidebar-menu-item');
+      }
+    });
+
     it('marks the selected item as the current page', () => {
       expect(button('home')).toHaveAttribute('aria-current', 'page');
       expect(button('docs')).not.toHaveAttribute('aria-current');

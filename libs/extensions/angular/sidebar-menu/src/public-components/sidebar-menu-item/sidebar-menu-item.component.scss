@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  position: relative;
+
+  // Lets the text of its menu button be cut off, rather than widen the list, e.g. in a grid.
+  min-width: 0;
+
+  // Kirby's global styles space nested list items, and list items that follow each other.
+  margin: 0;
+  list-style: none;
+}

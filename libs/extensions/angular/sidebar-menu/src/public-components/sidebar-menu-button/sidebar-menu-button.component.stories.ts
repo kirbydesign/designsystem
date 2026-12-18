@@ -4,6 +4,7 @@ import { IconComponent } from '@kirbydesign/designsystem/icon';
 import {
   SidebarComponent,
   SidebarMenuButtonComponent,
+  SidebarMenuItemComponent,
 } from '@kirbydesign/extensions-angular/sidebar-menu';
 
 import { interactionStates, pseudoStatesFor } from 'tools/storybook-config/story-helpers';
@@ -73,7 +74,11 @@ const menuStyles = `
 const meta: Meta<SidebarMenuButtonComponent> = {
   title: 'Components/Sidebar/Menu Button',
   component: SidebarMenuButtonComponent,
-  decorators: [moduleMetadata({ imports: [SidebarComponent, IconComponent, BadgeComponent] })],
+  decorators: [
+    moduleMetadata({
+      imports: [SidebarComponent, SidebarMenuItemComponent, IconComponent, BadgeComponent],
+    }),
+  ],
   parameters: { layout: 'fullscreen' },
 };
 
@@ -91,31 +96,31 @@ export const Default: Story = {
         <kirby-x-sidebar aria-label="Sidebar">
           <nav aria-label="Main">
             <ul class="menu">
-              <li>
+              <li kirby-x-sidebar-menu-item>
                 <a kirby-x-sidebar-menu-button href="#" isActive (click)="$event.preventDefault()">
                   <kirby-icon name="overview"></kirby-icon>
                   Overview
                 </a>
               </li>
-              <li>
+              <li kirby-x-sidebar-menu-item>
                 <a kirby-x-sidebar-menu-button href="#" (click)="$event.preventDefault()">
                   <kirby-icon name="inbox"></kirby-icon>
                   Inbox
                   <kirby-badge slot="end" themeColor="primary">3</kirby-badge>
                 </a>
               </li>
-              <li>
+              <li kirby-x-sidebar-menu-item>
                 <a kirby-x-sidebar-menu-button href="#" (click)="$event.preventDefault()">
                   <kirby-icon name="payment"></kirby-icon>
                   Payments with a name long enough to be cut off
                 </a>
               </li>
-              <li>
+              <li kirby-x-sidebar-menu-item>
                 <a kirby-x-sidebar-menu-button href="#" (click)="$event.preventDefault()">
                   Without an icon
                 </a>
               </li>
-              <li>
+              <li kirby-x-sidebar-menu-item>
                 <button kirby-x-sidebar-menu-button type="button">
                   <kirby-icon name="cog"></kirby-icon>
                   A button
@@ -148,7 +153,7 @@ export const InteractionStates: Story = {
         <kirby-x-sidebar aria-label="Sidebar">
           <ul class="menu">
             @for (state of states; track state) {
-              <li>
+              <li kirby-x-sidebar-menu-item>
                 <a
                   kirby-x-sidebar-menu-button
                   href="#"
