@@ -5,13 +5,11 @@ import { ButtonComponent } from '@kirbydesign/designsystem/button';
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 import { BadgeComponent } from '@kirbydesign/designsystem/badge';
 import { ActionItem, ExternalLinkItem, RouterLinkItem } from '../../models';
-import { MenuItemSize } from '../../types';
-import { MenuItemComponent } from '../menu-item';
+import { SidebarMenuButtonComponent } from '../../public-components/sidebar-menu-button';
 import { MenuStateService } from '../../services/menu-state';
 
 type ViewModel = {
   item: Signal<ActionItem | RouterLinkItem | ExternalLinkItem>;
-  size: Signal<MenuItemSize>;
   isSelected: Signal<boolean>;
   isChecked: Signal<boolean>;
   selectItem: () => void;
@@ -28,7 +26,7 @@ type ViewModel = {
     '[class.has-badge]': '!!vm.item().badge',
   },
   imports: [
-    MenuItemComponent,
+    SidebarMenuButtonComponent,
     RouterLink,
     ToggleButtonComponent,
     ButtonComponent,
@@ -39,7 +37,6 @@ type ViewModel = {
 })
 export class MenuAnchorItemComponent {
   readonly item = input.required<ActionItem | RouterLinkItem | ExternalLinkItem>();
-  readonly size = input.required<MenuItemSize>();
 
   readonly #stateService = inject(MenuStateService);
 
@@ -64,7 +61,6 @@ export class MenuAnchorItemComponent {
 
   readonly vm: ViewModel = {
     item: this.item,
-    size: this.size,
     isSelected: this.#isSelected,
     isChecked: this.#isChecked,
     selectItem: this.#selectItem.bind(this),

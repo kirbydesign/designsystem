@@ -1,3 +1,32 @@
 // Above sticky content but below dropdowns and modals. Shared by the sidebar when it covers the
 // content, and the backdrop behind it as an overlay, which stack in DOM order at the same z-index.
 $z-index: var(--kirby-x-sidebar-z-index, calc(var(--kirby-z-index-sticky-content) + 1));
+
+// The parts of a menu button (`kirby-x-sidebar-menu-button`), shared with the icon rail, which fits
+// a collapsed menu button exactly. Nested menus in the sidebar menu set the internal custom
+// properties for each level.
+$menu-button-icon-size: var(
+  --kirby-x-sidebar-menu-button-icon-size,
+  var(--kirby-x-internal-sidebar-menu-button-icon-size, var(--kirby-icon-font-size-sm))
+);
+
+// The room kept for the icon, which can be larger than the icon itself.
+$menu-button-icon-space: var(
+  --kirby-x-internal-sidebar-menu-button-icon-space,
+  #{$menu-button-icon-size}
+);
+$menu-button-padding-inline: var(
+  --kirby-x-sidebar-menu-button-padding-inline,
+  var(--kirby-spacing-xs)
+);
+$menu-button-border-width: var(--kirby-stroke-xs);
+
+// How far menu buttons are inset from the edges of the sidebar.
+$menu-inset: var(--kirby-spacing-xxs);
+
+// A collapsed menu button with its inset, so its icon is in the middle of the rail, and stays in
+// place while the sidebar collapses and expands.
+$icon-rail-width: calc(
+  #{$menu-button-icon-space} + 2 *
+    (#{$menu-button-padding-inline} + #{$menu-button-border-width} + #{$menu-inset})
+);
