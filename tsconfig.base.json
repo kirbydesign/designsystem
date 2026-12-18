@@ -87,6 +87,9 @@
         "./libs/extensions/angular/dist/spot-illustration"
       ],
       "@kirbydesign/extensions-angular/combobox": ["./libs/extensions/angular/dist/combobox"],
+      "@kirbydesign/extensions-angular/autocomplete": [
+        "./libs/extensions/angular/dist/autocomplete"
+      ],
       "@repo/docs-import-map/*": ["./tools/docs-import-map/*"],
       "tools/storybook-config/*": ["./tools/storybook-config/*"],
       "~/app/*": ["./apps/cookbook/src/app/*"],
