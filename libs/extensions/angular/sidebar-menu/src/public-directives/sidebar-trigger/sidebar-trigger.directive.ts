@@ -1,4 +1,4 @@
-import { computed, Directive, inject, input, isDevMode } from '@angular/core';
+import { computed, Directive, ElementRef, inject, input, isDevMode } from '@angular/core';
 import { SidebarComponent } from '../../public-components/sidebar';
 import { SidebarContainerComponent } from '../../public-components/sidebar-container';
 
@@ -24,6 +24,7 @@ export class SidebarTriggerDirective {
   protected readonly sidebar = computed(() => this.target() || this.container?.sidebar());
 
   private readonly container = inject(SidebarContainerComponent, { optional: true });
+  private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   protected toggle(): void {
     const sidebar = this.sidebar();
@@ -33,6 +34,9 @@ export class SidebarTriggerDirective {
           'or place the trigger inside a kirby-x-sidebar-container with a sidebar.'
       );
     }
+    // Safari doesn't focus buttons on click, but the sidebar returns focus to whatever had focus
+    // when it opened.
+    this.element.focus();
     sidebar?.toggle();
   }
 }
