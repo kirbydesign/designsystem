@@ -269,7 +269,9 @@ type Story = StoryObj<SidebarComponent>;
 /**
  * With `collapsible="icon"`, the sidebar collapses to an icon rail, which stays reachable.
  */
-export const ToIcons: Story = {};
+export const ToIcons: Story = {
+  args: { collapsible: 'icon', open: false },
+};
 
 /**
  * With `collapsible="offcanvas"`, the sidebar slides out of view when collapsed, and the page takes
