@@ -1,6 +1,6 @@
 import { argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
 
-import { RangeComponent } from '@kirbydesign/designsystem/range';
+import { RangeComponent, RangeValue } from '@kirbydesign/designsystem/range';
 import { TestHelper } from '@kirbydesign/designsystem/testing';
 import { CardComponent } from '@kirbydesign/designsystem/card';
 
@@ -11,7 +11,7 @@ import {
   renderOnSurfaces,
 } from 'tools/storybook-config/story-helpers';
 
-const meta: Meta<RangeComponent> = {
+const meta: Meta<RangeComponent<RangeValue>> = {
   component: RangeComponent,
   title: 'Components / Range',
   decorators: [
@@ -21,7 +21,7 @@ const meta: Meta<RangeComponent> = {
   ],
 };
 export default meta;
-type Story = StoryObj<RangeComponent>;
+type Story = StoryObj<RangeComponent<RangeValue>>;
 
 export const Range: Story = {
   args: {
@@ -37,12 +37,8 @@ export const Range: Story = {
     disabled: false,
   },
   argTypes: {
-    min: {
-      type: 'number',
-    },
-    max: {
-      type: 'number',
-    },
+    min: { type: 'number' },
+    max: { type: 'number' },
   },
 };
 
@@ -53,13 +49,13 @@ export const RangePin: Story = {
   },
   render: (args) => ({
     props: args,
+    // Pin only shows on drag interaction, but can be imitated with transform: scale(1) for testing.
+    // Scaling messes with Ionics translate styles that move it to the right position.
+    // But since we just want to verify its dimensions, we simply hide the knob and show just the pin.
     styles: [
-      // Pin only shows on drag interaction, but can be imitated with transform: scale(1) for testing.
-      // Scaling messes with Ionics translate styles that move it to the right position.
-      // But since we just want to verify its dimensions, we simply hide the knob and show just the pin.
       `
       kirby-range {
-        margin: var(--kirby-spacing-l);
+        margin-top: var(--kirby-spacing-l);
       }
 
       ::ng-deep ion-range::part(pin) {
@@ -151,4 +147,24 @@ export const InteractionStates: Story = {
     { stacked: true }
   ),
   play: forceKnobStates,
+};
+
+export const DualKnobs: Story = {
+  args: {
+    dualKnobs: true,
+    value: { lower: 25, upper: 75 },
+    step: 1,
+    min: 0,
+    max: 100,
+    minLabel: '',
+    maxLabel: '',
+    debounce: 0,
+    pin: false,
+    ticks: false,
+    disabled: false,
+  },
+  argTypes: {
+    min: { type: 'number' },
+    max: { type: 'number' },
+  },
 };

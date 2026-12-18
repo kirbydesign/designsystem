@@ -7,7 +7,7 @@ import {
   Output,
 } from '@angular/core';
 
-import { RangeComponent } from '@kirbydesign/designsystem/range';
+import { RangeComponent, RangeValue } from '@kirbydesign/designsystem/range';
 
 // #region AUTO-GENERATED - PLEASE DON'T EDIT CONTENT WITHIN!
 @Component({
@@ -22,7 +22,7 @@ import { RangeComponent } from '@kirbydesign/designsystem/range';
     },
   ],
 })
-export class MockRangeComponent {
+export class MockRangeComponent<TValue extends RangeValue = number> {
   @Input() minLabel: string;
   @Input() maxLabel: string;
   @Input() debounce: number;
@@ -33,9 +33,10 @@ export class MockRangeComponent {
   @Input() ticks: boolean;
   @Input() disabled: boolean;
   @Input() pinFormatter: (value: number) => string | number;
-  @Input() value: number;
-  @Output() change = new EventEmitter<number>();
-  @Output() move = new EventEmitter<number>();
+  @Input() dualKnobs: boolean;
+  @Input() value: TValue;
+  @Output() change = new EventEmitter<TValue>();
+  @Output() move = new EventEmitter<TValue>();
 
   setDisabledState() {
     // NOOP
