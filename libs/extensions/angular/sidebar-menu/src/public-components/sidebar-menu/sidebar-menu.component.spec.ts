@@ -27,7 +27,10 @@ const menuItems: SidebarMenuItem[] = [
 ];
 
 describe('SidebarMenuComponent', () => {
-  let spectator: SpectatorHost<SidebarMenuComponent, { items: SidebarMenuItem[] }>;
+  let spectator: SpectatorHost<
+    SidebarMenuComponent,
+    { items: SidebarMenuItem[]; expanded?: Set<string> }
+  >;
 
   const createHost = createHostFactory({
     component: SidebarMenuComponent,
@@ -86,12 +89,65 @@ describe('SidebarMenuComponent', () => {
 
     it('expands a submenu, whose items are a size smaller', () => {
       expect(button('accounts')).toHaveAttribute('aria-expanded', 'false');
+      expect(button('accounts').querySelector('.end .disclosure')).not.toHaveClass('rotate');
 
       spectator.click(button('accounts'));
 
       expect(button('accounts')).toHaveAttribute('aria-expanded', 'true');
+      expect(button('accounts').querySelector('.end .disclosure')).toHaveClass('rotate');
       expect(button('savings').closest('ul')).toHaveClass('md');
     });
+
+    it('only renders the items of a submenu once it expands, and keeps them', () => {
+      expect(button('savings')).toBeNull();
+
+      spectator.click(button('accounts'));
+      spectator.click(button('accounts'));
+
+      expect(button('savings')).toExist();
+      expect(button('savings').closest('ul')).toHaveAttribute('hidden');
+    });
+
+    it('reports a submenu expanding and collapsing', () => {
+      const expandedItems: string[][] = [];
+      spectator.output('expandedItemsChange').subscribe((items) => expandedItems.push([...items]));
+
+      spectator.click(button('accounts'));
+      spectator.click(button('accounts'));
+
+      expect(expandedItems).toEqual([['accounts'], []]);
+    });
+  });
+
+  it('makes each level of submenus smaller, down to the third', () => {
+    const nested = (id: string, children: SidebarMenuItem[]): SidebarMenuItem => ({
+      type: 'submenu',
+      id,
+      title: id,
+      children,
+    });
+    const items = [
+      nested('one', [
+        nested('two', [
+          nested('three', [nested('four', [{ type: 'action', id: 'leaf', title: 'Leaf' }])]),
+        ]),
+      ]),
+    ];
+    spectator = createHost(
+      `<kirby-x-sidebar-menu [menuItems]="items" [expandedItems]="expanded"></kirby-x-sidebar-menu>`,
+      { hostProps: { items, expanded: new Set(['one', 'two', 'three', 'four']) } }
+    );
+
+    const levels = ['two', 'three', 'four', 'leaf'].map(
+      (id) => button(id).closest('ul')?.className
+    );
+
+    expect(levels.map((className) => className?.match(/\b(md|sm|xs)\b/)?.[0])).toEqual([
+      'md',
+      'sm',
+      'xs',
+      'xs',
+    ]);
   });
 
   it('shows the titles of its items as tooltips in a sidebar collapsed to icons', () => {

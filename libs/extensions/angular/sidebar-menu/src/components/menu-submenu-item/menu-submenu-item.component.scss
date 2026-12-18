@@ -4,12 +4,37 @@
   flex-direction: column;
 }
 
-.submenu-toggle {
-  width: 100%;
+kirby-divider {
+  margin: var(--kirby-spacing-xxs) 0;
+}
 
-  &[aria-expanded='true'] {
-    font-weight: var(--kirby-font-weight-bold);
-  }
+// Each level of nesting is smaller and indented more. The menu buttons in the submenu follow these.
+// The submenus have no spacing of their own, as the sidebar menu never had.
+[kirby-x-sidebar-menu-sub] {
+  --kirby-x-internal-sidebar-menu-button-min-height: var(--kirby-spacing-l);
+  --kirby-x-internal-sidebar-menu-button-icon-size: var(--kirby-icon-font-size-xs);
+
+  gap: 0;
+  padding: 0;
+}
+
+.md {
+  --kirby-x-internal-sidebar-menu-button-icon-space: var(--kirby-icon-font-size-sm);
+  --kirby-x-internal-sidebar-menu-button-indent: 0px;
+}
+
+.sm {
+  --kirby-x-internal-sidebar-menu-button-icon-space: var(--kirby-icon-font-size-xs);
+  --kirby-x-internal-sidebar-menu-button-indent: var(--kirby-spacing-l);
+}
+
+.xs {
+  --kirby-x-internal-sidebar-menu-button-icon-space: var(--kirby-icon-font-size-xs);
+  --kirby-x-internal-sidebar-menu-button-indent: var(--kirby-spacing-xxxl);
+}
+
+.submenu-toggle[aria-expanded='true'] {
+  font-weight: var(--kirby-font-weight-bold);
 }
 
 .disclosure {
@@ -18,4 +43,48 @@
   &.rotate {
     transform: rotate(90deg);
   }
+}
+
+// When dragging, style the placeholder element
+.cdk-drag-placeholder {
+  opacity: 0;
+}
+
+// When dragging, style the menu buttons of the dragged item, which are in other components
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+:host ::ng-deep .cdk-drag-preview [kirby-x-sidebar-menu-button] {
+  transform: scale(1.05);
+  transition: transform 0.2s ease;
+  border-radius: var(--kirby-border-radius-s);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--menuitem-active-background-color, var(--kirby-color-fill-base-active));
+  }
+
+  &[data-active]::before {
+    display: none;
+  }
+
+  &:not([data-active]) {
+    background: var(--sidebar-background-color, var(--kirby-color-fill-base));
+  }
+}
+
+// When dragging, style non-dragged items
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-preview, .cdk-drag-placeholder) {
+  transition-property: transform;
+  transition-duration: var(--kirby-transition-duration-short);
+  transition-timing-function: var(--kirby-transition-easing-static);
+  pointer-events: none;
+}
+
+// Disable transition on non-dragged items to prevent unwanted animations when ending drag
+.cdk-drag:not(.cdk-drag-preview, .cdk-drag-placeholder) {
+  transition: none;
 }

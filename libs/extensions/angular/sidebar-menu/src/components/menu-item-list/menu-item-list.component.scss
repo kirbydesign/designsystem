@@ -1,6 +1,6 @@
 :host {
   // Long titles wrap onto more lines, as they always have, rather than being cut off with an
-  // ellipsis like the text of other menu buttons.
+  // ellipsis like the text of other menu buttons. Inherited by the submenus.
   --kirby-x-internal-sidebar-menu-button-white-space: normal;
 
   display: flex;
@@ -11,72 +11,6 @@
   list-style-type: none;
 }
 
-// Each level of nesting is smaller and indented more. The menu buttons in the list follow these.
-:host(.md) {
-  --kirby-x-internal-sidebar-menu-button-min-height: var(--kirby-spacing-l);
-  --kirby-x-internal-sidebar-menu-button-icon-size: var(--kirby-icon-font-size-xs);
-  --kirby-x-internal-sidebar-menu-button-icon-space: var(--kirby-icon-font-size-sm);
-  --kirby-x-internal-sidebar-menu-button-indent: 0px;
-}
-
-:host(.sm) {
-  --kirby-x-internal-sidebar-menu-button-min-height: var(--kirby-spacing-l);
-  --kirby-x-internal-sidebar-menu-button-icon-size: var(--kirby-icon-font-size-xs);
-  --kirby-x-internal-sidebar-menu-button-icon-space: var(--kirby-icon-font-size-xs);
-  --kirby-x-internal-sidebar-menu-button-indent: var(--kirby-spacing-l);
-}
-
-:host(.xs) {
-  --kirby-x-internal-sidebar-menu-button-min-height: var(--kirby-spacing-l);
-  --kirby-x-internal-sidebar-menu-button-icon-size: var(--kirby-icon-font-size-xs);
-  --kirby-x-internal-sidebar-menu-button-icon-space: var(--kirby-icon-font-size-xs);
-  --kirby-x-internal-sidebar-menu-button-indent: var(--kirby-spacing-xxxl);
-}
-
 kirby-divider {
   margin: var(--kirby-spacing-xxs) 0;
-}
-
-// When dragging, style the placeholder element
-.cdk-drag-placeholder {
-  opacity: 0;
-}
-
-// When dragging, style the menu buttons of the dragged item, which are in other components
-/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
-:host ::ng-deep .cdk-drag-preview [kirby-x-sidebar-menu-button] {
-  transform: scale(1.05);
-  transition: transform 0.2s ease;
-  border-radius: var(--kirby-border-radius-s);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: var(--menuitem-active-background-color, var(--kirby-color-fill-base-active));
-  }
-
-  &[data-active]::before {
-    display: none;
-  }
-
-  &:not([data-active]) {
-    background: var(--sidebar-background-color, var(--kirby-color-fill-base));
-  }
-}
-
-// When dragging, style non-dragged items
-:host.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-preview, .cdk-drag-placeholder) {
-  transition-property: transform;
-  transition-duration: var(--kirby-transition-duration-short);
-  transition-timing-function: var(--kirby-transition-easing-static);
-  pointer-events: none;
-}
-
-// Disable transition on non-dragged items to prevent unwanted animations when ending drag
-:host .cdk-drag:not(.cdk-drag-preview, .cdk-drag-placeholder) {
-  transition: none;
 }

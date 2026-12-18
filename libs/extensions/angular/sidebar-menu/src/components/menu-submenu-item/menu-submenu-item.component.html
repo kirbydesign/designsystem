@@ -1,13 +1,12 @@
 @let item = vm.item();
 <button
   kirby-x-sidebar-menu-button
+  kirbyXSidebarMenuSubTrigger
+  #trigger="kirbyXSidebarMenuSubTrigger"
   type="button"
   class="submenu-toggle"
   [attr.id]="'item' + item.id"
   [tooltip]="item.title"
-  [attr.aria-controls]="vm.submenuId()"
-  [attr.aria-expanded]="vm.isExpanded()"
-  (click)="vm.toggleSubmenu()"
 >
   @if (item.icon) {
     <kirby-icon [name]="item.icon"></kirby-icon>
@@ -17,19 +16,49 @@
     slot="end"
     name="arrow-more"
     class="disclosure"
-    [class.rotate]="vm.isExpanded()"
+    [class.rotate]="trigger.expanded()"
   ></kirby-icon>
 </button>
-@if (vm.isExpanded()) {
-  <ul
-    kirby-x-menu-item-list
-    [items]="item.children"
-    [size]="vm.submenuSize()"
-    [id]="vm.submenuId()"
-    [@dropDownMenu]
-    [@.disabled]="vm.animationsDisabled()"
-    cdkDropList
-    (cdkDropListDropped)="vm.reorderItem($event)"
-    [isReorderable]="item.isReorderable ?? false"
-  ></ul>
-}
+<ul
+  kirby-x-sidebar-menu-sub
+  [class]="vm.submenuSize"
+  [id]="vm.submenuId()"
+  [open]="vm.isExpanded()"
+  (openChange)="vm.setExpanded($event)"
+  cdkDropList
+  (cdkDropListDropped)="vm.reorderItem($event)"
+>
+  <ng-template kirbyXSidebarMenuSubContent>
+    @for (child of item.children; track child.id) {
+      @switch (child.type) {
+        @case ('divider') {
+          <kirby-divider aria-hidden="true"></kirby-divider>
+        }
+        @case ('submenu') {
+          <li
+            kirby-x-sidebar-menu-item
+            cdkDrag
+            cdkDragPreviewContainer="parent"
+            [cdkDragBoundary]="'[cdkDropList]'"
+            [cdkDragDisabled]="!item.isReorderable"
+            [cdkDragData]="child.id"
+          >
+            <kirby-x-menu-submenu-item [item]="child"></kirby-x-menu-submenu-item>
+          </li>
+        }
+        @default {
+          <li
+            kirby-x-sidebar-menu-item
+            cdkDrag
+            cdkDragPreviewContainer="parent"
+            [cdkDragBoundary]="'[cdkDropList]'"
+            [cdkDragDisabled]="!item.isReorderable"
+            [cdkDragData]="child.id"
+          >
+            <kirby-x-menu-anchor-item [item]="child"></kirby-x-menu-anchor-item>
+          </li>
+        }
+      }
+    }
+  </ng-template>
+</ul>
