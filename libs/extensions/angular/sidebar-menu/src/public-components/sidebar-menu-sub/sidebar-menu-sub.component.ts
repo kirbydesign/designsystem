@@ -83,9 +83,6 @@ export class SidebarMenuSubComponent {
   /** Whether the submenu shows: when it's open, unless the sidebar is collapsed to icons. */
   readonly expanded = computed(() => this.open() && this.sidebar?.state() !== 'icon');
 
-  private readonly sidebar = inject(SidebarComponent, { optional: true });
-  private readonly element: HTMLElement = inject(ElementRef).nativeElement;
-
   protected readonly lazyContent = contentChild(SidebarMenuSubContentDirective, {
     descendants: false,
   });
@@ -102,6 +99,8 @@ export class SidebarMenuSubComponent {
     computation: (expanded, previous) => !expanded && (previous?.value ?? true),
   });
 
+  private readonly sidebar = inject(SidebarComponent, { optional: true });
+  private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   private readonly animate = this.injectCanAnimate();
 
   constructor() {

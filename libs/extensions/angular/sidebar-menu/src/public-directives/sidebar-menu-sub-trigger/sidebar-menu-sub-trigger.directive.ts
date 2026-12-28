@@ -46,7 +46,6 @@ export class SidebarMenuSubTriggerDirective {
   );
 
   private readonly config = inject(SIDEBAR_MENU_SUB_CONFIG);
-
   private readonly item = inject(SidebarMenuItemComponent, { optional: true });
   private readonly sidebar = inject(SidebarComponent, { optional: true });
   private readonly inRail = computed(() => this.sidebar?.state() === 'icon');

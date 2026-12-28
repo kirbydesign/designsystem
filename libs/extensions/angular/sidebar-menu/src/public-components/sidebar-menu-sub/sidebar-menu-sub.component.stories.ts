@@ -1,12 +1,10 @@
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { NgTemplateOutlet } from '@angular/common';
-import { provideRouter } from '@angular/router';
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 import {
   SidebarComponent,
+  SidebarContainerComponent,
   SidebarMenuButtonComponent,
-  SidebarMenuComponent,
-  SidebarMenuItem,
   SidebarMenuItemComponent,
   SidebarMenuSubComponent,
   SidebarMenuSubContentDirective,
@@ -16,9 +14,7 @@ import {
 const funds = ['Global Index', 'Emerging Markets', 'Green Energy', 'Bonds', 'Real Estate'];
 
 const menuStyles = `
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(252px, 328px);
+  kirby-x-sidebar-container {
     height: 100dvh;
   }
 
@@ -36,87 +32,6 @@ const menuStyles = `
   }
 
   [aria-expanded='true'] .disclosure {
-    rotate: 90deg;
-  }
-
-  /* Set, so the guide lines can be placed by them. */
-  .guides {
-    --kirby-x-sidebar-menu-button-padding-inline: var(--kirby-spacing-xs);
-    --kirby-x-sidebar-menu-button-icon-size: var(--kirby-icon-font-size-sm);
-  }
-
-  /* Inset on both sides, with a guide line centered under the icon above, instead of indented. */
-  .guides [kirby-x-sidebar-menu-sub] {
-    --kirby-x-sidebar-menu-sub-indent: 0px;
-    --inset: calc(
-      var(--kirby-x-sidebar-menu-button-padding-inline) +
-        (var(--kirby-stroke-xs) + var(--kirby-x-sidebar-menu-button-icon-size)) / 2
-    );
-
-    margin-inline: var(--inset);
-    padding-inline: var(--kirby-spacing-xxs) calc(var(--kirby-spacing-xxs) + var(--kirby-stroke-xs));
-    border-inline-start: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-silent);
-  }
-`;
-
-const treeStyles = `
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(252px, 328px);
-    height: 100dvh;
-  }
-
-  .tree {
-    --kirby-x-sidebar-menu-sub-indent: var(--kirby-spacing-s);
-    --kirby-x-sidebar-menu-button-min-height: var(--kirby-spacing-l);
-    --kirby-x-sidebar-menu-button-padding-inline: var(--kirby-spacing-xxs);
-    --kirby-x-sidebar-menu-button-icon-size: var(--kirby-icon-font-size-xs);
-    --kirby-x-sidebar-menu-button-font-size: var(--kirby-font-size-s);
-    --kirby-x-sidebar-menu-button-line-height: var(--kirby-line-height-s);
-    --kirby-x-sidebar-menu-button-color: var(--kirby-color-content-base-quiet);
-
-    /* The current file in the normal text color, on the hover background, rather than engaged. */
-    --kirby-x-sidebar-menu-button-background-color-selected: var(--kirby-color-fill-base-hover);
-    --kirby-x-sidebar-menu-button-color-selected: var(--kirby-color-content-base);
-    --kirby-x-sidebar-menu-button-font-weight-selected: var(--kirby-font-weight-normal);
-
-    display: flex;
-    flex-direction: column;
-    gap: var(--kirby-spacing-xxxxs);
-    margin: 0;
-    padding: var(--kirby-spacing-xs) var(--kirby-spacing-xxs);
-    list-style: none;
-  }
-
-  .tree [kirby-x-sidebar-menu-sub] {
-    position: relative;
-    gap: var(--kirby-spacing-xxxxs);
-    padding-block-start: var(--kirby-spacing-xxxxs);
-  }
-
-  /*
-   * The guide line, centered under the folder icon above, which is indented one level less. Above the
-   * highlighted items, as in a code editor.
-   */
-  .tree [kirby-x-sidebar-menu-sub]::before {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    inset-block: 0;
-    inset-inline-start: calc(
-      var(--kirby-x-sidebar-menu-button-padding-inline) +
-        (var(--kirby-x-sidebar-menu-sub-depth) - 1) * var(--kirby-x-sidebar-menu-sub-indent) +
-        (var(--kirby-x-sidebar-menu-button-icon-size) + var(--kirby-stroke-xs)) / 2
-    );
-    border-inline-start: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-silent);
-    pointer-events: none;
-  }
-
-  .chevron {
-    transition: rotate var(--kirby-transition-duration-quick);
-  }
-
-  [aria-expanded='true'] .chevron {
     rotate: 90deg;
   }
 `;
@@ -142,7 +57,8 @@ const treeStyles = `
  *
  * ## Large menus
  * A collapsed submenu stays in the page, hidden and inert. To only render its items once it first
- * expands, wrap them in `<ng-template kirbyXSidebarMenuSubContent>`, as Investments does here.
+ * expands, wrap them in `<ng-template kirbyXSidebarMenuSubContent>`, as Investments does here, and
+ * every submenu in Large Menu, which builds a menu from data.
  *
  * ## Styling
  * A submenu indents its items inside their buttons, so they're highlighted across the whole width,
@@ -165,9 +81,7 @@ const treeStyles = `
  * ```
  *
  * Each submenu also sets `--kirby-x-sidebar-menu-sub-depth` on itself to how deeply it's nested, 1 in
- * a top-level item, e.g. to place guide lines. Guide Lines insets its submenus instead, with a guide
- * line next to them. File Tree keeps the indent, with guide lines of its own, and smaller items with
- * smaller text.
+ * a top-level item, e.g. to place guide lines.
  *
  * ## Icon rail
  * In a sidebar collapsed to icons, submenus collapse, and expand again with the sidebar. Clicking a
@@ -182,6 +96,7 @@ const meta: Meta<SidebarMenuSubComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
+        SidebarContainerComponent,
         SidebarComponent,
         SidebarMenuButtonComponent,
         SidebarMenuItemComponent,
@@ -197,14 +112,19 @@ const meta: Meta<SidebarMenuSubComponent> = {
 export default meta;
 type Story = StoryObj<SidebarMenuSubComponent>;
 
-// The same menu, in the default style or another one.
-const renderMenu = (style: 'default' | 'guides') => ({
-  props: { funds },
-  template: `
-      <div class="layout">
+/**
+ * Accounts is open from the start, and has a submenu of its own. Investments renders its items once
+ * it's first opened. Each level of submenus is indented inside the buttons, so its items are
+ * highlighted across the whole width.
+ */
+export const Default: Story = {
+  render: () => ({
+    props: { funds },
+    template: `
+      <kirby-x-sidebar-container>
         <kirby-x-sidebar aria-label="Sidebar">
           <nav aria-label="Main">
-            <ul class="menu ${style}">
+            <ul class="menu">
               <li kirby-x-sidebar-menu-item>
                 <a kirby-x-sidebar-menu-button href="#" isActive (click)="$event.preventDefault()">
                   <kirby-icon name="overview"></kirby-icon>
@@ -275,163 +195,83 @@ const renderMenu = (style: 'default' | 'guides') => ({
             </ul>
           </nav>
         </kirby-x-sidebar>
-      </div>
+      </kirby-x-sidebar-container>
     `,
-  styles: [menuStyles],
-});
-
-/**
- * Accounts is open from the start, and has a submenu of its own. Investments renders its items once
- * it's first opened. Each level of submenus is indented inside the buttons, so its items are
- * highlighted across the whole width.
- */
-export const Default: Story = {
-  render: () => renderMenu('default'),
-};
-
-/**
- * The same menu, with its submenus inset on both sides instead of indented inside the buttons, and a
- * guide line under the middle of the icon of the item above, all with plain CSS on the submenus:
- *
- * ```css
- * .guides {
- *   --kirby-x-sidebar-menu-button-padding-inline: var(--kirby-spacing-xs);
- *   --kirby-x-sidebar-menu-button-icon-size: var(--kirby-icon-font-size-sm);
- * }
- *
- * .guides [kirby-x-sidebar-menu-sub] {
- *   --kirby-x-sidebar-menu-sub-indent: 0px;
- *   --inset: calc(
- *     var(--kirby-x-sidebar-menu-button-padding-inline) +
- *       (var(--kirby-stroke-xs) + var(--kirby-x-sidebar-menu-button-icon-size)) / 2
- *   );
- *
- *   margin-inline: var(--inset);
- *   padding-inline: var(--kirby-spacing-xxs) calc(var(--kirby-spacing-xxs) + var(--kirby-stroke-xs));
- *   border-inline-start: var(--kirby-stroke-xs) solid var(--kirby-color-border-base-silent);
- * }
- * ```
- *
- * The sizes of the buttons are set on the menu, so the guide lines can be placed by them.
- */
-export const GuideLines: Story = {
-  render: () => renderMenu('guides'),
-};
-
-type FileNode = { name: string; open?: boolean; children?: FileNode[] };
-
-const files: FileNode[] = [
-  {
-    name: 'src',
-    open: true,
-    children: [
-      {
-        name: 'app',
-        open: true,
-        children: [
-          { name: 'app.component.ts' },
-          { name: 'app.routes.ts' },
-          { name: 'pages', children: [{ name: 'home.page.ts' }, { name: 'settings.page.ts' }] },
-        ],
-      },
-      { name: 'assets', children: [{ name: 'logo.svg' }] },
-      { name: 'main.ts' },
-    ],
-  },
-  { name: 'README.md' },
-];
-
-/**
- * A file tree, built from the same components, but styled with their custom properties and plain CSS:
- * - It's rendered from data by a recursive template. Clicking a file makes it the current one.
- * - Its items are smaller, with smaller text, and the same at every level.
- * - Each folder's chevron turns while it's expanded.
- * - Its items are highlighted across the whole width, as by default, but indented less, with a
- *   guide line under each folder's icon.
- * - Its items are greyed out. The current file is in the normal text color instead, on the same
- *   background as on hover, and not bold.
- */
-export const FileTree: Story = {
-  decorators: [moduleMetadata({ imports: [NgTemplateOutlet] })],
-  render: () => ({
-    props: { files, current: 'app.component.ts' },
-    template: `
-      <div class="layout">
-        <kirby-x-sidebar aria-label="Sidebar">
-          <nav aria-label="Files">
-            <ng-template #fileNode let-node>
-              <li kirby-x-sidebar-menu-item>
-                @if (node.children) {
-                  <button kirby-x-sidebar-menu-button type="button" kirbyXSidebarMenuSubTrigger>
-                    <kirby-icon name="arrow-more" class="chevron"></kirby-icon>
-                    {{ node.name }}
-                  </button>
-                  <ul kirby-x-sidebar-menu-sub [open]="!!node.open">
-                    @for (child of node.children; track child.name) {
-                      <ng-container *ngTemplateOutlet="fileNode; context: { $implicit: child }" />
-                    }
-                  </ul>
-                } @else {
-                  <a
-                    kirby-x-sidebar-menu-button
-                    href="#"
-                    [isActive]="current === node.name"
-                    (click)="$event.preventDefault(); current = node.name"
-                  >
-                    <kirby-icon name="document"></kirby-icon>
-                    {{ node.name }}
-                  </a>
-                }
-              </li>
-            </ng-template>
-
-            <ul class="tree">
-              @for (node of files; track node.name) {
-                <ng-container *ngTemplateOutlet="fileNode; context: { $implicit: node }" />
-              }
-            </ul>
-          </nav>
-        </kirby-x-sidebar>
-      </div>
-    `,
-    styles: [treeStyles],
+    styles: [menuStyles],
   }),
 };
 
 // Five levels: four levels of submenus, with links in the last.
 const levelSizes = [5, 4, 4, 3, 4];
 
-function generateItems(prefix = '', level = 0): SidebarMenuItem[] {
+type MenuNode = { id: string; title: string; icon?: string; children?: MenuNode[] };
+
+function generateItems(prefix = '', level = 0): MenuNode[] {
   return Array.from({ length: levelSizes[level] }, (_, index) => {
     const id = `${prefix}${index + 1}`;
     const title = `Item ${id}`;
-    if (level === levelSizes.length - 1) return { type: 'action', id, title };
+    if (level === levelSizes.length - 1) return { id, title };
 
     const icon = level === 0 ? 'accounts' : undefined;
-    return { type: 'submenu', id, title, icon, children: generateItems(`${id}.`, level + 1) };
+    return { id, title, icon, children: generateItems(`${id}.`, level + 1) };
   });
 }
 
 const largeMenu = generateItems();
 
 /**
- * `kirby-x-sidebar-menu` with about 1,300 items, nested five levels deep, for checking how a large
- * menu performs. It only renders the items of a submenu once it's first expanded.
+ * A menu built from data, with about 1,300 items nested five levels deep, e.g. for checking how a
+ * large menu performs. It's rendered by a recursive template, with an item for each node, and a
+ * submenu for each node with children. Each submenu wraps its items in
+ * `<ng-template kirbyXSidebarMenuSubContent>`, so they're only rendered once it first expands. The
+ * submenus indent and size their items for each level by themselves.
  */
 export const LargeMenu: Story = {
-  tags: ['!autodocs', 'dev'],
-  decorators: [
-    applicationConfig({ providers: [provideRouter([])] }),
-    moduleMetadata({ imports: [SidebarMenuComponent] }),
-  ],
+  decorators: [moduleMetadata({ imports: [NgTemplateOutlet] })],
   render: () => ({
-    props: { largeMenu },
+    props: { largeMenu, current: '1.1.1.1.1' },
     template: `
-      <div class="layout">
+      <ng-template #menuNode let-node>
+        <li kirby-x-sidebar-menu-item>
+          @if (node.children) {
+            <button kirby-x-sidebar-menu-button type="button" kirbyXSidebarMenuSubTrigger>
+              @if (node.icon) {
+                <kirby-icon [name]="node.icon"></kirby-icon>
+              }
+              {{ node.title }}
+              <kirby-icon slot="end" name="arrow-more" class="disclosure"></kirby-icon>
+            </button>
+            <ul kirby-x-sidebar-menu-sub>
+              <ng-template kirbyXSidebarMenuSubContent>
+                @for (child of node.children; track child.id) {
+                  <ng-container *ngTemplateOutlet="menuNode; context: { $implicit: child }" />
+                }
+              </ng-template>
+            </ul>
+          } @else {
+            <a
+              kirby-x-sidebar-menu-button
+              href="#"
+              [isActive]="current === node.id"
+              (click)="$event.preventDefault(); current = node.id"
+            >
+              {{ node.title }}
+            </a>
+          }
+        </li>
+      </ng-template>
+
+      <kirby-x-sidebar-container>
         <kirby-x-sidebar aria-label="Sidebar">
-          <kirby-x-sidebar-menu [menuItems]="largeMenu"></kirby-x-sidebar-menu>
+          <nav aria-label="Main">
+            <ul class="menu">
+              @for (node of largeMenu; track node.id) {
+                <ng-container *ngTemplateOutlet="menuNode; context: { $implicit: node }" />
+              }
+            </ul>
+          </nav>
         </kirby-x-sidebar>
-      </div>
+      </kirby-x-sidebar-container>
     `,
     styles: [menuStyles],
   }),

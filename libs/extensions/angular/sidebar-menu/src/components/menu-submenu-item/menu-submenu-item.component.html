@@ -2,7 +2,6 @@
 <button
   kirby-x-sidebar-menu-button
   kirbyXSidebarMenuSubTrigger
-  #trigger="kirbyXSidebarMenuSubTrigger"
   type="button"
   class="submenu-toggle"
   [attr.id]="'item' + item.id"
@@ -12,12 +11,7 @@
     <kirby-icon [name]="item.icon"></kirby-icon>
   }
   {{ item.title }}
-  <kirby-icon
-    slot="end"
-    name="arrow-more"
-    class="disclosure"
-    [class.rotate]="trigger.expanded()"
-  ></kirby-icon>
+  <kirby-icon slot="end" name="arrow-more" class="disclosure"></kirby-icon>
 </button>
 <ul
   kirby-x-sidebar-menu-sub

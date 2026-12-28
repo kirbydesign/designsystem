@@ -89,12 +89,10 @@ describe('SidebarMenuComponent', () => {
 
     it('expands a submenu, whose items are a size smaller', () => {
       expect(button('accounts')).toHaveAttribute('aria-expanded', 'false');
-      expect(button('accounts').querySelector('.end .disclosure')).not.toHaveClass('rotate');
 
       spectator.click(button('accounts'));
 
       expect(button('accounts')).toHaveAttribute('aria-expanded', 'true');
-      expect(button('accounts').querySelector('.end .disclosure')).toHaveClass('rotate');
       expect(button('savings').closest('ul')).toHaveClass('md');
     });
 

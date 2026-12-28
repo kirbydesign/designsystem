@@ -9,7 +9,8 @@ kirby-divider {
 }
 
 // Each level of nesting is smaller and indented more. The menu buttons in the submenu follow these.
-// The submenus have no spacing of their own, as the sidebar menu never had.
+// The submenus have no spacing of their own, as the sidebar menu never had. The indent replaces the
+// submenus' own indent for each level.
 [kirby-x-sidebar-menu-sub] {
   --kirby-x-internal-sidebar-menu-button-min-height: var(--kirby-spacing-l);
   --kirby-x-internal-sidebar-menu-button-icon-size: var(--kirby-icon-font-size-xs);
@@ -20,17 +21,17 @@ kirby-divider {
 
 .md {
   --kirby-x-internal-sidebar-menu-button-icon-space: var(--kirby-icon-font-size-sm);
-  --kirby-x-internal-sidebar-menu-button-indent: 0px;
+  --kirby-x-sidebar-menu-button-indent: 0px;
 }
 
 .sm {
   --kirby-x-internal-sidebar-menu-button-icon-space: var(--kirby-icon-font-size-xs);
-  --kirby-x-internal-sidebar-menu-button-indent: var(--kirby-spacing-l);
+  --kirby-x-sidebar-menu-button-indent: var(--kirby-spacing-l);
 }
 
 .xs {
   --kirby-x-internal-sidebar-menu-button-icon-space: var(--kirby-icon-font-size-xs);
-  --kirby-x-internal-sidebar-menu-button-indent: var(--kirby-spacing-xxxl);
+  --kirby-x-sidebar-menu-button-indent: var(--kirby-spacing-xxxl);
 }
 
 .submenu-toggle[aria-expanded='true'] {
@@ -38,11 +39,11 @@ kirby-divider {
 }
 
 .disclosure {
-  transition: transform var(--kirby-transition-duration-quick);
+  transition: rotate var(--kirby-transition-duration-quick);
+}
 
-  &.rotate {
-    transform: rotate(90deg);
-  }
+.submenu-toggle[aria-expanded='true'] .disclosure {
+  rotate: 90deg;
 }
 
 // When dragging, style the placeholder element
