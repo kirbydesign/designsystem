@@ -1,0 +1,6 @@
+// Fills the height of its parent, e.g. `kirby-app`, and the sidebar fills its height in turn.
+:host {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+}
