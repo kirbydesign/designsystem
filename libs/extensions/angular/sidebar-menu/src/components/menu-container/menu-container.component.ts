@@ -23,7 +23,14 @@ type ViewModel = {
       <ul kirby-x-menu-item-list [items]="vm.items()"></ul>
     </nav>
   `,
-  styles: 'nav { padding: 0 var(--kirby-spacing-xxs); }',
+  // Keeps the room for an icon in buttons without one, so their text lines up, as it always has.
+  styles: `
+    nav {
+      --kirby-x-internal-sidebar-menu-button-empty-start-display: flex;
+
+      padding: 0 var(--kirby-spacing-xxs);
+    }
+  `,
   imports: [MenuItemListComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
 })

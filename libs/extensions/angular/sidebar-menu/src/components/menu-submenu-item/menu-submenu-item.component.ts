@@ -11,7 +11,7 @@ import {
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { SubmenuItem } from '../../models';
-import { MenuItemComponent } from '../menu-item';
+import { SidebarMenuButtonComponent } from '../../public-components/sidebar-menu-button';
 import { MenuItemSize } from '../../types';
 import { MenuItemListComponent } from '../menu-item-list';
 import { MenuStateService } from '../../services/menu-state';
@@ -34,7 +34,12 @@ type ViewModel = {
   templateUrl: './menu-submenu-item.component.html',
   styleUrls: ['./menu-submenu-item.component.scss'],
   animations: [DropDownAnimation],
-  imports: [MenuItemComponent, IconComponent, forwardRef(() => MenuItemListComponent), CdkDropList],
+  imports: [
+    SidebarMenuButtonComponent,
+    IconComponent,
+    forwardRef(() => MenuItemListComponent),
+    CdkDropList,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class MenuSubmenuItemComponent {
@@ -61,7 +66,7 @@ export class MenuSubmenuItemComponent {
   });
 
   #toggleSubmenu(): void {
-    const button = this.#element.querySelector('button[kirby-x-menu-item]');
+    const button = this.#element.querySelector('button[kirby-x-sidebar-menu-button]');
     const scrollContainer = this.#element.closest('.sidebar-content');
     if (button && scrollContainer) {
       ensureInView(scrollContainer, button, 400);

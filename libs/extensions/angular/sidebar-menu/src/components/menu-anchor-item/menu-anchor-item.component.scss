@@ -5,9 +5,10 @@
   position: relative;
   overflow: visible;
 
-  // Borders follow the --sidebar-* and --menuitem-* overrides, so they blend in with custom colors
+  // Borders follow the --sidebar-* and --menuitem-* overrides, so they blend in with custom colors.
+  // The background is left to the menu button, transparent on the sidebar's, so a dragged item can
+  // set it (see `menu-item-list`).
   &:not(.selected) a {
-    background: var(--sidebar-background-color, var(--kirby-color-fill-base));
     color: var(--sidebar-color, var(--kirby-color-content-base));
     border-color: var(
       --sidebar-background-color,
@@ -32,19 +33,6 @@
       var(--kirby-sidebar-color-border-base-active, transparent)
     );
   }
-}
-
-.selected,
-.selected:hover,
-.selected:active,
-.selected:focus-visible {
-  background: var(--menuitem-selected-background-color, var(--kirby-sidebar-color-fill-engaged));
-  color: var(--menuitem-selected-color, var(--kirby-sidebar-color-content-engaged));
-  border-color: var(
-    --menuitem-selected-background-color,
-    var(--kirby-sidebar-color-border-engaged)
-  );
-  font-weight: var(--kirby-font-weight-bold);
 }
 
 .item-badge {
