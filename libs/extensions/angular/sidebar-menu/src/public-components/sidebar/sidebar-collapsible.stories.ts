@@ -5,6 +5,7 @@ import {
   SidebarComponent,
   SidebarContainerComponent,
   SidebarMenuButtonComponent,
+  SidebarMenuItemComponent,
   SidebarTriggerDirective,
 } from '@kirbydesign/extensions-angular/sidebar-menu';
 
@@ -70,6 +71,7 @@ const meta: Meta<SidebarComponent> = {
       imports: [
         SidebarContainerComponent,
         SidebarMenuButtonComponent,
+        SidebarMenuItemComponent,
         SidebarTriggerDirective,
         ButtonComponent,
         IconComponent,
@@ -121,7 +123,7 @@ const meta: Meta<SidebarComponent> = {
           <nav aria-label="Main">
             <ul class="menu">
               @for (item of navItems; track item.label) {
-                <li>
+                <li kirby-x-sidebar-menu-item>
                   <a
                     kirby-x-sidebar-menu-button
                     href="#"
