@@ -2,6 +2,7 @@ import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 import {
   SidebarComponent,
+  SidebarContainerComponent,
   SidebarMenuButtonComponent,
   SidebarMenuItemComponent,
 } from '@kirbydesign/extensions-angular/sidebar-menu';
@@ -30,7 +31,14 @@ const meta: Meta<SidebarMenuItemComponent> = {
   title: 'Components/Sidebar/Menu Item',
   component: SidebarMenuItemComponent,
   decorators: [
-    moduleMetadata({ imports: [SidebarComponent, SidebarMenuButtonComponent, IconComponent] }),
+    moduleMetadata({
+      imports: [
+        SidebarContainerComponent,
+        SidebarComponent,
+        SidebarMenuButtonComponent,
+        IconComponent,
+      ],
+    }),
   ],
   parameters: { layout: 'fullscreen' },
 };
@@ -42,7 +50,7 @@ export const Default: Story = {
   render: () => ({
     props: { navItems },
     template: `
-      <div class="layout">
+      <kirby-x-sidebar-container>
         <kirby-x-sidebar aria-label="Sidebar">
           <nav aria-label="Main">
             <ul class="menu">
@@ -62,13 +70,12 @@ export const Default: Story = {
             </ul>
           </nav>
         </kirby-x-sidebar>
-      </div>
+      </kirby-x-sidebar-container>
     `,
     styles: [
       `
-        .layout {
-          display: grid;
-          grid-template-columns: minmax(252px, 328px);
+        kirby-x-sidebar-container {
+          height: 100dvh;
         }
 
         .menu {

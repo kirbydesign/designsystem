@@ -18,8 +18,6 @@ import { Component } from '@angular/core';
  * the list instead, e.g. with `gap`. The list is a plain `ul`; remove its margin, padding and list
  * style. Inset it by `--kirby-spacing-xxs`, which the icon rail of a `kirby-x-sidebar` fits menu
  * buttons with.
- *
- * It's positioned, so content can be placed over its menu button, e.g. an action at its end.
  */
 @Component({
   selector: 'li[kirby-x-sidebar-menu-item]',
