@@ -3,15 +3,15 @@ import { BadgeComponent } from '@kirbydesign/designsystem/badge';
 import { IconComponent } from '@kirbydesign/designsystem/icon';
 import {
   SidebarComponent,
+  SidebarContainerComponent,
   SidebarMenuButtonComponent,
 } from '@kirbydesign/extensions-angular/sidebar-menu';
 
 import { interactionStates, pseudoStatesFor } from 'tools/storybook-config/story-helpers';
 
 const menuStyles = `
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(252px, 328px);
+  kirby-x-sidebar-container {
+    height: 100dvh;
   }
 
   .menu {
@@ -57,23 +57,25 @@ const menuStyles = `
  * | `--kirby-x-sidebar-menu-button-line-height` | `--kirby-line-height-m` |
  * | `--kirby-x-sidebar-menu-button-background-color` | `transparent` |
  * | `--kirby-x-sidebar-menu-button-color` | The color of its parent |
- * | `--kirby-x-sidebar-menu-button-background-color-hover`: also while pressed, when set | `--kirby-color-fill-base-hover` |
- * | `--kirby-x-sidebar-menu-button-color-hover`: also while pressed, when set | `--kirby-color-content-base-hover` |
+ * | `--kirby-x-sidebar-menu-button-background-color-hover` | `--kirby-color-fill-base-hover` |
+ * | `--kirby-x-sidebar-menu-button-color-hover` | `--kirby-color-content-base-hover` |
+ * | `--kirby-x-sidebar-menu-button-background-color-active`: while pressed | `--kirby-color-fill-base-active` |
+ * | `--kirby-x-sidebar-menu-button-color-active` | `--kirby-color-content-base-active` |
  * | `--kirby-x-sidebar-menu-button-background-color-selected`: the current page | `--kirby-sidebar-color-fill-engaged` |
  * | `--kirby-x-sidebar-menu-button-color-selected` | `--kirby-sidebar-color-content-engaged` |
  * | `--kirby-x-sidebar-menu-button-font-weight-selected` | `--kirby-font-weight-bold` |
  *
- * While pressed, it uses Kirby's colors for that, `--kirby-color-fill-base-active` and
- * `--kirby-color-content-base-active`, unless the hover colors are set. Its border is transparent, so
- * it takes the background of each state, and shows in forced colors mode.
- *
- * The colors fall back to the custom properties of `kirby-x-sidebar-menu` before their defaults, e.g.
- * `--menuitem-selected-background-color`, so they follow a theme set for it.
+ * Its border is transparent, so it takes the background of each state, and shows in forced colors
+ * mode.
  */
 const meta: Meta<SidebarMenuButtonComponent> = {
   title: 'Components/Sidebar/Menu Button',
   component: SidebarMenuButtonComponent,
-  decorators: [moduleMetadata({ imports: [SidebarComponent, IconComponent, BadgeComponent] })],
+  decorators: [
+    moduleMetadata({
+      imports: [SidebarContainerComponent, SidebarComponent, IconComponent, BadgeComponent],
+    }),
+  ],
   parameters: { layout: 'fullscreen' },
 };
 
@@ -87,7 +89,7 @@ type Story = StoryObj<SidebarMenuButtonComponent>;
 export const Default: Story = {
   render: () => ({
     template: `
-      <div class="layout">
+      <kirby-x-sidebar-container>
         <kirby-x-sidebar aria-label="Sidebar">
           <nav aria-label="Main">
             <ul class="menu">
@@ -124,7 +126,7 @@ export const Default: Story = {
             </ul>
           </nav>
         </kirby-x-sidebar>
-      </div>
+      </kirby-x-sidebar-container>
     `,
     styles: [menuStyles],
   }),
@@ -144,7 +146,7 @@ export const InteractionStates: Story = {
   render: () => ({
     props: { states: buttonStates },
     template: `
-      <div class="layout">
+      <kirby-x-sidebar-container>
         <kirby-x-sidebar aria-label="Sidebar">
           <ul class="menu">
             @for (state of states; track state) {
@@ -163,7 +165,7 @@ export const InteractionStates: Story = {
             }
           </ul>
         </kirby-x-sidebar>
-      </div>
+      </kirby-x-sidebar-container>
     `,
     styles: [menuStyles],
   }),

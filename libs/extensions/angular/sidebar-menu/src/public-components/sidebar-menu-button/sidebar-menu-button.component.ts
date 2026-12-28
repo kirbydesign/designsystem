@@ -42,10 +42,9 @@ import { SidebarComponent } from '../sidebar';
  * - Size: `--kirby-x-sidebar-menu-button-min-height`, `-padding-inline`, `-indent` (extra room before
  *   the icon), `-icon-size` (also the room kept for the icon), `-border-radius`, `-font-size` and
  *   `-line-height`.
- * - Colors: `--kirby-x-sidebar-menu-button-background-color` and `-color`, also with `-hover` and
- *   `-selected` (the current page) at the end, e.g. `--kirby-x-sidebar-menu-button-color-hover`, which
- *   also apply while pressed; and `-font-weight-selected`. They fall back to the custom properties of
- *   `kirby-x-sidebar-menu`, e.g. `--menuitem-selected-background-color`.
+ * - Colors: `--kirby-x-sidebar-menu-button-background-color` and `-color`, also with `-hover`,
+ *   `-active` (while pressed) and `-selected` (the current page) at the end, e.g.
+ *   `--kirby-x-sidebar-menu-button-color-hover`; and `-font-weight-selected`.
  */
 @Component({
   selector: 'a[kirby-x-sidebar-menu-button], button[kirby-x-sidebar-menu-button]',

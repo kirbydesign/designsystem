@@ -47,30 +47,19 @@ li {
   opacity: 0;
 }
 
-// When dragging, style the menu buttons of the dragged item, which are in other components
-/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
-:host ::ng-deep .cdk-drag-preview [kirby-x-sidebar-menu-button] {
-  transform: scale(1.05);
-  transition: transform 0.2s ease;
+// When dragging, style the dragged item: its menu buttons in the pressed color on top of the
+// sidebar's background, except the current page, which keeps its own. Scaled with `scale` rather
+// than `transform`, which the CDK sets to move the item.
+.cdk-drag-preview {
+  --kirby-x-sidebar-menu-button-background-color: var(
+    --menuitem-active-background-color,
+    var(--kirby-color-fill-base-active)
+  );
+
+  scale: 1.05;
+  transition: scale 0.2s ease;
   border-radius: var(--kirby-border-radius-s);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: var(--menuitem-active-background-color, var(--kirby-color-fill-base-active));
-  }
-
-  &[data-active]::before {
-    display: none;
-  }
-
-  &:not([data-active]) {
-    background: var(--sidebar-background-color, var(--kirby-color-fill-base));
-  }
+  background: var(--sidebar-background-color, var(--kirby-color-fill-base));
 }
 
 // When dragging, style non-dragged items

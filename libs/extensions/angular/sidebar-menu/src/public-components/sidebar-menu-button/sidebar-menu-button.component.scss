@@ -10,8 +10,9 @@ $indent: var(
 $padding-inline: variables.$menu-button-padding-inline;
 $border-width: variables.$menu-button-border-width;
 
-// The public custom properties for each state, which fall back to those the sidebar menu has always
-// had. Read here rather than set on the host, so values set higher up apply.
+// The public custom properties for each state, which fall back to the deprecated ones the sidebar
+// menu has always had, for backwards compatibility. Read here rather than set on the host, so values
+// set higher up apply.
 $prefix: --kirby-x-sidebar-menu-button;
 $hover-background: var(
   #{$prefix}-background-color-hover,
@@ -21,26 +22,30 @@ $hover-color: var(
   #{$prefix}-color-hover,
   var(--sidebar-color, var(--kirby-color-content-base-hover))
 );
-
-// While pressed, as on hover if those colors are set, so it doesn't jump to Kirby's colors.
 $active-background: var(
-  --menuitem-active-background-color,
-  var(#{$prefix}-background-color-hover, var(--kirby-color-fill-base-active))
+  #{$prefix}-background-color-active,
+  var(--menuitem-active-background-color, var(--kirby-color-fill-base-active))
 );
 $active-color: var(
-  #{$prefix}-color-hover,
+  #{$prefix}-color-active,
   var(--sidebar-color, var(--kirby-color-content-base-active))
 );
 $selected-background: var(
   #{$prefix}-background-color-selected,
   var(--menuitem-selected-background-color, var(--kirby-sidebar-color-fill-engaged))
 );
+$selected-color: var(
+  #{$prefix}-color-selected,
+  var(--menuitem-selected-color, var(--kirby-sidebar-color-content-engaged))
+);
 
 // Resizing to and from the icon rail. Expanding from it, the button stays clipped, and text that
 // wraps (see `.label`) stays on one line, until it's back to its full width, as the text would wrap
 // onto many lines in the narrow button otherwise. Collapsing to it, they switch straight away.
 $duration: var(--kirby-transition-duration-short);
-$resize: max-width $duration ease;
+$resize:
+  max-width $duration ease,
+  padding-inline-start $duration ease;
 $after-resize: 0s $duration allow-discrete;
 
 :host {
@@ -96,10 +101,7 @@ $after-resize: 0s $duration allow-discrete;
 :host([data-active]:active),
 :host([data-active]:focus-visible) {
   background: $selected-background;
-  color: var(
-    #{$prefix}-color-selected,
-    var(--menuitem-selected-color, var(--kirby-sidebar-color-content-engaged))
-  );
+  color: $selected-color;
   font-weight: var(#{$prefix}-font-weight-selected, var(--kirby-font-weight-bold));
 }
 
@@ -152,11 +154,12 @@ $after-resize: 0s $duration allow-discrete;
   }
 }
 
-// Collapsed to the icon rail: shrinks around the icon, which stays in place. The rest fades out,
-// but stays available to assistive technology.
+// Collapsed to the icon rail: shrinks around the icon, which stays in place. Any indent is dropped,
+// as the rail only fits the icon. The rest fades out, but stays available to assistive technology.
 :host(.rail) {
   overflow: hidden;
-  max-width: calc(#{$indent} + #{$icon-space} + 2 * (#{$padding-inline} + #{$border-width}));
+  max-width: calc(#{$icon-space} + 2 * (#{$padding-inline} + #{$border-width}));
+  padding-inline-start: $padding-inline;
   transition: $resize;
 }
 
