@@ -9,4 +9,5 @@ export * from './toggle.model';
 export * from './check-event.model';
 export * from './sidebar-menu-item-reorder-event.model';
 export * from './sidebar-collapsible.model';
+export * from './sidebar-config.model';
 export * from './sidebar-state.model';
