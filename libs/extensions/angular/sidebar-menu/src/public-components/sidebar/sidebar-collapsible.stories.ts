@@ -7,6 +7,7 @@ import {
   SidebarContainerComponent,
   SidebarMenuButtonComponent,
   SidebarMenuItemComponent,
+  SidebarMenuListComponent,
   SidebarMenuSubComponent,
   SidebarMenuSubTriggerDirective,
   SidebarTriggerDirective,
@@ -79,6 +80,7 @@ const meta: Meta<SidebarComponent> = {
         SidebarContainerComponent,
         SidebarMenuButtonComponent,
         SidebarMenuItemComponent,
+        SidebarMenuListComponent,
         SidebarMenuSubComponent,
         SidebarMenuSubTriggerDirective,
         SidebarTriggerDirective,
@@ -131,7 +133,7 @@ const meta: Meta<SidebarComponent> = {
           </div>
 
           <nav aria-label="Main">
-            <ul class="menu">
+            <ul kirby-x-sidebar-menu>
               @for (item of navItems; track item.label) {
                 <li kirby-x-sidebar-menu-item>
                   <a
@@ -240,13 +242,8 @@ const meta: Meta<SidebarComponent> = {
           opacity: 0;
         }
 
-        .menu {
-          display: flex;
-          flex-direction: column;
-          gap: var(--kirby-spacing-xxxs);
-          margin: var(--kirby-spacing-xs) 0;
-          padding: 0 var(--kirby-spacing-xxs);
-          list-style: none;
+        nav {
+          padding-block: var(--kirby-spacing-xs);
         }
 
         .disclosure {

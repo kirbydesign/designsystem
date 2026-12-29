@@ -7,9 +7,13 @@ import {
   Signal,
 } from '@angular/core';
 
+import { DividerComponent } from '@kirbydesign/designsystem/divider';
 import { scrollIntoViewIfNecessary } from '../../functions/scroll-into-view-if-necessary';
 import { SidebarMenuItem } from '../../models';
-import { MenuItemListComponent } from '../menu-item-list';
+import { SidebarMenuItemComponent } from '../../public-components/sidebar-menu-item';
+import { SidebarMenuListComponent } from '../../public-components/sidebar-menu-list';
+import { MenuAnchorItemComponent } from '../menu-anchor-item';
+import { MenuSubmenuItemComponent } from '../menu-submenu-item';
 import { MenuStateService } from '../../services/menu-state';
 
 type ViewModel = {
@@ -20,18 +24,51 @@ type ViewModel = {
   selector: 'kirby-x-menu-container',
   template: `
     <nav aria-label="Sidebar Menu">
-      <ul kirby-x-menu-item-list [items]="vm.items()"></ul>
+      <ul kirby-x-sidebar-menu>
+        @for (item of vm.items(); track item.id) {
+          @switch (item.type) {
+            @case ('divider') {
+              <kirby-divider aria-hidden="true"></kirby-divider>
+            }
+            @case ('submenu') {
+              <li kirby-x-sidebar-menu-item>
+                <kirby-x-menu-submenu-item [item]="item"></kirby-x-menu-submenu-item>
+              </li>
+            }
+            @default {
+              <li kirby-x-sidebar-menu-item>
+                <kirby-x-menu-anchor-item [item]="item"></kirby-x-menu-anchor-item>
+              </li>
+            }
+          }
+        }
+      </ul>
     </nav>
   `,
-  // Keeps the room for an icon in buttons without one, so their text lines up, as it always has.
+  // Keeps the room for an icon in buttons without one, so their text lines up, and wraps long titles
+  // onto more lines rather than cutting them off, as it always has; inherited by the submenus. Its
+  // items aren't spaced.
   styles: `
     nav {
       --kirby-x-internal-sidebar-menu-button-empty-start-display: flex;
+      --kirby-x-internal-sidebar-menu-button-white-space: normal;
+    }
 
-      padding: 0 var(--kirby-spacing-xxs);
+    ul[kirby-x-sidebar-menu] {
+      gap: 0;
+    }
+
+    kirby-divider {
+      margin: var(--kirby-spacing-xxs) 0;
     }
   `,
-  imports: [MenuItemListComponent],
+  imports: [
+    DividerComponent,
+    SidebarMenuListComponent,
+    SidebarMenuItemComponent,
+    MenuAnchorItemComponent,
+    MenuSubmenuItemComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class MenuContainerComponent {

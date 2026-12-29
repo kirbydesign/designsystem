@@ -1,0 +1,15 @@
+@use '../../styles/variables';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kirby-spacing-xxxs);
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+
+  // Inset as much as the icon rail of a sidebar fits menu buttons with, so their icons stay in the
+  // middle of the rail.
+  padding: 0 variables.$menu-inset;
+  list-style: none;
+}

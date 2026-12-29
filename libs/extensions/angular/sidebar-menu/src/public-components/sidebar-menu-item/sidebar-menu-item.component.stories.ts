@@ -9,6 +9,7 @@ import {
   SidebarContainerComponent,
   SidebarMenuButtonComponent,
   SidebarMenuItemComponent,
+  SidebarMenuListComponent,
   SidebarMenuSubComponent,
   SidebarMenuSubTriggerDirective,
 } from '@kirbydesign/extensions-angular/sidebar-menu';
@@ -26,13 +27,8 @@ const styles = `
     height: 100dvh;
   }
 
-  .menu {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kirby-spacing-xxxs);
-    margin: 0;
-    padding: var(--kirby-spacing-xs) var(--kirby-spacing-xxs);
-    list-style: none;
+  nav {
+    padding-block: var(--kirby-spacing-xs);
   }
 `;
 
@@ -40,13 +36,10 @@ const styles = `
  * > __Important:__ The design and behavior of this component is still being fine-tuned. <br>
  * > Please consult with Team Kirby before using in production channels.
  *
- * An item in a sidebar menu, for building menus yourself, e.g. in a `kirby-x-sidebar`. Put a
- * `kirby-x-sidebar-menu-button` inside it.
- *
- * The item has no list marker, and none of the space Kirby puts between list items. The list is a
- * plain `ul`: remove its margin, padding and list style, and space its items, e.g. with `gap`, as
- * in this example. Inset it by `--kirby-spacing-xxs`, which the icon rail of a collapsible sidebar
- * fits menu buttons with; see `Components/Sidebar/Collapsible`.
+ * An item in a sidebar menu, for building menus yourself, e.g. in a `kirby-x-sidebar`. Put it in a
+ * `ul[kirby-x-sidebar-menu]`, which spaces the items and insets them for the icon rail of a
+ * collapsible sidebar, with a `kirby-x-sidebar-menu-button` inside it. The item has no list marker,
+ * and none of the space Kirby puts between list items.
  *
  * ## Action
  * An item can have an action, e.g. a "more" button, with `slot="action"`, at the end of its menu
@@ -84,6 +77,7 @@ const meta: Meta<SidebarMenuItemComponent> = {
         SidebarContainerComponent,
         SidebarComponent,
         SidebarMenuButtonComponent,
+        SidebarMenuListComponent,
         SidebarMenuSubComponent,
         SidebarMenuSubTriggerDirective,
         ButtonComponent,
@@ -106,7 +100,7 @@ export const Default: Story = {
       <kirby-x-sidebar-container>
         <kirby-x-sidebar aria-label="Sidebar">
           <nav aria-label="Main">
-            <ul class="menu">
+            <ul kirby-x-sidebar-menu>
               @for (item of navItems; track item.label) {
                 <li kirby-x-sidebar-menu-item>
                   <a
@@ -133,7 +127,7 @@ const actionsTemplate = `
       <kirby-x-sidebar-container>
         <kirby-x-sidebar aria-label="Sidebar">
           <nav aria-label="Main">
-            <ul class="menu">
+            <ul kirby-x-sidebar-menu>
               <li kirby-x-sidebar-menu-item>
                 <a kirby-x-sidebar-menu-button href="#" (click)="$event.preventDefault()">
                   <kirby-icon name="overview"></kirby-icon>
