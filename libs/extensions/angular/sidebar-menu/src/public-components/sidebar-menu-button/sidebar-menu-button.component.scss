@@ -118,8 +118,10 @@ $after-resize: 0s $duration allow-discrete;
   min-height: $icon-space;
 
   // Without an icon, the text starts where the icon would. The sidebar menu keeps the room instead,
-  // so its text lines up, as it always has.
-  &:empty {
+  // so its text lines up, as it always has. In the icon rail, there's nothing to put the badge's dot
+  // on then, so the room stays empty there too. In `:is()`, so browsers without `:has()` still hide
+  // an empty room.
+  &:is(:empty, :has(> .rail-dot:only-child)) {
     display: var(--kirby-x-internal-sidebar-menu-button-empty-start-display, none);
   }
 }

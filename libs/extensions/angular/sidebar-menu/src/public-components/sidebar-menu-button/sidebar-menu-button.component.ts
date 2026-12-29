@@ -41,7 +41,8 @@ import { SidebarComponent } from '../sidebar';
  *
  * In a `kirby-x-sidebar` collapsed to icons, it shrinks around its icon, which stays in place. The
  * text fades out, but stays its accessible name. Set `tooltip` to show the text another way there.
- * A badge is shown as a dot on the icon there instead, in its theme color.
+ * A badge is shown as a dot on the icon there instead, in its theme color. Without an icon, it's
+ * hidden there.
  * The icon rail fits buttons inset by `--kirby-spacing-xxs` exactly, with their icons in the middle.
  * In a sidebar that's open as an overlay on mobile, following a link closes the sidebar, so the page
  * can be seen.
