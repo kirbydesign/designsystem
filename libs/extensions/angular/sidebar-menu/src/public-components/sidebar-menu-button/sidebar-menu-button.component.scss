@@ -43,6 +43,7 @@ $selected-color: var(
 // wraps (see `.label`) stays on one line, until it's back to its full width, as the text would wrap
 // onto many lines in the narrow button otherwise. Collapsing to it, they switch straight away.
 $duration: var(--kirby-transition-duration-short);
+$quick: var(--kirby-transition-duration-quick);
 $resize:
   max-width $duration ease,
   padding-inline-start $duration ease;
@@ -108,6 +109,7 @@ $after-resize: 0s $duration allow-discrete;
 .start {
   --kirby-icon-font-size: #{$icon-size};
 
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
@@ -116,8 +118,10 @@ $after-resize: 0s $duration allow-discrete;
   min-height: $icon-space;
 
   // Without an icon, the text starts where the icon would. The sidebar menu keeps the room instead,
-  // so its text lines up, as it always has.
-  &:empty {
+  // so its text lines up, as it always has. In the icon rail, there's nothing to put the badge's dot
+  // on then, so the room stays empty there too. In `:is()`, so browsers without `:has()` still hide
+  // an empty room.
+  &:is(:empty, :has(> .rail-dot:only-child)) {
     display: var(--kirby-x-internal-sidebar-menu-button-empty-start-display, none);
   }
 }
@@ -141,13 +145,15 @@ $after-resize: 0s $duration allow-discrete;
     white-space $after-resize;
 }
 
+// Fades in once the sidebar has expanded from the icon rail, as only then is the end of the button
+// shown again.
 .end {
   display: inline-flex;
   min-width: var(--kirby-icon-font-size-sm);
   align-items: center;
   justify-content: center;
   gap: var(--kirby-spacing-xxs);
-  transition: opacity $duration ease;
+  transition: opacity $duration ease $duration;
 
   &:empty {
     display: none;
@@ -164,11 +170,32 @@ $after-resize: 0s $duration allow-discrete;
 }
 
 :host(.rail) .label {
+  opacity: 0;
   white-space: nowrap;
   transition: opacity $duration ease;
 }
 
-:host(.rail) .label,
+// Fades out quickly, ahead of the collapse.
 :host(.rail) .end {
   opacity: 0;
+  transition: opacity $quick ease;
+}
+
+// The badge, as a dot on the icon. It fades in as soon as the badge itself has faded out, so it looks
+// as if the badge becomes the dot. Expanding, it fades out just before the badge fades in again, once
+// the sidebar has expanded.
+.rail-dot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  transition: opacity $duration ease $quick;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &.leaving {
+    opacity: 0;
+    transition: opacity $quick ease calc(#{$duration} - #{$quick});
+  }
 }
