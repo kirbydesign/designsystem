@@ -1,0 +1,1 @@
+import{ic as at,rc as J}from"./main-I4DFFDX6.js";export{at as createGesture};
