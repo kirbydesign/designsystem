@@ -7,7 +7,7 @@
 
   // Borders follow the --sidebar-* and --menuitem-* overrides, so they blend in with custom colors.
   // The background is left to the menu button, transparent on the sidebar's, so a dragged item can
-  // set it (see `menu-item-list`).
+  // set it (see `menu-submenu-item`).
   &:not(.selected) a {
     color: var(--sidebar-color, var(--kirby-color-content-base));
     border-color: var(

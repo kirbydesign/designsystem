@@ -61,6 +61,10 @@ describe('SidebarMenuComponent', () => {
       );
     });
 
+    it('puts the top-level items in a ul[kirby-x-sidebar-menu]', () => {
+      expect(spectator.query('nav > ul[kirby-x-sidebar-menu] > li > * > #itemhome')).toExist();
+    });
+
     it('renders the items as menu buttons, with their icons before the text', () => {
       const home = button('home');
 

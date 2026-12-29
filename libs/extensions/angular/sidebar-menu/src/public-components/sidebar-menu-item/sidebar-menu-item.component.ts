@@ -3,10 +3,11 @@ import { SIDEBAR_MENU_ITEM_CONFIG } from '../../tokens';
 import type { SidebarMenuSubComponent } from '../sidebar-menu-sub';
 
 /**
- * An item in a sidebar menu. Put it in a list, with a `kirby-x-sidebar-menu-button` inside:
+ * An item in a sidebar menu. Put it in a `ul[kirby-x-sidebar-menu]`, or a submenu, with a
+ * `kirby-x-sidebar-menu-button` inside:
  *
  * ```html
- * <ul class="menu">
+ * <ul kirby-x-sidebar-menu>
  *   <li kirby-x-sidebar-menu-item>
  *     <a kirby-x-sidebar-menu-button routerLink="/inbox" routerLinkActive>
  *       <kirby-icon name="inbox"></kirby-icon>
@@ -16,10 +17,8 @@ import type { SidebarMenuSubComponent } from '../sidebar-menu-sub';
  * </ul>
  * ```
  *
- * It has no list marker, and none of the space Kirby puts between list items, so space the items with
- * the list instead, e.g. with `gap`. The list is a plain `ul`; remove its margin, padding and list
- * style. Inset it by `--kirby-spacing-xxs`, which the icon rail of a `kirby-x-sidebar` fits menu
- * buttons with.
+ * It has no list marker, and none of the space Kirby puts between list items; the list spaces the
+ * items instead.
  *
  * It can hold a submenu, a `ul[kirby-x-sidebar-menu-sub]` after the menu button, which
  * `kirbyXSidebarMenuSubTrigger` inside the item toggles by default.

@@ -6,6 +6,7 @@ import {
   SidebarContainerComponent,
   SidebarMenuButtonComponent,
   SidebarMenuItemComponent,
+  SidebarMenuListComponent,
   SidebarMenuSubComponent,
   SidebarMenuSubContentDirective,
   SidebarMenuSubTriggerDirective,
@@ -18,13 +19,8 @@ const menuStyles = `
     height: 100dvh;
   }
 
-  .menu {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kirby-spacing-xxxs);
-    margin: 0;
-    padding: var(--kirby-spacing-xs) var(--kirby-spacing-xxs);
-    list-style: none;
+  nav {
+    padding-block: var(--kirby-spacing-xs);
   }
 
   .disclosure {
@@ -71,11 +67,11 @@ const menuStyles = `
  * with a selector more specific than the attribute alone. Nest the selectors to style deeper levels:
  *
  * ```css
- * .menu [kirby-x-sidebar-menu-sub] {
+ * [kirby-x-sidebar-menu] [kirby-x-sidebar-menu-sub] {
  *   --kirby-x-sidebar-menu-button-font-size: var(--kirby-font-size-s);
  * }
  *
- * .menu [kirby-x-sidebar-menu-sub] [kirby-x-sidebar-menu-sub] {
+ * [kirby-x-sidebar-menu] [kirby-x-sidebar-menu-sub] [kirby-x-sidebar-menu-sub] {
  *   --kirby-x-sidebar-menu-sub-indent: var(--kirby-spacing-m);
  * }
  * ```
@@ -100,6 +96,7 @@ const meta: Meta<SidebarMenuSubComponent> = {
         SidebarComponent,
         SidebarMenuButtonComponent,
         SidebarMenuItemComponent,
+        SidebarMenuListComponent,
         SidebarMenuSubContentDirective,
         SidebarMenuSubTriggerDirective,
         IconComponent,
@@ -124,7 +121,7 @@ export const Default: Story = {
       <kirby-x-sidebar-container>
         <kirby-x-sidebar aria-label="Sidebar">
           <nav aria-label="Main">
-            <ul class="menu">
+            <ul kirby-x-sidebar-menu>
               <li kirby-x-sidebar-menu-item>
                 <a kirby-x-sidebar-menu-button href="#" isActive (click)="$event.preventDefault()">
                   <kirby-icon name="overview"></kirby-icon>
@@ -264,7 +261,7 @@ export const LargeMenu: Story = {
       <kirby-x-sidebar-container>
         <kirby-x-sidebar aria-label="Sidebar">
           <nav aria-label="Main">
-            <ul class="menu">
+            <ul kirby-x-sidebar-menu>
               @for (node of largeMenu; track node.id) {
                 <ng-container *ngTemplateOutlet="menuNode; context: { $implicit: node }" />
               }
