@@ -10,10 +10,11 @@ $menu-button-icon-size: var(
   var(--kirby-x-internal-sidebar-menu-button-icon-size, var(--kirby-icon-font-size-sm))
 );
 
-// The room kept for the icon, which can be larger than the icon itself.
+// The room kept for the icon, which can be larger than the icon itself. Submenus set it for each level
+// of nesting, but an icon size set on the button, or higher up, overrides that, as the size does.
 $menu-button-icon-space: var(
-  --kirby-x-internal-sidebar-menu-button-icon-space,
-  #{$menu-button-icon-size}
+  --kirby-x-sidebar-menu-button-icon-size,
+  var(--kirby-x-internal-sidebar-menu-button-icon-space, #{$menu-button-icon-size})
 );
 $menu-button-padding-inline: var(
   --kirby-x-sidebar-menu-button-padding-inline,

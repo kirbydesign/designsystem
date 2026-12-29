@@ -39,12 +39,8 @@ export class MenuContainerComponent {
   readonly #stateService = inject(MenuStateService);
 
   constructor() {
-    this.#stateService.animationsDisabled = true;
     afterNextRender({
-      read: () => {
-        this.#scrollSelectedItemIntoView();
-        this.#stateService.animationsDisabled = false;
-      },
+      read: () => this.#scrollSelectedItemIntoView(),
     });
   }
 
