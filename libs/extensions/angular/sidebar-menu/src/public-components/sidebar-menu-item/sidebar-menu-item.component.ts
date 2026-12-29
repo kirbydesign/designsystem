@@ -77,10 +77,10 @@ import type { SidebarMenuSubComponent } from '../sidebar-menu-sub';
   },
 })
 export class SidebarMenuItemComponent {
-  protected readonly config = inject(SIDEBAR_MENU_ITEM_CONFIG);
-
   /** The submenu in the item. Only one submenu per item is supported. */
   readonly submenu = computed(() => this.#submenu());
+
+  protected readonly config = inject(SIDEBAR_MENU_ITEM_CONFIG);
 
   readonly #submenu = signal<SidebarMenuSubComponent | undefined>(undefined);
 
